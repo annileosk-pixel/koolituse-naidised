@@ -227,6 +227,15 @@ button.part:disabled{cursor:not-allowed;opacity:.5}
 .loads input.n{font-family:var(--mono);text-align:right;width:80px}
 .loads td.idx{font-family:var(--mono);color:var(--muted)}
 .loads tfoot td{font-weight:600;border-bottom:0}
+/* tabel peab mahtuma kirja laiusesse ilma külgkerimiseta: ldm, kaal ja portaali kontroll peavad olema kohe näha */
+.loads{min-width:0;table-layout:auto}
+.loads th,.loads td{padding-left:3px;padding-right:3px}
+.loads input,.loads select{padding-left:5px;padding-right:4px}
+.loads select[data-load$="|ac"],.loads select[data-load$="|bc"]{min-width:56px}
+.loads select[data-load$="|tt"]{min-width:108px}
+.loads input:not(.n){min-width:78px}
+.loads input.n{width:56px}
+.loads td.pm{min-width:26px}
 .rules-check{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:13.5px}
 .rules-check li{display:flex;gap:8px}
 .rules-check li::before{content:"✓";color:var(--ok);font-family:var(--mono)}
