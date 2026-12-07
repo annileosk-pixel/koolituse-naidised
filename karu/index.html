@@ -282,7 +282,7 @@ button.part:disabled{cursor:not-allowed;opacity:.5}
 function findAPI(w){var n=0;while(w&&n<12){try{if(w.API)return w.API;}catch(e){} try{if(w.parent===w)break;w=w.parent;}catch(e){break;} n++;}
   try{if(window.opener&&window.opener.API)return window.opener.API;}catch(e){} return null;}
 /* NÄIDISVERSIOON: Moodle'iga ühendust ei looda, tulemust ei saadeta ega hinnata. Seis hoitakse brauseris. */
-var API=null, scorm=false, nInt=0, NAIDIS_KEY="karu-postkast-naidis-v1";
+var API=null, scorm=false, nInt=0, NAIDIS_KEY="karu-postkast-naidis-v2";
 if(API){try{scorm=String(API.LMSInitialize(""))==="true";}catch(e){scorm=false;}}
 function sget(k){try{return scorm?String(API.LMSGetValue(k)):"";}catch(e){return "";}}
 function sset(k,v){try{if(scorm)API.LMSSetValue(k,String(v));}catch(e){}}
@@ -297,10 +297,17 @@ function logInt(id,type,resp,ok){
 var RATE=0.95, TDE=0.15, TOT=0.03, MU_E=25, MU_I=15, KMDAY=700, LDM=13.6, PAY=24, VAT=24;
 var REF={kmE:2015,kmEDE:649,kmI:2075,kmIDE:688};
 var RANGE={kmE:[1935,2095],kmEDE:[585,715],kmI:[1500,3000],kmIDE:[200,1200]};
-var ROUTE_C=["GER","POL","LIT","LAT"];
+/* Riigikoodid: transpordiportaal kasutab kahetähelisi koode (DE, EE, PL …). Varem olid kolmetähelised (GER, EST, POL …);
+   vanad koodid (paketi koopias ja varem salvestatud vastustes) teisendatakse uuteks, et kontroll töötaks mõlemaga. */
+var CC_OLD={GER:"DE",EST:"EE",POL:"PL",LIT:"LT",LAT:"LV",BEL:"BE",CRO:"HR",CZE:"CZ",ESP:"ES",FIN:"FI",FRA:"FR",HUN:"HU",ITA:"IT",NED:"NL",NOR:"NO",ROM:"RO",SLV:"SK",SWE:"SE"};
+function cc(x){x=String(x==null?"":x).trim().toUpperCase();return CC_OLD[x]||x;}
+var HOME_C="EE", KOLN_C="DE";
+var ROUTE_C=["DE","PL","LT","LV"];
 var TRAILERS=["Bokstreiler","Eurotreiler","Kardintreiler","Megatreiler","Termotreiler"], TRAILER_OK=["Kardintreiler","Eurotreiler"];
-var COUNTRIES=[["","—"],["GER","GER"],["POL","POL"],["LIT","LIT"],["LAT","LAT"],["EST","EST"],["BEL","BEL"],["CRO","CRO"],["CZE","CZE"],["ESP","ESP"],["FIN","FIN"],["FRA","FRA"],["HUN","HUN"],["ITA","ITA"],["NED","NED"],["NOR","NOR"],["ROM","ROM"],["SLV","SLV"],["SWE","SWE"]];
-var SAMPLE_LOADS=[{a:"Köln",ac:"GER",b:"Tartu",bc:"EST",l:"2,7",w:"3,8",tt:"Kardintreiler"},{a:"Düsseldorf",ac:"GER",b:"Elva",bc:"EST",l:"2,4",w:"1,8",tt:"Kardintreiler"},{a:"Wuppertal",ac:"GER",b:"Otepää",bc:"EST",l:"3",w:"4",tt:"Eurotreiler"},{a:"Dortmund",ac:"GER",b:"Valga",bc:"EST",l:"5,5",w:"3,5",tt:"Kardintreiler"}];
+var COUNTRIES=[["","—"]].concat(["DE","PL","LT","LV","EE","BE","CZ","ES","FI","FR","HR","HU","IT","NL","NO","RO","SE","SK"].map(function(c){return [c,c];}));
+/* kui portaalis on riike, mida loendis ei ole, lisatakse need valikusse */
+function addCountries(rows){(rows||[]).forEach(function(r){[r.ac,r.bc].forEach(function(c){if(c&&!COUNTRIES.some(function(x){return x[0]===c;}))COUNTRIES.push([c,c]);});});}
+var SAMPLE_LOADS=[{a:"Köln",ac:"DE",b:"Tartu",bc:"EE",l:"2,7",w:"3,8",tt:"Kardintreiler"},{a:"Düsseldorf",ac:"DE",b:"Elva",bc:"EE",l:"2,4",w:"1,8",tt:"Kardintreiler"},{a:"Wuppertal",ac:"DE",b:"Otepää",bc:"EE",l:"3",w:"4",tt:"Eurotreiler"},{a:"Dortmund",ac:"DE",b:"Valga",bc:"EE",l:"5,5",w:"3,5",tt:"Kardintreiler"}];
 var DAYS=["esmaspäev","teisipäev","kolmapäev","neljapäev","reede","laupäev","pühapäev"];
 var PORTAL="https://transpordiportaal.github.io/transpordiportaal/rahvusvahelised_maanteeveaosed.html";
 var PORTAL_DATA="https://transpordiportaal.github.io/transpordiportaal/data.js";
@@ -311,13 +318,13 @@ var SNAPSHOT="Väljumine\tLähteriik\tLähtekoht (linn, asula)\tSihtriik\tSihtko
 var PORTALDATA={rows:null,src:null};
 function parsePortalText(txt){var i=txt.indexOf("`"),raw=i>=0?txt.slice(i+1,txt.indexOf("`",i+1)):txt;
   return raw.trim().split("\n").slice(1).map(function(l){var c=l.split("\t").map(function(x){return x.trim();});
-    return {d:c[0],ac:c[1],a:c[2],bc:c[3],b:c[4],l:parseFloat(c[5]),w:parseFloat(c[6]),tt:c[7]};}).filter(function(r){return r.d&&!isNaN(r.l)&&!isNaN(r.w);});}
+    return {d:c[0],ac:cc(c[1]),a:c[2],bc:cc(c[3]),b:c[4],l:parseFloat(c[5]),w:parseFloat(c[6]),tt:c[7]};}).filter(function(r){return r.d&&!isNaN(r.l)&&!isNaN(r.w);});}
 var SNAP_ROWS=null;function snapRows(){if(!SNAP_ROWS)SNAP_ROWS=parsePortalText(SNAPSHOT);return SNAP_ROWS;}
 function fetchPortal(ms){return new Promise(function(res){var fin=false;function end(v){if(!fin){fin=true;res(v);}}
   setTimeout(function(){end(null);},ms||5000);
   try{fetch(PORTAL_DATA+"?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():null;}).then(function(t){var rows=t?parsePortalText(t):null;end(rows&&rows.length?rows:null);}).catch(function(){end(null);});}catch(e){end(null);}});}
 function pdate(s){var p=String(s).split(".");return Date.UTC(+p[2],+p[1]-1,+p[0]);}
-function goodFridays(rows){var by={};rows.forEach(function(r){if(r.ac!=="GER"||r.bc!=="EST"||TRAILER_OK.indexOf(r.tt)<0)return;var t=pdate(r.d);if(isNaN(t))return;by[t]=(by[t]||0)+r.l;});
+function goodFridays(rows){var by={};rows.forEach(function(r){if(r.ac!==KOLN_C||r.bc!==HOME_C||TRAILER_OK.indexOf(r.tt)<0)return;var t=pdate(r.d);if(isNaN(t))return;by[t]=(by[t]||0)+r.l;});
   return Object.keys(by).map(Number).filter(function(t){return new Date(t).getUTCDay()===5&&(by[t]+(by[t+DAYMS]||0))>=MIN_LDM;}).sort(function(a,b){return a-b;});}
 function p2(n){return (n<10?"0":"")+n;}
 function DT(off){var d=new Date((S&&S.F?S.F:FIX_FRIDAY)+off*DAYMS);return p2(d.getUTCDate())+"."+p2(d.getUTCMonth()+1)+"."+d.getUTCFullYear();}
@@ -328,7 +335,7 @@ function nrmName(s){return String(s||"").toLowerCase().replace(/[\s\-_.,]/g,"");
 function sameName(a,b){var A=String(a||"").split("/").map(nrmName).filter(Boolean),B=String(b||"").split("/").map(nrmName).filter(Boolean);return A.some(function(x){return B.indexOf(x)>=0;});}
 function portalMatch(list,P){var okDays=[S.F,S.F+DAYMS],used={},out={},any=false,allOk=true;
   list.forEach(function(x,i){if(!(x.a||x.b||x.l||x.w||x.tt||x.ac||x.bc))return;any=true;var l=parse(x.l),w=parse(x.w);
-    var cand=[];P.forEach(function(r,j){if(r.ac===x.ac&&r.bc===x.bc&&r.tt===x.tt&&l!==null&&w!==null&&Math.abs(r.l-l)<0.001&&Math.abs(r.w-w)<0.001&&sameName(r.a,x.a)&&sameName(r.b,x.b))cand.push(j);});
+    var cand=[];P.forEach(function(r,j){if(r.ac===cc(x.ac)&&r.bc===cc(x.bc)&&r.tt===x.tt&&l!==null&&w!==null&&Math.abs(r.l-l)<0.001&&Math.abs(r.w-w)<0.001&&sameName(r.a,x.a)&&sameName(r.b,x.b))cand.push(j);});
     var r;
     if(!cand.length)r={ok:false,t:"sellist koormat portaalis ei ole"};
     else{var good=cand.filter(function(j){return okDays.indexOf(pdate(P[j].d))>=0&&!used[j];});
@@ -338,7 +345,7 @@ function portalMatch(list,P){var okDays=[S.F,S.F+DAYMS],used={},out={},any=false
     out[i]=r;if(!r.ok)allOk=false;});
   return {rows:out,ok:any&&allOk};}
 function sampleLoads(){var P=PORTALDATA.rows||snapRows(),okDays=[S.F,S.F+DAYMS];
-  var c=P.filter(function(r){return r.ac==="GER"&&r.bc==="EST"&&TRAILER_OK.indexOf(r.tt)>=0&&okDays.indexOf(pdate(r.d))>=0&&r.l<=6;});
+  var c=P.filter(function(r){return r.ac===KOLN_C&&r.bc===HOME_C&&TRAILER_OK.indexOf(r.tt)>=0&&okDays.indexOf(pdate(r.d))>=0&&r.l<=6;});
   c.sort(function(a,b){var na=NEAR_KOLN.some(function(k){return nrmName(a.a).indexOf(nrmName(k))>=0;})?0:1,nb=NEAR_KOLN.some(function(k){return nrmName(b.a).indexOf(nrmName(k))>=0;})?0:1;return na-nb||b.l-a.l;});
   var out=[],sum=0,sw=0;c.forEach(function(r){if(out.length>=6)return;if(sum+r.l<=LDM+1e-9&&sw+r.w<=PAY){out.push(r);sum+=r.l;sw+=r.w;}});
   return out.map(function(r){return {a:r.a,ac:r.ac,b:r.b,bc:r.bc,l:String(r.l).replace(".",","),w:String(r.w).replace(".",","),tt:r.tt};});}
@@ -921,8 +928,8 @@ function loadRules(rows){
    {ok:L.length>=2&&L.length<=6,t:"Koormaid on 2–6 (praegu "+L.length+")"},
    {ok:L.length>0&&L.every(function(x){return x.a&&x.b&&x.ac&&x.bc&&x.tt&&parse(x.l)>0&&parse(x.w)>0;}),t:"Igal koormal on lähtekoht, sihtkoht, riigid, haagise tüüp, laadimismeetrid ja kaal"},
    {ok:L.length>0&&L.every(function(x){return TRAILER_OK.indexOf(x.tt)>=0;}),t:"Koorem sobib meie kardinpoolhaagisesse (Kardintreiler või Eurotreiler)"},
-   {ok:L.length>0&&L.every(function(x){return ROUTE_C.indexOf(x.ac)>=0;}),t:"Laadimine on teel Kölnist Eestisse (GER, POL, LIT, LAT)"},
-   {ok:L.length>0&&L.every(function(x){return x.bc==="EST";}),t:"Mahalaadimine on Eestis"},
+   {ok:L.length>0&&L.every(function(x){return ROUTE_C.indexOf(cc(x.ac))>=0;}),t:"Laadimine on teel Kölnist Eestisse (DE, PL, LT, LV)"},
+   {ok:L.length>0&&L.every(function(x){return cc(x.bc)===HOME_C;}),t:"Mahalaadimine on Eestis"},
    {ok:sumL<=LDM+1e-9,t:"Laadimismeetrid kokku "+fmt(sumL,1)+" / "+fmt(LDM,1)+" ldm"},
    {ok:sumW<=PAY+1e-9,t:"Kaal kokku "+fmt(sumW,1)+" / "+PAY+" t"}];
   return {R:R,ok:R.every(function(r){return r.ok;}),sumL:sumL,sumW:sumW};
@@ -1011,7 +1018,7 @@ function solve(id){var d=TASK[id],st=T(id);if(done(id))return;
   if(d.type==="single"){var o=singleOpts(id).find(function(x){return x.good;});st.c=o.id;st.p=o.pts;st.d=true;}
   if(d.type==="compose"){st.c=items(id).filter(function(x){return x.role!=="wrong";}).map(function(x){return x.id;});if(d.inputExpect)st.x=fmt(d.inputExpect());st.p=d.pts;st.d=true;}
   if(d.type==="form"){d.fields.forEach(function(f){st.f[f.id]=f.num?fmt(f.expect(),f.expect()%1?2:0):String(f.ok);});st.p=d.pts;st.d=true;}
-  if(d.type==="loads"){st.r=sampleLoads();st.src=PORTALDATA.src||"koopia";st.p=d.pts;st.d=true;}
+  if(d.type==="loads"){st.r=sampleLoads();if(!st.r.length)st.r=SAMPLE_LOADS.map(function(x){return {a:x.a,ac:x.ac,b:x.b,bc:x.bc,l:x.l,w:x.w,tt:x.tt};});st.src=PORTALDATA.src||"koopia";st.p=d.pts;st.d=true;}
   if(d.type==="rows"){d.rows().forEach(function(r,i){st.s[i]="k";st.v[i]=eur(r.e);});st.p=d.pts;}
 }
 function solveBefore(mid){for(var i=0;i<MAILS.length;i++){if(MAILS[i].id===mid)break;MAILS[i].tasks.forEach(solve);}}
@@ -1068,17 +1075,24 @@ if(scorm){
     var el=document.querySelector("[data-addload],[data-load]");if(el)el.scrollIntoView({block:"center",behavior:"smooth"});});
   $("portalTest").addEventListener("click",function(){var out=$("portalTestOut"),t0=Date.now();out.textContent="Loen portaali andmeid…";
     fetchPortal(5000).then(function(rows){var d=new Date(),hm=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
-      if(rows){PORTALDATA.rows=rows;PORTALDATA.src="live";out.textContent="Ühendus töötab: kell "+hm+" loeti transpordiportaalist "+rows.length+" koormat ("+((Date.now()-t0)/1000).toFixed(1).replace(".",",")+" s). Koormate kontroll kasutab portaali praeguseid andmeid.";}
+      if(rows){PORTALDATA.rows=rows;PORTALDATA.src="live";if(revalidateWeek(rows)){save();render();}out.textContent="Ühendus töötab: kell "+hm+" loeti transpordiportaalist "+rows.length+" koormat ("+((Date.now()-t0)/1000).toFixed(1).replace(".",",")+" s). Koormate kontroll kasutab portaali praeguseid andmeid.";}
       else{PORTALDATA.rows=snapRows();PORTALDATA.src="koopia";out.textContent="Portaali ei saanud kell "+hm+" lugeda (5 sekundi jooksul vastust ei tulnud). Koormate kontroll kasutab paketis olevat koopiat ("+snapRows().length+" koormat).";}
       afterPortal();});});
 }
+function normLoads(){var st=S&&S.t&&S.t.p3loads;if(st&&st.r)st.r.forEach(function(x){x.ac=cc(x.ac);x.bc=cc(x.bc);});}
+/* Kui portaali kuupäevad on muutunud ja õppija nädalal ei ole portaalis enam sobivaid koormaid, valitakse uus nädal
+   (ainult siis, kui tagasikoormate ülesanne on veel lahendamata — muidu ei saaks seda enam lahendada). */
+function revalidateWeek(rows){addCountries(rows);normLoads();
+  if(!rows||!S.F||(S.t.p3loads&&S.t.p3loads.d))return false;
+  var c=goodFridays(rows);if(!c.length||c.indexOf(S.F)>=0)return false;
+  S.F=c[SEEDN%c.length];S.Fsrc="live";return true;}
 function chooseWeek(rows,src){var c=goodFridays(rows);if(!c.length&&src!=="koopia"){c=goodFridays(snapRows());src="koopia";}
   S.F=c.length?c[SEEDN%c.length]:FIX_FRIDAY;S.Fsrc=c.length?src:"vaikimisi";}
 function afterPortal(){var pb=$("portalInfo");if(pb)pb.textContent=PORTALDATA.src==="live"?"loetud portaalist":"paketi koopia (portaali ei saanud lugeda)";}
-if(S.F){render();fetchPortal(5000).then(function(rows){if(rows){PORTALDATA.rows=rows;PORTALDATA.src="live";}else{PORTALDATA.rows=snapRows();PORTALDATA.src="koopia";}afterPortal();});}
+if(S.F){normLoads();render();fetchPortal(5000).then(function(rows){if(rows){PORTALDATA.rows=rows;PORTALDATA.src="live";}else{PORTALDATA.rows=snapRows();PORTALDATA.src="koopia";}if(revalidateWeek(rows)){save();render();}afterPortal();});}
 else{$("read").innerHTML='<div class="msg-body"><p>Postkast laadib…</p></div>';
   fetchPortal(4000).then(function(rows){if(rows){PORTALDATA.rows=rows;PORTALDATA.src="live";}else{PORTALDATA.rows=snapRows();PORTALDATA.src="koopia";}
-    chooseWeek(PORTALDATA.rows,PORTALDATA.src);save();render();afterPortal();});}
+    addCountries(PORTALDATA.rows);chooseWeek(PORTALDATA.rows,PORTALDATA.src);save();render();afterPortal();});}
 window.__karu={S:function(){return S;},V:V,jumpTo:jumpTo,solve:solve,TASK:TASK,MAILS:MAILS,totalPct:totalPct,sampleLoads:sampleLoads,portal:function(){return PORTALDATA;},DT:DT};
 })();
 
