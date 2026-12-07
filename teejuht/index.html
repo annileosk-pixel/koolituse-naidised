@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Koolituse teejuht</title>
+<style>
+:root{color-scheme:light dark;--bg:#f7f8fa;--paper:#fff;--ink:#202a35;--muted:#617080;--line:#dce3e9;--blue:#1769aa;--blue-soft:#eaf4fb;--teal:#13796d;--teal-soft:#e7f4f1;--amber:#8d5618;--amber-soft:#fbf0df}
+@media(prefers-color-scheme:dark){:root{--bg:#151a1f;--paper:#20272e;--ink:#f0f4f7;--muted:#b0bdc8;--line:#3b4650;--blue:#80bfff;--blue-soft:#263c4e;--teal:#78d2c4;--teal-soft:#203c38;--amber:#f0bd79;--amber-soft:#463723}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #e29a48;outline-offset:2px}
+.topline{height:5px;background:linear-gradient(90deg,#1769aa 0 24%,#13796d 24% 52%,#d1913b 52% 77%,#b5584c 77%)}
+.wrap{width:calc(100% - 24px);max-width:1400px;margin:10px auto}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px}
+.bar{display:flex;align-items:center;gap:12px;padding:10px 14px}
+.flow{flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.flow-btn{display:flex;align-items:center;gap:8px;border:0;background:transparent;text-align:left;cursor:pointer;padding:4px;border-radius:10px;min-width:0;min-height:40px}
+.num{width:30px;height:30px;border:2px solid var(--line);border-radius:50%;background:var(--paper);display:grid;place-items:center;font-size:.8rem;font-weight:800;color:var(--muted);flex:none}
+.flow-btn:hover .num,.flow-btn[aria-current="step"] .num{border-color:var(--blue);background:var(--blue);color:#fff}
+.flow-btn.is-done .num{border-color:var(--teal);background:var(--teal);color:#fff}
+.flow-name{font-size:.84rem;font-weight:720;line-height:1.2;color:var(--muted)}
+.flow-btn[aria-current="step"] .flow-name{color:var(--blue)}
+.extra{display:flex;gap:6px;flex:none}
+.pill{border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:6px 12px;min-height:36px;font-size:.84rem;font-weight:700;color:var(--muted);cursor:pointer}
+.pill[aria-pressed="true"]{background:var(--blue-soft);border-color:var(--blue);color:var(--blue)}
+.panel{margin-top:10px;padding:16px 18px}
+.head{display:flex;align-items:center;gap:12px}
+.step-number{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--blue-soft);color:var(--blue);font-weight:850;flex:none}
+h2{flex:1;font-size:1.3rem;line-height:1.2;letter-spacing:-.02em;margin:0}
+.btns{display:flex;gap:8px;flex:none}
+.sb{min-height:38px;border-radius:10px;padding:6px 13px;border:1px solid var(--line);background:var(--paper);font-weight:700;cursor:pointer;white-space:nowrap}
+.sb.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.sb:disabled{opacity:.45;cursor:not-allowed}
+.summary{color:var(--muted);margin:10px 0 12px}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.box{border:1px solid var(--line);border-radius:12px;padding:10px 13px;background:var(--bg)}
+.box h3{font-size:.74rem;text-transform:uppercase;letter-spacing:.09em;margin:0 0 3px;color:var(--blue)}
+.box p{margin:0;font-size:.93rem}
+.box .links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.lk{display:inline-flex;align-items:center;min-height:34px;padding:5px 11px;border-radius:9px;border:1px solid var(--blue);background:var(--paper);color:var(--blue);font-weight:700;font-size:.88rem;text-decoration:none}
+.lk:hover{background:var(--blue-soft)}
+.box.take{background:var(--teal-soft);border-color:transparent}
+.box.take h3{color:var(--teal)}
+.foot{display:flex;align-items:center;gap:14px;margin-top:10px}
+.note{flex:1;background:var(--amber-soft);border-left:4px solid var(--amber);border-radius:0 10px 10px 0;padding:8px 13px;font-size:.9rem}
+.note strong{color:var(--amber)}
+.check{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.88rem;flex:none}
+.check input{width:18px;height:18px;accent-color:var(--teal)}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:7px 9px;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+td:first-child{font-weight:720;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.scroll{overflow-x:auto}
+.lead{color:var(--muted);margin:6px 0 8px}
+@media(max-width:900px){.bar{flex-direction:column;align-items:stretch}.flow{grid-template-columns:repeat(3,minmax(0,1fr))}.cols{grid-template-columns:1fr}.foot{flex-direction:column;align-items:stretch}.head{flex-wrap:wrap}td:first-child{white-space:normal}}
+</style>
+</head>
+<body>
+<div class="topline" aria-hidden="true"></div>
+<main class="wrap">
+  <div class="card bar">
+    <div class="flow" id="flow" role="group" aria-label="Koolituse teemad"></div>
+    <div class="extra">
+      <button class="pill" id="btn-moisted" aria-pressed="false">Mõistete tabel</button>
+      <button class="pill" id="btn-valik" aria-pressed="false">Millal mida kasutada</button>
+    </div>
+  </div>
+  <div class="card panel" id="panel" aria-live="polite"></div>
+</main>
+<script>
+const steps=[
+ {title:"Enne kui alustame: mõisted",short:"Mõisted",summary:"Lühike ülevaade sõnadest, mida edasi kasutame: HTML-ülesanne, SCORM-pakett, H5P, Skill ja ühendus. Tehnikat ei pea oskama, piisab sellest, et tead, millest jutt käib.",see:"Üks ja sama ülesanne kolmel kujul: paberil, HTML-failina brauseris ja SCORM-paketina Moodle'is.",try_:"Ava paremal ülal nupud „Mõistete tabel“ ja „Millal mida kasutada“.",take:"Mõistete tabel ja võrdlustabel on siin teejuhis alati olemas.",note:"HTML-ülesanne üksi ei saada Moodle'isse midagi: õpilane näeb tulemust, aga hinnet ei teki."},
+ {title:"Claude'i keskkond",short:"Claude",summary:"Mis on Claude ja kuidas temaga töötada: vestlus, failide lisamine, projektid, Skillid, mälu ja ühendused.",see:"Esitlus Claude'i keskkonnast ja sellest, kuidas talle oma materjale anda.",try_:"Töötav näide, mille Claude tegi ühe vestlusega: varude viktoriin.",tryLinks:[["Kaubavarud: kontrolli end","https://annileosk-pixel.github.io/koolituse-naidised/viktoriin/"]],take:"Lühijuhis „Kuidas alustada“.",note:"Mida täpsemad materjalid Claude'ile annad, seda paremini vastab tulemus sinu kursusele."},
+ {title:"Tunnikava loomine",short:"Tunnikava",summary:"Kontaktpäeva tunnikava ühtses kujunduses. Kava on seotud rakenduskava ja õpiväljunditega ning kõik materjalid on kavas linkidena.",see:"Päriselt kasutatud kontaktpäeva tunnikava.",try_:"Kopeeritav juhis, mille kleebid Claude'i vestlusesse koos oma rakenduskavaga.",take:"Tunnikava Skilli üldistatud versioon, mille saad oma aine järgi kohandada.",note:"Kava saab olla ainult nii täpne, kui täpne on rakenduskava ja materjalide info, mille ette annad."},
+ {title:"SCORM-paketid ja HTML-ülesanded",short:"SCORM ja HTML",summary:"Kuidas olemasolevast töölehe ülesandest saab interaktiivne ülesanne ja millal on vaja SCORM-paketti, et hinne jõuaks Moodle'i hinnetelehele.",see:"Kaks kompleksülesannet: „Rada OÜ ladu on täis“ (iga õpilane saab oma andmed) ja „Karu Transpordi postkast“ (loeb koormaid transpordiportaalist).",seeLinks:[["Transpordiportaal","https://transpordiportaal.github.io/transpordiportaal/rahvusvahelised_maanteeveaosed.html"]],try_:"Mõlemad avanevad brauseris näidisversioonina: osade vahel saab vabalt edasi ja tagasi liikuda. Moodle'it ei ole vaja.",tryLinks:[["Rada OÜ ladu on täis","https://annileosk-pixel.github.io/koolituse-naidised/rada/"],["Karu Transpordi postkast","https://annileosk-pixel.github.io/koolituse-naidised/karu/"]],take:"SCORM-paketi tegemise sammud ja Moodle'i seadistuste kontrollnimekiri.",note:"„Avaneb“ ei ole veel test. Proovi ülesanne enne Moodle'isse panekut ise algusest lõpuni läbi."},
+ {title:"3D-ülesanded",short:"3D",summary:"Brauseris avanev ruumiline ülesanne, kus õpilane tegutseb ise, näiteks paigutab kaupu kaubaalusele.",see:"Kaubaaluse 3D-harjutus: kaks vooru, harjutamine ja kontroll.",try_:"Harjutus avaneb lingiga. Näidisversioonis saab 2. vooru minna igal ajal.",tryLinks:[["Kaubaaluse komplekteerimine","https://annileosk-pixel.github.io/koolituse-naidised/kaubaalus/"]],take:"Kirjeldus, kuidas ülesanne tehti ja mida Claude'ile ette anda.",note:"3D-ülesanne jõuab Moodle'isse samamoodi nagu teised: SCORM-paketina."},
+ {title:"Töölauarakendus, Drive ja Chrome",short:"Ühendused",summary:"Mis vahe on Claude'i veebilehel ja töölauarakendusel ning mida annab Claude'i ühendamine Google Drive'i ja Chrome'iga.",see:"Tunnikava koostamine Drive'i faili põhjal ja Moodle'i kursuse kontroll Chrome'is.",try_:"Vaata üle, millised ühendused on sinu kontol saadaval.",take:"Ülevaade: mida saab teha tasuta kontoga ja mille jaoks on vaja töölauarakendust.",note:"Ühendused annad ise ja saad need igal ajal ära võtta. Tööarvutisse paigaldamise kohta küsi kooli IT-toelt."}
+];
+const terms=[
+ ["Brauser","Programm, millega avatakse veebilehti (Chrome, Edge, Firefox). Ka Moodle avaneb brauseris."],
+ ["HTML-ülesanne","Veebileht, millel on lahtrid, nupud, valikud või lohistamine ja mis kontrollib vastuse kohe. Õpetaja ei pea HTML-i ise kirjutama."],
+ ["ZIP-fail (pakett)","Mitu faili, mis on kokku pakitud üheks failiks, et neid oleks lihtne edasi anda ja Moodle'isse laadida."],
+ ["SCORM-pakett","HTML-ülesanne, mis suhtleb Moodle'iga: Moodle saab teada, kas töö tehti läbi, mitu punkti õpilane sai ja mida ta vastas."],
+ ["H5P","Moodle'i sisse ehitatud valmis ülesandetüübid (lünktekst, mälukaardid, lohistamine, interaktiivne video). Tehakse Moodle'is vormi täites."],
+ ["Skill","Claude'ile antud püsiv juhis korduva töö jaoks, näiteks tunnikava vorm ja reeglid."],
+ ["Ühendus","Luba, millega Claude pääseb ligi sinu teenusele (näiteks Google Drive), et faile ei peaks käsitsi üles laadima."],
+ ["GitHub Pages","Tasuta koht internetis, kuhu saab veebilehe üles panna ja lingiga jagada."]
+];
+const cmp=[
+ ["Kuidas tehakse","Moodle'i vormis","Moodle'i vormis, valmis mallid","Claude teeb veebilehe","Claude teeb veebilehe ja paketi"],
+ ["Kujunduse vabadus","Piiratud küsimusetüüpidega","Piiratud mallidega","Täiesti vaba","Täiesti vaba"],
+ ["Hinne Moodle'is","Jah","Jah","Ei","Jah"],
+ ["Õpetaja näeb vastuseid","Jah","Osaliselt","Ei","Jah"],
+ ["Sobib","Teadmiste kontroll","Kiire harjutus","Iseseisev harjutus, enesekontroll","Kompleksülesanne, simulatsioon, igal õpilasel oma andmed"]
+];
+let active=0,view='teemad';const done=new Set();
+const flow=document.getElementById('flow'),panel=document.getElementById('panel');
+const bM=document.getElementById('btn-moisted'),bV=document.getElementById('btn-valik');
+function save(){try{localStorage.setItem('koolitusTeejuhtDone',JSON.stringify([...done]))}catch(e){}}
+try{JSON.parse(localStorage.getItem('koolitusTeejuhtDone')||'[]').forEach(x=>{if(Number.isInteger(x)&&x>=0&&x<steps.length)done.add(x)})}catch(e){}
+function renderFlow(){
+ flow.innerHTML=steps.map((s,i)=>`<button class="flow-btn ${done.has(i)?'is-done':''}" data-step="${i}" aria-label="Teema ${i}: ${s.title}${done.has(i)?', läbitud':''}" ${view==='teemad'&&i===active?'aria-current="step"':''}><span class="num">${done.has(i)?'✓':i}</span><span class="flow-name">${s.short}</span></button>`).join('');
+ flow.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>{view='teemad';active=Number(b.dataset.step);render()}));
+ bM.setAttribute('aria-pressed',view==='moisted'?'true':'false');
+ bV.setAttribute('aria-pressed',view==='valik'?'true':'false');
+}
+const links=l=>l&&l.length?`<p class="links">${l.map(x=>`<a class="lk" href="${x[1]}" target="_blank" rel="noopener">${x[0]} ↗</a>`).join("")}</p>`:"";
+function renderPanel(){
+ if(view==='moisted'){panel.innerHTML=`<h2>Mõisted lihtsas keeles</h2><p class="lead">Need sõnad tulevad koolitusel korduvalt ette.</p><div class="scroll"><table><tbody>${terms.map(t=>`<tr><td>${t[0]}</td><td>${t[1]}</td></tr>`).join('')}</tbody></table></div>`;return}
+ if(view==='valik'){panel.innerHTML=`<h2>Millal mida kasutada</h2><p class="lead">Rusikareegel: H5P on valmis vormid, SCORM on rätsepatöö. Kui H5P või Moodle'i test sobib, kasuta seda.</p><div class="scroll"><table><thead><tr><th></th><th>Moodle'i test</th><th>H5P</th><th>HTML-ülesanne</th><th>SCORM-pakett</th></tr></thead><tbody>${cmp.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;return}
+ const s=steps[active],last=active===steps.length-1;
+ panel.innerHTML=`<div class="head"><span class="step-number">${active}</span><h2>${s.title}</h2><div class="btns"><button class="sb" id="prev" ${active===0?'disabled':''}>← Eelmine</button><button class="sb primary" id="next">${last?'Algusesse':'Järgmine'} →</button></div></div><p class="summary">${s.summary}</p><div class="cols"><section class="box"><h3>Vaata</h3><p>${s.see}</p>${links(s.seeLinks)}</section><section class="box"><h3>Proovi ise</h3><p>${s.try_}</p>${links(s.tryLinks)}</section><section class="box take"><h3>Võta kaasa</h3><p>${s.take}</p>${links(s.takeLinks)}</section></div><div class="foot"><div class="note"><strong>Hea teada.</strong> ${s.note}</div><label class="check"><input type="checkbox" id="doneToggle" ${done.has(active)?'checked':''}><span>Teema läbitud (${done.size} / ${steps.length})</span></label></div>`;
+ document.getElementById('doneToggle').addEventListener('change',e=>{e.target.checked?done.add(active):done.delete(active);save();render()});
+ document.getElementById('prev').addEventListener('click',()=>{active=Math.max(0,active-1);render()});
+ document.getElementById('next').addEventListener('click',()=>{active=last?0:active+1;render()});
+}
+function render(){renderFlow();renderPanel()}
+bM.addEventListener('click',()=>{view=view==='moisted'?'teemad':'moisted';render()});
+bV.addEventListener('click',()=>{view=view==='valik'?'teemad':'valik';render()});
+render();
+</script>
+</body>
+</html>
