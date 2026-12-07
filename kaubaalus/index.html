@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Näidis · Kaubaaluse komplekteerimine</title>
+<link rel="stylesheet" href="css/app.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js" } }</script>
+</head>
+<body>
+<div id="rakendus">
+  <main id="lava" aria-label="3D-vaade: riiul kastidega ja kaubaalus">
+    <canvas id="louend"></canvas>
+    <div id="vooruSilt">1. voor</div>
+    <div id="vaateNupud">
+      <button type="button" id="vaadeV" title="Pööra vaadet vasakule (nool vasakule)">⟲</button>
+      <button type="button" id="vaadeP" title="Pööra vaadet paremale (nool paremale)">⟳</button>
+      <button type="button" id="suumV" title="Vaata kaugemalt (−)">−</button>
+      <button type="button" id="suumS" title="Vaata lähemalt (+)">+</button>
+      <button type="button" id="vaadeAlus" title="Too kaubaalus lähemale">Alus lähedalt</button>
+      <button type="button" id="vaadeAlg" title="Näita riiulit ja alust korraga">Kogu vaade</button>
+    </div>
+    <div id="puuteInfo" hidden></div>
+    <div id="puuteNupud" hidden>
+      <button type="button" id="pPane" class="pea">✓ Pane maha</button>
+      <button type="button" id="pPoora">⟳ Pööra</button>
+      <button type="button" id="pKulili">Külili</button>
+      <button type="button" id="pRiiul">✕ Riiulile</button>
+    </div>
+    <div id="vaateVihje">Lohista: pööra vaadet · parem hiireklahv: nihuta · rullik: suurenda. Töötab ka siis, kui kaup on käes.</div>
+  </main>
+
+  <aside id="paneel">
+    <header>
+      <h1>Kaubaaluse komplekteerimine</h1>
+      <p id="vooruKirjeldus"></p>
+    </header>
+
+    <section id="teade" class="teade info" role="status" aria-live="polite"></section>
+
+    <section id="kaart" class="kaart tyhi">
+      <h2 id="kaardiPealkiri">Kaup</h2>
+      <canvas id="kaardiEtikett" width="480" height="320"></canvas>
+      <dl id="kaardiAndmed"></dl>
+      <div class="nupurida">
+        <button type="button" id="nuppPoora" disabled>Pööra <kbd>R</kbd></button>
+        <button type="button" id="nuppKulili" disabled>Keera külili <kbd>T</kbd></button>
+        <button type="button" id="nuppTagasi" disabled>Riiulile <kbd>Esc</kbd></button>
+      </div>
+    </section>
+
+    <section class="seis">
+      <div><span>Alusel</span><strong id="seisKastid">0 / 0</strong></div>
+      <div><span>Kauba kaal</span><strong id="seisKg">0 kg</strong></div>
+      <div><span>Kõrgus</span><strong id="seisKorgus">0 / 1000 mm</strong></div>
+    </section>
+
+    <button type="button" id="nuppLahendus" class="lisa">Näita näidislahendust</button>
+    <div class="nupurida all">
+      <button type="button" id="nuppReeglid">Reeglid ja märgised</button>
+      <button type="button" id="nuppKontrolli" class="pea" disabled>Kontrolli koormat</button>
+    </div>
+    <button type="button" id="nuppTagasi1" class="lisa" hidden>Tagasi 1. vooru</button>
+    <button type="button" id="nuppUuesti" class="lisa" hidden>Lao ise uuesti</button>
+    <button type="button" id="nuppEdasi" class="pea suur" hidden>Edasi</button>
+  </aside>
+</div>
+
+<!-- Juhis -->
+<div id="juhis" class="kate">
+  <div class="aken" role="dialog" aria-modal="true" aria-labelledby="juhisePealkiri">
+    <h2 id="juhisePealkiri">Kaubaaluse komplekteerimine</h2>
+    <p class="sissejuhatus"><strong>Töötad ehituskaupade logistikakeskuses.</strong> Klient on tellinud kauba, mis ootab riiulil: kastid, ämbrid ja kanistrid. Sinu ülesanne on komplekteerida kliendile kaubaalus ehk laduda kogu kaup EUR-alusele (1200 × 800 mm) nii, et see jõuaks kliendini tervena. Enne ladumist loe läbi reeglid ja vaata, mida märgised pakenditel tähendavad. Reeglid kehtivad nii kastide, ämbrite kui ka kanistrite kohta.</p>
+
+    <div class="veerud">
+      <div>
+        <h3>Ladumise reeglid</h3>
+        <ol class="reeglid">
+          <li>Kaup ei tohi ulatuda üle aluse serva.</li>
+          <li>Raske kaup käib alla, kerge peale.</li>
+          <li>Kaup peab toetuma kogu põhjaga: ükski serv ei tohi jääda õhku. Ämbri peale sobib ainult ämber ja kanistri peale ainult kanister.</li>
+          <li>Õrna kauba peale ei laota midagi.</li>
+          <li>Virnastamispiirangut ei tohi ületada: kasti peale võib laduda ainult nii palju kilogramme, kui märgis lubab.</li>
+          <li>Märgisega „See pool üles" kasti ei tohi külili keerata.</li>
+          <li>Etikett peab jääma koorma välisküljele nähtavale: etiketiga külje ette ei tohi panna teist kaupa.</li>
+          <li>Vedelik ei tohi olla peidus ega aluse nurgas.</li>
+          <li>Kaupa võib laduda kuni 1000 mm kõrguseni aluse pinnast.</li>
+          <li>Koorem peab olema tihe ja ühtlane: kaupade vahele ei tohi jääda tühja vahet ja pealispind peab olema ühel kõrgusel. Muidu tõmbab kile kauba paigast. Seda kontrollitakse siis, kui kogu kaup on alusel.</li>
+        </ol>
+        <p class="markus"><strong>Hea koorem on ühtlase kõrgusega ja sirgete külgedega:</strong> nurkades on tugevad kastid, vedelikud nende vahel. Sellist koormat saab kindlalt kilesse mähkida.</p>
+        <p class="markus">Kui koorem on õigesti laotud, mähitakse see kilesse ja aluse lühemale küljele kinnitatakse transpordietikett.</p>
+      </div>
+      <div>
+        <h3>Käsitsemismärgised</h3>
+        <ul class="margid">
+          <li><canvas data-mark="orn" width="96" height="96"></canvas><div><strong>Kergesti purunev</strong>Pakendi sisu on õrn. Käsitse ettevaatlikult ja ära lao selle peale midagi.</div></li>
+          <li><canvas data-mark="ules" width="96" height="96"></canvas><div><strong>See pool üles</strong>Nooled näitavad, kumb pool peab jääma üles. Kasti ei tohi külili keerata.</div></li>
+          <li><canvas data-mark="maxkg" width="96" height="96"></canvas><div><strong>Virnastamispiirang</strong>Arv näitab, mitu kilogrammi tohib kasti peale kokku laduda.</div></li>
+          <li><canvas data-mark="kuiv" width="96" height="96"></canvas><div><strong>Hoida kuivas</strong>Kaupa tuleb kaitsta niiskuse eest. Alusele ladumist see ei mõjuta, kuid on tähtis laos ja veol.</div></li>
+        </ul>
+        <p class="markus">Vedelikul eraldi märgist ei ole. Vedeliku tunned ära etiketil olevast kauba kirjeldusest.</p>
+      </div>
+    </div>
+
+    <h3>Kuidas laduda</h3>
+    <ul class="juhtimine">
+      <li><strong>Võta kaup:</strong> klõpsa riiulil oleval kastil, ämbril või kanistril. Selle andmed ja etikett ilmuvad paremale.</li>
+      <li><strong>Pane kaup alusele:</strong> liiguta hiir aluse kohale ja klõpsa uuesti. Kaupa võib ka riiulilt hiirega alusele lohistada.</li>
+      <li><strong>Pööra kaupa:</strong> klahv <kbd>R</kbd> pöörab kaupa 90°, klahv <kbd>T</kbd> keerab selle külili, klahv <kbd>Esc</kbd> paneb selle riiulile tagasi.</li>
+      <li><strong>Muuda paigutust:</strong> alusel olevat kaupa saab klõpsuga uuesti kätte võtta. Kui selle peal on teine kaup, tõstad kogu virna korraga.</li>
+      <li><strong>Telefonis ja tahvlis:</strong> puuduta kaupa, et see kätte võtta, lohista see sõrmega aluse kohale ja vajuta nuppu „Pane maha". Ühe sõrmega lohistades pöörad vaadet, kahe sõrmega suurendad ja nihutad. Telefoni on mugavam hoida külili.</li>
+      <li><strong>Vaata ringi:</strong> lohista hiirega, et vaadet pöörata, ja hoia all paremat hiireklahvi, et vaadet nihutada. Rullik ning nupud − ja + toovad aluse lähemale või viivad kaugemale. Kõik see töötab ka siis, kui kaup on käes.</li>
+    </ul>
+
+    <div class="voorud">
+      <div><strong>1. voor – harjutus.</strong> Kui kaup ei sobi valitud kohta, saad kohe teada, millist reeglit rikuti. Kui jääd hätta, saad vaadata näidislahendust: kaup laotakse alusele ja kiletatakse, pärast saad laduda ise uuesti.</div>
+      <div><strong>2. voor – kontroll.</strong> Tagasisidet saad alles siis, kui kogu kaup on alusel ja esitad koorma. Tulemus läheb kirja esimese esituse järgi.</div>
+    </div>
+
+    <p class="markus"><strong>Näidisversioon koolituseks:</strong> voorude vahel saab liikuda igal ajal nuppudega „Edasi 2. vooru“ ja „Tagasi 1. vooru“, ka siis, kui voor on pooleli. Poolelioleva vooru paigutus jääb alles.</p>
+    <div class="aknaNupud"><button type="button" id="juhisSulge" class="pea suur">Alusta 1. vooru</button></div>
+  </div>
+</div>
+
+<!-- Tulemus -->
+<div id="tulemus" class="kate" hidden>
+  <div class="aken kitsas" role="dialog" aria-modal="true" aria-labelledby="tulemusePealkiri">
+    <h2 id="tulemusePealkiri">Tulemus</h2>
+    <p id="tulemuseKokkuvote"></p>
+    <ul id="tulemuseLoend" class="tulemused"></ul>
+    <div class="aknaNupud"><button type="button" id="tulemusSulge" class="pea suur">Sulge</button></div>
+  </div>
+</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

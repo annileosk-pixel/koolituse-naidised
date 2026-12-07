@@ -1,0 +1,129 @@
+:root {
+  --taust: #eef1f4; --paneel: #ffffff; --tekst: #1d2733; --hall: #5c6b7a; --joon: #d5dbe2;
+  --pea: #0f6e84; --peaTume: #0a5567; --ok: #1f7a3d; --okTaust: #e6f4ea; --viga: #b3261e; --vigaTaust: #fdecea;
+  --infoTaust: #e8f1f8;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--tekst); background: var(--taust); }
+h1, h2, h3, p { margin: 0; }
+kbd { font: 600 12px/1 ui-monospace, Consolas, monospace; border: 1px solid currentColor; border-radius: 4px; padding: 1px 5px; opacity: .8; }
+
+#rakendus { display: grid; grid-template-columns: minmax(0, 1fr) 340px; height: 100vh; min-height: 560px; }
+#lava { position: relative; overflow: hidden; background: linear-gradient(#dfe7ee, #f4f6f8 60%); }
+#louend { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+#louend.kaes { cursor: grabbing; }
+#vooruSilt { position: absolute; left: 14px; top: 12px; background: var(--pea); color: #fff; font-weight: 700; padding: 5px 12px; border-radius: 999px; }
+#vaateNupud { position: absolute; left: 14px; bottom: 12px; display: flex; gap: 6px; }
+#vaateNupud button { min-width: 40px; }
+
+#paneel { background: var(--paneel); border-left: 1px solid var(--joon); padding: 14px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+#paneel h1 { font-size: 19px; line-height: 1.2; }
+#paneel header p { color: var(--hall); margin-top: 4px; font-size: 14px; }
+
+button { font: inherit; font-weight: 600; color: var(--tekst); background: #fff; border: 1px solid #b9c3cd; border-radius: 8px; padding: 7px 10px; cursor: pointer; }
+button:hover:not(:disabled) { background: #f1f4f7; }
+button:disabled { opacity: .45; cursor: default; }
+button.pea { background: var(--pea); border-color: var(--pea); color: #fff; }
+button.pea:hover:not(:disabled) { background: var(--peaTume); }
+button.suur { padding: 11px 18px; font-size: 16px; }
+button:focus-visible { outline: 3px solid #f2a900; outline-offset: 2px; }
+
+.teade { border-radius: 8px; padding: 10px 12px; font-size: 14px; border-left: 5px solid; min-height: 62px; }
+.teade.info { background: var(--infoTaust); border-color: #3b7fb5; }
+.teade.viga { background: var(--vigaTaust); border-color: var(--viga); }
+.teade.ok { background: var(--okTaust); border-color: var(--ok); }
+.teade strong { display: block; margin-bottom: 2px; }
+
+.kaart { border: 1px solid var(--joon); border-radius: 10px; padding: 10px; }
+.kaart h2 { font-size: 16px; margin-bottom: 8px; }
+.kaart canvas { display: block; width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--joon); background: #f3f0ea; }
+.kaart.tyhi canvas, .kaart.tyhi dl { opacity: .35; }
+.kaart dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 8px 0; font-size: 14px; }
+.kaart dt { color: var(--hall); }
+.kaart dd { margin: 0; font-weight: 600; }
+.nupurida { display: flex; gap: 6px; flex-wrap: wrap; }
+.nupurida button { flex: 1 1 auto; }
+.nupurida.all { margin-top: auto; }
+
+.seis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.seis div { background: var(--taust); border-radius: 8px; padding: 7px 8px; }
+.seis span { display: block; font-size: 12px; color: var(--hall); }
+.seis strong { font-size: 14px; }
+.seis strong.yle { color: var(--viga); }
+
+.kate { position: fixed; inset: 0; background: rgba(20, 30, 40, .55); display: flex; align-items: flex-start; justify-content: center; padding: 3vh 16px; overflow-y: auto; z-index: 10; }
+.kate[hidden] { display: none; }
+.aken { background: #fff; border-radius: 14px; padding: 22px 26px; max-width: 980px; width: 100%; box-shadow: 0 20px 60px rgba(0, 0, 0, .3); }
+.aken.kitsas { max-width: 640px; }
+.aken h2 { font-size: 24px; margin-bottom: 8px; }
+.aken h3 { font-size: 16px; margin: 14px 0 6px; color: var(--pea); }
+.sissejuhatus { max-width: 70ch; }
+.veerud { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 28px; }
+.reeglid { margin: 0; padding-left: 22px; }
+.reeglid li { margin-bottom: 4px; }
+.margid { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.margid li { display: grid; grid-template-columns: 56px 1fr; gap: 12px; align-items: center; font-size: 14px; }
+.margid canvas { width: 56px; height: 56px; border: 1px solid var(--joon); border-radius: 6px; background: #fff; }
+.margid strong { display: block; }
+.markus { font-size: 14px; color: var(--hall); margin-top: 8px; }
+.juhtimine { margin: 0; padding-left: 20px; font-size: 14px; }
+.juhtimine li { margin-bottom: 3px; }
+.voorud { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; font-size: 14px; }
+.voorud div { background: var(--infoTaust); border-radius: 8px; padding: 10px 12px; }
+.aknaNupud { display: flex; justify-content: flex-end; margin-top: 16px; }
+
+.tulemused { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
+.tulemused li { border-radius: 8px; padding: 8px 12px 8px 40px; position: relative; font-size: 14px; }
+.tulemused li::before { position: absolute; left: 12px; top: 7px; font-weight: 700; font-size: 16px; }
+.tulemused li.oige { background: var(--okTaust); }
+.tulemused li.oige::before { content: "✓"; color: var(--ok); }
+.tulemused li.vale { background: var(--vigaTaust); }
+.tulemused li.vale::before { content: "✗"; color: var(--viga); }
+.tulemused li strong { display: block; }
+
+#vaateVihje { position: absolute; left: 14px; bottom: 54px; font-size: 12px; color: #4b5a66; background: rgba(255,255,255,.72); padding: 3px 8px; border-radius: 6px; pointer-events: none; }
+#nuppLahendus { width: 100%; margin-bottom: 8px; }
+#nuppLahendus { margin-top: auto; }
+#nuppLahendus:not([hidden]) + .nupurida.all { margin-top: 0; }
+#nuppUuesti { width: 100%; margin-bottom: 8px; }
+#nuppTagasi1 { width: 100%; margin-bottom: 8px; }
+
+/* ---------- Puuteekraan ja väikesed ekraanid ---------- */
+#puuteInfo { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); max-width: min(62%, 520px); background: rgba(255,255,255,.93); border: 1px solid var(--joon); border-radius: 8px; padding: 5px 10px; font-size: 13px; font-weight: 600; text-align: center; pointer-events: none; display: none; }
+body.puude #puuteInfo:not([hidden]) { display: block; }
+#puuteNupud { position: absolute; right: 10px; top: 10px; display: flex; flex-direction: column; gap: 8px; }
+#puuteNupud[hidden] { display: none; }
+#puuteNupud button { min-height: 44px; min-width: 112px; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+body.puude button { min-height: 40px; }
+body.puude kbd { display: none; }
+#rakendus { height: 100dvh; }
+#lava { padding-left: env(safe-area-inset-left); }
+
+@media (max-width: 900px) {
+  #rakendus { grid-template-columns: 1fr; grid-template-rows: 58vh auto; grid-template-rows: 58dvh auto; height: auto; min-height: 0; }
+  #paneel { border-left: 0; border-top: 1px solid var(--joon); padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+  #paneel header p { display: none; }
+  .veerud, .voorud { grid-template-columns: 1fr; }
+  .aken { padding: 16px; } .aken h2 { font-size: 20px; }
+  #vaateVihje { display: none; }
+  #puuteInfo { top: 46px; max-width: 92%; }
+  #puuteNupud { top: auto; bottom: 58px; flex-direction: row; flex-wrap: wrap; justify-content: flex-end; left: 10px; }
+  #puuteNupud button { min-width: 0; flex: 1 1 auto; }
+}
+/* telefon külili: 3D-vaade vasakul, kitsas paneel paremal */
+@media (orientation: landscape) and (max-height: 560px) {
+  #rakendus { grid-template-columns: minmax(0, 1fr) 230px; grid-template-rows: 100vh; grid-template-rows: 100dvh; height: 100dvh; min-height: 0; }
+  #paneel { border-top: 0; border-left: 1px solid var(--joon); padding: 8px; gap: 6px; font-size: 13px; padding-right: calc(8px + env(safe-area-inset-right)); }
+  #paneel h1 { font-size: 15px; } #paneel header p { display: none; }
+  .teade { min-height: 0; padding: 6px 8px; font-size: 12.5px; }
+  .kaart { display: none; }
+  .seis div { padding: 4px 6px; } .seis span { font-size: 11px; } .seis strong { font-size: 12.5px; }
+  #paneel button { padding: 5px 8px; min-height: 34px; }
+  button.suur { font-size: 14px; }
+  #vaateVihje { display: none; }
+  #puuteInfo { top: 8px; max-width: 46%; font-size: 12px; }
+  #puuteNupud { top: 8px; bottom: auto; left: auto; flex-direction: column; flex-wrap: nowrap; }
+  #puuteNupud button { min-height: 38px; min-width: 104px; }
+  #vaateNupud button { min-width: 36px; padding: 5px 8px; }
+}

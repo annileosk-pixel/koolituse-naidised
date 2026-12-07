@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harjutus: kaubavarud</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600&family=Nunito+Sans:wght@400;700&display=swap">
+<style>
+/* VOICE: sõbralik, rahulik enesekontroll
+   IDEA: laoriiul, kus iga õigesti vastatud küsimus täidab ühe riiulikoha
+   PICTURE: viiest kohast koosnev riiul edenemisribana ülal, küsimuskaart all
+   COLOUR and TYPE: valge, tume tint, türkiis; Rubik + Nunito Sans
+   LAYOUT: üks veerg, üks küsimus korraga */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f6,#0f1a1c);--paper:light-dark(#ffffff,#16262a);--ink:light-dark(#15282c,#e6efef);--soft:light-dark(#4d5f63,#a9bcbf);--line:light-dark(#d5dfe0,#2c4247);--acc:light-dark(#0b6b74,#5cc4cc);--box:light-dark(#c9a46a,#b8915a);--ok:light-dark(#1f6b3a,#7fd39b);--bad:light-dark(#8a3b12,#f0a477)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Nunito Sans',Arial,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px)}
+h1{font:600 clamp(28px,4vw,40px)/1.08 Rubik,Arial,sans-serif;margin:0 0 6px;text-wrap:balance}
+.meta{color:var(--soft);margin:0 0 22px}
+.shelf{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:10px 10px 0;border:3px solid var(--acc);border-top-width:6px;border-radius:6px 6px 0 0;margin-bottom:6px}
+.slot{height:64px;border:0;border-bottom:5px solid var(--acc);background:none;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font:600 14px Rubik,Arial,sans-serif;color:var(--soft);cursor:pointer;position:relative}
+.slot .n{position:absolute;top:2px;left:0;right:0;text-align:center}
+.slot .bx{width:78%;height:0;background:var(--box);border-radius:3px 3px 0 0;transition:height .35s ease}
+.slot.full .bx{height:40px}
+.slot.cur{color:var(--acc)}
+.slot.cur .n{text-decoration:underline;text-underline-offset:3px}
+.slot:hover{color:var(--acc)}
+.slot:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 40%,transparent);outline-offset:2px}
+.legend{font-size:14px;color:var(--soft);margin:0 0 22px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(20px,4vw,36px)}
+.num{font:600 15px Rubik,Arial,sans-serif;color:var(--acc);margin:0 0 6px}
+.q{font:600 22px/1.3 Rubik,Arial,sans-serif;margin:0 0 18px}
+.opts{display:grid;gap:10px}
+.opt{display:block;width:100%;text-align:left;font:16px/1.4 'Nunito Sans',Arial,sans-serif;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:13px 16px;min-height:48px;cursor:pointer}
+.opt:hover{border-color:var(--acc)}
+.opt:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 40%,transparent);outline-offset:2px}
+.opt.wrong{border-color:var(--bad);opacity:.75}
+.opt.right{border-color:var(--ok);border-width:2.5px}
+.opt:disabled{cursor:default}
+.fb{margin:16px 0 0;min-height:1.5em}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.bar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px}
+button.go{font:600 16px Rubik,Arial,sans-serif;min-height:44px;padding:0 22px;border-radius:8px;border:1.5px solid var(--acc);background:var(--acc);color:var(--paper);cursor:pointer}
+button.go.ghost{background:transparent;color:var(--acc)}
+button.go:disabled{opacity:.4;cursor:default}
+button.go:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 40%,transparent);outline-offset:2px}
+.end h2{font:600 28px/1.15 Rubik,Arial,sans-serif;margin:0 0 8px}
+.big{font:600 56px/1 Rubik,Arial,sans-serif;color:var(--acc);margin:6px 0 10px}
+.note{font-size:14px;color:var(--soft);margin:20px 0 0}
+@media(prefers-reduced-motion:reduce){.slot .bx{transition:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<h1>Kaubavarud: kontrolli end</h1>
+<p class="meta">Interaktiivne harjutus · 5 küsimust · Vale vastuse korral saad vihje ja võid uuesti proovida</p>
+<div class="shelf" id="shelf" role="group" aria-label="Küsimused"></div>
+<p class="legend" id="legend">Iga õige vastus paneb riiulile ühe kasti. Küsimuste vahel saad liikuda nuppudega „Eelmine“ ja „Järgmine“ või klõpsates riiulikohal. Vastused jäävad alles.</p>
+<div class="card" id="card" aria-live="polite"></div>
+<p class="note">Näidisharjutus. SCORM-paketiks pakituna läheks tulemus otse Moodle’i hinnetelehte.</p>
+</main>
+<script>
+{
+const Q=[
+{q:'ABC-analüüsis kuuluvad A-gruppi kaubad, mis…',o:[
+ ['on laos olnud kõige kauem.','Laos seismise aeg on oluline, kuid ABC-analüüs lähtub millestki muust. Vaata, mille järgi kaubad gruppidesse jaotatakse.'],
+ ['moodustavad väikese osa artiklitest, kuid suure osa ostukäibe väärtusest.',''],
+ ['on ühiku kohta kõige odavamad.','Mõtle, kas odavad kaubad vajavad kõige tihedamat jälgimist. Vaata ABC-analüüsi jaotuse põhimõtet.']],a:1},
+{q:'Milleks hoitakse kaitsevaru?',o:[
+ ['Et saada tarnijalt suurema koguse allahindlust.','See on tellimiskoguse küsimus. Kaitsevaru eesmärk on seotud riskiga, vaata kaitsevaru definitsiooni.'],
+ ['Et katta nõudluse ja tarneaja ootamatuid kõikumisi.',''],
+ ['Et tellimisi saaks teha harvemini.','Tellimiste sagedust mõjutab tellimiskogus. Mõtle, mis juhtub, kui kaup hilineb.']],a:1},
+{q:'Tellimiskulu kasvab, muud tingimused jäävad samaks. Mis juhtub optimaalse tellimiskogusega?',o:[
+ ['See väheneb.','Kontrolli, kas tellimiskulu on EOQ valemis lugejas või nimetajas.'],
+ ['See jääb samaks.','Tellimiskulu on valemis olemas, nii et see mõjutab tulemust. Vaata valemit uuesti.'],
+ ['See suureneb.','']],a:2},
+{q:'Kuidas leitakse tellimispunkt?',o:[
+ ['Aastane nõudlus jagatud tellimuste arvuga.','Nii saad tellimiskoguse. Tellimispunkt vastab küsimusele, millal tellida.'],
+ ['Keskmine päevane kulu korda tarneaeg pluss kaitsevaru.',''],
+ ['Optimaalne tellimiskogus korda hoiukulu.','Mõtle, mis peab laos olema, et tarne ootamise ajal kaup otsa ei saaks.']],a:1},
+{q:'Mis EI kuulu hoiukulude hulka?',o:[
+ ['Laopinna rent.','Ladu on vaja kauba hoidmiseks. Mõtle, millised kulud tekivad tellimuse esitamisel.'],
+ ['Tarnijatelt hinnapakkumiste küsimise kulu.',''],
+ ['Kauba riknemine ja vananemine.','See juhtub siis, kui kaup seisab laos. Mõtle, millised kulud tekivad tellimuse esitamisel.']],a:1}
+];
+/* Seis iga küsimuse kohta: valed katsed, kas õige on leitud, viimane vihje. i = Q.length tähendab tulemuse lehte. */
+const fresh=()=>Q.map(()=>({wrong:[],done:false,hint:''}));
+let st=fresh(),i=0;
+const shelf=document.getElementById('shelf'),card=document.getElementById('card');
+shelf.innerHTML=Q.map((_,k)=>`<button type="button" class="slot" id="s${k}" aria-label="Küsimus ${k+1}"><span class="n">${k+1}</span><div class="bx"></div></button>`).join('');
+Q.forEach((_,k)=>document.getElementById('s'+k).addEventListener('click',()=>go(k)));
+function mark(){Q.forEach((_,k)=>{const s=document.getElementById('s'+k);s.classList.toggle('cur',k===i);s.classList.toggle('full',st[k].done);if(k===i)s.setAttribute('aria-current','step');else s.removeAttribute('aria-current')})}
+function go(k){i=Math.max(0,Math.min(Q.length,k));i<Q.length?show():end()}
+function show(){
+ mark();
+ const t=Q[i],s=st[i];
+ card.innerHTML=`<p class="num">Küsimus ${i+1} / ${Q.length}</p><p class="q">${t.q}</p><div class="opts">${t.o.map((o,k)=>`<button type="button" class="opt${s.done&&k===t.a?' right':''}${s.wrong.includes(k)?' wrong':''}" data-k="${k}"${s.done||s.wrong.includes(k)?' disabled':''}>${o[0]}</button>`).join('')}</div><p class="fb${s.done?' ok':s.hint?' bad':''}" id="fb">${s.done?'Õige!':s.hint}</p><div class="bar"><button type="button" class="go ghost" id="prev"${i===0?' disabled':''}>← Eelmine</button><button type="button" class="go${s.done?'':' ghost'}" id="next">${i<Q.length-1?'Järgmine →':'Vaata tulemust →'}</button></div>`;
+ card.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.k)));
+ document.getElementById('prev').addEventListener('click',()=>go(i-1));
+ document.getElementById('next').addEventListener('click',()=>go(i+1));
+}
+function pick(k){
+ const t=Q[i],s=st[i];
+ if(s.done)return;
+ if(k===t.a){s.done=true;s.hint=''}
+ else{if(!s.wrong.includes(k))s.wrong.push(k);s.hint=t.o[k][1]}
+ show();
+ if(s.done)document.getElementById('next').focus({preventScroll:true});
+}
+function end(){
+ i=Q.length;mark();
+ const done=st.filter(s=>s.done).length,first=st.filter(s=>s.done&&!s.wrong.length).length,left=Q.length-done;
+ card.innerHTML=`<div class="end"><h2>${left?'Riiulil on veel ruumi':'Riiul on täis!'}</h2><p class="big">${first} / ${Q.length}</p><p>küsimusele vastasid õigesti esimese katsega.${left?` Vastamata on ${left===1?'üks küsimus':left+' küsimust'}: klõpsa tühjal riiulikohal, et selle juurde minna.`:''}</p><div class="bar"><button type="button" class="go ghost" id="back">← Tagasi küsimuste juurde</button><button type="button" class="go" id="again">Alusta otsast</button></div></div>`;
+ document.getElementById('back').addEventListener('click',()=>go(Q.length-1));
+ document.getElementById('again').addEventListener('click',()=>{st=fresh();go(0)});
+}
+show();
+}
+</script>
+</body>
+</html>

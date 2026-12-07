@@ -1,0 +1,1086 @@
+<!doctype html><html lang="et"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Näidis · Karu Transpordi postkast</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{
+  --ground:#EBEFED; --surface:#FFFFFF; --sunk:#F4F7F5; --ink:#17201D; --muted:#56645F; --line:#D3DBD7;
+  --accent:#1D5C7A; --accent-ink:#FFFFFF; --accent-soft:#DCEAF1;
+  --signal:#D99A00; --signal-soft:#FBEFCB;
+  --ok:#2D7A4C; --ok-soft:#DDF0E3; --bad:#B0402C; --bad-soft:#F7E1DB;
+  --display:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#101614; --surface:#19211E; --sunk:#141B18; --ink:#E4EBE7; --muted:#98A7A1; --line:#2B3833;
+    --accent:#6DB2D3; --accent-ink:#0C1A21; --accent-soft:#18323F;
+    --signal:#F0B92C; --signal-soft:#3A2F12;
+    --ok:#62C08A; --ok-soft:#15301F; --bad:#E58069; --bad-soft:#3A1D16;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#101614; --surface:#19211E; --sunk:#141B18; --ink:#E4EBE7; --muted:#98A7A1; --line:#2B3833;
+  --accent:#6DB2D3; --accent-ink:#0C1A21; --accent-soft:#18323F;
+  --signal:#F0B92C; --signal-soft:#3A2F12;
+  --ok:#62C08A; --ok-soft:#15301F; --bad:#E58069; --bad-soft:#3A1D16;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--ground);color:var(--ink);font:15px/1.55 var(--body);padding-inline:16px;padding-block:14px 40px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* top bar */
+.top{max-width:1320px;margin:0 auto 14px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-mark{width:34px;height:34px;border-radius:6px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font:700 17px/1 var(--display);letter-spacing:.02em}
+.brand b{font:700 20px/1.1 var(--display);letter-spacing:.01em;display:block}
+.brand span{font-size:12.5px;color:var(--muted)}
+.parts{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.part{font:600 13px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;padding:7px 10px;border-radius:4px;border:1px solid var(--line);color:var(--muted);background:transparent}
+.part.on{background:var(--ink);color:var(--ground);border-color:var(--ink)}
+.score{display:flex;align-items:baseline;gap:6px;font:600 13px/1 var(--display);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.score strong{font:500 24px/1 var(--mono);color:var(--ink);letter-spacing:0}
+.preview{max-width:1320px;margin:0 auto 12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:13px;color:var(--muted);border:1px dashed var(--line);border-radius:6px;padding:8px 12px}
+.demonav{margin:18px 22px 0;padding:12px 0 14px;border-top:1px dashed var(--line)}
+.demonav-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:8px}
+.preview button{border:1px solid var(--line);background:var(--surface);border-radius:4px;padding:4px 10px;cursor:pointer}
+
+/* layout */
+.main{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:270px minmax(0,1fr) 290px;gap:14px;align-items:start}
+@media (max-width:1100px){.main{grid-template-columns:250px minmax(0,1fr)}.desk{grid-column:1/-1}}
+@media (max-width:760px){.main{grid-template-columns:minmax(0,1fr)}}
+.main > *{min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.panel h2{font:600 13px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0;padding:14px 16px 10px}
+
+/* inbox */
+.inbox ul{list-style:none;margin:0;padding:0 0 6px}
+.mail{display:grid;grid-template-columns:10px 1fr;gap:0 8px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:transparent;padding:11px 14px 11px 10px;cursor:pointer}
+.mail:hover{background:var(--sunk)}
+.mail[aria-current="true"]{background:var(--accent-soft)}
+.dot{width:8px;height:8px;border-radius:50%;margin-top:7px;background:transparent}
+.mail.unread .dot{background:var(--signal)}
+.mail .from{font-weight:600;font-size:13.5px;display:flex;justify-content:space-between;gap:8px}
+.mail .from time{font:400 12px var(--mono);color:var(--muted);white-space:nowrap}
+.mail .subj{font-size:13.5px;grid-column:2}
+.mail .state{grid-column:2;font-size:12px;color:var(--muted);margin-top:2px}
+.mail .state.todo{color:var(--signal)}
+.mail.unread .subj{font-weight:600}
+.pending{border-top:1px solid var(--line);padding:12px 16px;font-size:12.5px;color:var(--muted)}
+@media (max-width:760px){.inbox ul{display:flex;overflow-x:auto}.inbox li{min-width:230px}.mail{border-top:0;border-right:1px solid var(--line);height:100%}.pending{display:none}}
+
+/* reading pane */
+.read{padding:0;overflow:hidden}
+.msg-head{padding:18px 22px 14px;border-bottom:1px solid var(--line)}
+.msg-head h1{font:600 26px/1.15 var(--display);margin:0 0 10px;text-wrap:balance}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:13px}
+.meta dt{color:var(--muted)}
+.meta dd{margin:0}
+.msg-body{padding:18px 22px 6px;max-width:72ch}
+.msg-body p{margin:0 0 12px}
+.sms{background:var(--sunk);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:12px 14px;max-width:52ch;margin:0 0 12px}
+.sms small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.data{border-collapse:collapse;font-size:13.5px;margin:4px 0 14px;width:100%}
+.data th,.data td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.data th{font-weight:500;color:var(--muted);width:38%}
+.data td.r{text-align:right}
+.tablewrap{overflow-x:auto}
+.attach{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 16px}
+.att{border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:var(--sunk);min-width:200px;flex:1}
+.att .k{font:600 12px/1 var(--display);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.att .v{font-size:13.5px}
+.att .v .num{font-size:15px}
+
+/* tasks */
+.task{margin:10px 22px 22px;border:1px solid var(--line);border-radius:8px;background:var(--sunk)}
+.task-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.task-head h3{margin:0;font:600 18px/1.2 var(--display)}
+.task-head .pts{font:500 13px var(--mono);color:var(--muted)}
+.task-head .pts.got{color:var(--ok)}
+.task-body{padding:14px 16px 16px;display:grid;gap:14px}
+.task-body > p{margin:0;max-width:68ch}
+.calc{display:grid;gap:10px}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) 170px auto;gap:8px 10px;align-items:center;padding:10px 12px;border-radius:6px;background:var(--surface);border:1px solid var(--line)}
+.crow.locked{opacity:.55}
+.crow label{font-size:14px}
+.crow label small{display:block;color:var(--muted);font-size:12.5px}
+.field{display:flex;align-items:center;border:1px solid var(--line);border-radius:5px;background:var(--surface);overflow:hidden}
+.field input{border:0;background:transparent;padding:7px 8px;width:100%;min-width:0;font-family:var(--mono);text-align:right}
+.field span{padding:0 9px 0 2px;color:var(--muted);font-family:var(--mono)}
+.crow.ok .field{border-color:var(--ok);background:var(--ok-soft)}
+.crow.revealed .field{border-color:var(--bad)}
+.fb{grid-column:1/-1;font-size:13.5px;padding:7px 10px;border-radius:5px}
+.fb.hint{background:var(--signal-soft)}
+.fb.ok{background:var(--ok-soft);color:var(--ok)}
+.fb.bad{background:var(--bad-soft)}
+@media (max-width:560px){.crow{grid-template-columns:1fr auto}.crow label{grid-column:1/-1}}
+.btn{border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:5px;padding:7px 14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.tries{font-size:12px;color:var(--muted)}
+
+/* composer */
+.composer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media (max-width:900px){.composer{grid-template-columns:1fr}}
+.bank,.email{border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+.bank .k,.email .k{font:600 12px/1 var(--display);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:10px 12px 8px;border-bottom:1px solid var(--line)}
+.bank ul{list-style:none;margin:0;padding:8px;display:grid;gap:6px}
+.chip{width:100%;text-align:left;border:1px solid var(--line);background:var(--sunk);border-radius:5px;padding:8px 10px;cursor:pointer;font-size:13.5px;display:flex;gap:8px}
+.chip::before{content:"+";font-family:var(--mono);color:var(--accent);font-weight:500}
+.chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.chip[aria-pressed="true"]::before{content:"✓"}
+.chip:disabled{cursor:default}
+.email-meta{padding:10px 12px;font-size:13px;border-bottom:1px solid var(--line);display:grid;gap:2px}
+.email-meta span{color:var(--muted)}
+.email-body{padding:12px;font-size:14px;min-height:170px;display:grid;gap:6px;align-content:start}
+.email-body .empty{color:var(--muted);font-style:italic}
+.inline-in{display:inline-flex;width:120px;vertical-align:middle;margin:0 2px}
+.inline-in input{padding:3px 6px}
+.sig{color:var(--muted);margin-top:8px;font-size:13.5px}
+
+/* choices */
+.opts{display:grid;gap:6px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:var(--surface);cursor:pointer;font-size:14px}
+.opt input{margin-top:4px;accent-color:var(--accent)}
+.opt.good{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.missed{border-style:dashed;border-color:var(--ok)}
+.opt .why{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.opt .tag{font:600 11px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;margin-left:6px}
+.opt.good .tag{color:var(--ok)} .opt.wrong .tag{color:var(--bad)} .opt.missed .tag{color:var(--ok)}
+.consequence{border-left:3px solid var(--signal);background:var(--surface);padding:10px 14px;border-radius:0 6px 6px 0;font-size:14px}
+.consequence.good{border-left-color:var(--ok)}
+.copies{display:grid;gap:8px}
+.copy{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.copy select{border:1px solid var(--line);border-radius:5px;padding:6px 8px;background:var(--surface);width:100%}
+.copy .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:baseline}
+.copy.good select{border-color:var(--ok);background:var(--ok-soft)} .copy.wrong select{border-color:var(--bad);background:var(--bad-soft)}
+@media (max-width:480px){.copy{grid-template-columns:1fr}}
+.row-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* desk */
+.desk{display:grid;gap:14px}
+.rules dl{margin:0;padding:0 16px 14px;display:grid;gap:8px}
+.rules dt{font-size:12.5px;color:var(--muted)}
+.rules dd{margin:0;font-size:14px}
+.ledger{list-style:none;margin:0;padding:0 16px 14px;display:grid;gap:0}
+.ledger li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.ledger li:last-child{border-bottom:0;font-weight:600}
+.ledger .num{color:var(--muted)} .ledger .num.got{color:var(--ink)}
+.bar{height:6px;border-radius:3px;background:var(--line);margin:0 16px 16px;overflow:hidden;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--accent);border-radius:3px}
+.bar b{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.5}
+.bar-cap{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:-8px 16px 14px}
+
+.result{font:600 34px/1 var(--display)}
+.result.pass{color:var(--ok)} .result.fail{color:var(--bad)}
+@media (prefers-reduced-motion:no-preference){.read{animation:none}.newmail{animation:pulse 1.6s ease-out 2}@keyframes pulse{0%{box-shadow:0 0 0 0 var(--signal)}100%{box-shadow:0 0 0 10px transparent}}}
+.newmail{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 22px 22px;padding:10px 14px;border-radius:6px;background:var(--signal-soft);font-size:14px}
+
+/* v2 lisad */
+.loads td.pm{min-width:56px;text-align:center;font-size:15px}
+.rules-check.pmlist{border-top:1px solid var(--line);padding-top:8px}
+.loads .pmok{color:var(--ok);font-weight:600;margin-right:4px}
+.loads .pmno{color:var(--bad);font-weight:600;margin-right:4px}
+.loads .pmt{color:var(--muted)}
+
+.part{cursor:default}
+button.part{cursor:pointer}
+button.part:disabled{cursor:not-allowed;opacity:.5}
+.part.done{border-color:var(--ok);color:var(--ok)}
+.part.on.done{color:var(--ground)}
+.inbox .phead{font:600 12px/1 var(--display);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:0 16px 10px}
+.msg-body a{color:var(--accent)}
+.linkbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--accent);color:var(--accent);border-radius:5px;padding:6px 12px;text-decoration:none;font-weight:600;font-size:14px}
+.q{margin:0;font-weight:600;max-width:68ch}
+.doc{background:var(--surface);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.doc-title{font:600 16px/1.2 var(--display);letter-spacing:.02em;padding:10px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.doc-title small{font:400 12px var(--mono);color:var(--muted)}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:640px){.fgrid{grid-template-columns:minmax(0,1fr)}}
+.fcell{padding:9px 12px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);display:grid;gap:5px;align-content:start}
+.fcell label{font-size:12.5px;color:var(--muted)}
+.fcell label b{font-family:var(--mono);font-weight:500;color:var(--ink);margin-right:4px}
+.fcell select,.fcell input{border:1px solid var(--line);border-radius:5px;padding:6px 8px;background:var(--surface);width:100%;min-width:0}
+.fcell input{font-family:var(--mono);text-align:right}
+.fcell.good select,.fcell.good input{border-color:var(--ok);background:var(--ok-soft)}
+.fcell.wrong select,.fcell.wrong input{border-color:var(--bad);background:var(--bad-soft)}
+.fcell .why{font-size:12.5px;color:var(--bad)}
+.cmr .doc-title{background:var(--bad-soft)}
+.loads{width:100%;border-collapse:collapse;font-size:13.5px;min-width:780px}
+.loads select[data-load$="|ac"],.loads select[data-load$="|bc"]{min-width:78px}
+.loads select[data-load$="|tt"]{min-width:128px}
+.loads input:not(.n){min-width:110px}
+.fcell select{font-size:13.5px}
+.loads th{text-align:left;font-weight:500;color:var(--muted);padding:6px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.loads td{padding:5px 6px;border-bottom:1px solid var(--line)}
+.loads input,.loads select{border:1px solid var(--line);border-radius:5px;padding:5px 7px;background:var(--surface);width:100%;min-width:0}
+.loads input.n{font-family:var(--mono);text-align:right;width:80px}
+.loads td.idx{font-family:var(--mono);color:var(--muted)}
+.loads tfoot td{font-weight:600;border-bottom:0}
+.rules-check{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:13.5px}
+.rules-check li{display:flex;gap:8px}
+.rules-check li::before{content:"✓";color:var(--ok);font-family:var(--mono)}
+.rules-check li.no::before{content:"✗";color:var(--bad)}
+.mydata{list-style:none;margin:0;padding:0 16px 14px;display:grid;gap:6px;font-size:13.5px}
+.mydata li{display:flex;justify-content:space-between;gap:10px}
+.mydata li span:first-child{color:var(--muted)}
+.btn.small{padding:4px 10px;font-size:13px}
+</style>
+</head><body>
+
+<header class="top">
+  <div class="brand"><div class="brand-mark" id="brandMark" aria-hidden="true">KT</div><div><b id="brandOrg">Karu Transport OÜ</b><span id="brandSub"></span></div></div>
+  <nav class="parts" id="parts" aria-label="Kompleksülesande osad"></nav>
+  <div class="score">Tulemus <strong class="num" id="scoreTop">0</strong>%</div>
+</header>
+<div class="preview" id="previewBar" hidden>
+  <span><b>Näidisversioon koolituseks.</b> Osade ja kirjade vahel saab vabalt edasi ja tagasi liikuda. Kui hüppad ettepoole, täidetakse vahele jäänud ülesanded näidisvastustega, sest hilisemad arvutused kasutavad varasemaid tulemusi. Tulemust ei hinnata ega saadeta Moodle'isse. Portaali andmed: <span id="portalInfo">…</span>.</span>
+  <button type="button" id="portalJump">Ava portaali ülesanne</button>
+  <button type="button" id="portalTest">Kontrolli ühendust portaaliga</button>
+  <button type="button" id="resetBtn">Alusta otsast</button>
+  <span id="portalTestOut" role="status" style="flex-basis:100%"></span>
+</div>
+<div class="main">
+  <aside class="panel inbox" aria-label="Postkast">
+    <h2>Postkast</h2>
+    <div class="phead" id="inboxHead"></div>
+    <ul id="list"></ul>
+    <div class="pending" id="pending"></div>
+  </aside>
+  <main class="panel read" id="read" aria-live="polite"></main>
+  <aside class="desk">
+    <section class="panel rules" aria-label="Reeglid">
+      <h2 id="rulesHead">Reeglid</h2>
+      <dl id="rules"></dl>
+    </section>
+    <section class="panel" id="mydataBox" aria-label="Sinu andmed" hidden>
+      <h2>Sinu andmed</h2>
+      <ul class="mydata" id="mydata"></ul>
+    </section>
+    <section class="panel" aria-label="Punktid">
+      <h2>Punktid</h2>
+      <ul class="ledger" id="ledger"></ul>
+      <div class="bar" aria-hidden="true"><i id="barFill"></i><b></b></div>
+      <div class="bar-cap"><span>0</span><span>lävend 50 %</span><span>100</span></div>
+    </section>
+  </aside>
+</div>
+<script>
+(function(){
+"use strict";
+/* ================= SCORM 1.2 ================= */
+function findAPI(w){var n=0;while(w&&n<12){try{if(w.API)return w.API;}catch(e){} try{if(w.parent===w)break;w=w.parent;}catch(e){break;} n++;}
+  try{if(window.opener&&window.opener.API)return window.opener.API;}catch(e){} return null;}
+/* NÄIDISVERSIOON: Moodle'iga ühendust ei looda, tulemust ei saadeta ega hinnata. Seis hoitakse brauseris. */
+var API=null, scorm=false, nInt=0, NAIDIS_KEY="karu-postkast-naidis-v1";
+if(API){try{scorm=String(API.LMSInitialize(""))==="true";}catch(e){scorm=false;}}
+function sget(k){try{return scorm?String(API.LMSGetValue(k)):"";}catch(e){return "";}}
+function sset(k,v){try{if(scorm)API.LMSSetValue(k,String(v));}catch(e){}}
+function scommit(){try{if(scorm)API.LMSCommit("");}catch(e){}}
+function logInt(id,type,resp,ok){
+  if(!scorm)return; var p="cmi.interactions."+nInt+".";
+  sset(p+"id",String(id).replace(/[^A-Za-z0-9_]/g,"_"));sset(p+"type",type);
+  sset(p+"student_response",String(resp).slice(0,250));sset(p+"result",ok?"correct":"wrong");nInt++;
+}
+
+/* ================= ülesande seaded (õpetaja saab muuta) ================= */
+var RATE=0.95, TDE=0.15, TOT=0.03, MU_E=25, MU_I=15, KMDAY=700, LDM=13.6, PAY=24, VAT=24;
+var REF={kmE:2015,kmEDE:649,kmI:2075,kmIDE:688};
+var RANGE={kmE:[1935,2095],kmEDE:[585,715],kmI:[1500,3000],kmIDE:[200,1200]};
+var ROUTE_C=["GER","POL","LIT","LAT"];
+var TRAILERS=["Bokstreiler","Eurotreiler","Kardintreiler","Megatreiler","Termotreiler"], TRAILER_OK=["Kardintreiler","Eurotreiler"];
+var COUNTRIES=[["","—"],["GER","GER"],["POL","POL"],["LIT","LIT"],["LAT","LAT"],["EST","EST"],["BEL","BEL"],["CRO","CRO"],["CZE","CZE"],["ESP","ESP"],["FIN","FIN"],["FRA","FRA"],["HUN","HUN"],["ITA","ITA"],["NED","NED"],["NOR","NOR"],["ROM","ROM"],["SLV","SLV"],["SWE","SWE"]];
+var SAMPLE_LOADS=[{a:"Köln",ac:"GER",b:"Tartu",bc:"EST",l:"2,7",w:"3,8",tt:"Kardintreiler"},{a:"Düsseldorf",ac:"GER",b:"Elva",bc:"EST",l:"2,4",w:"1,8",tt:"Kardintreiler"},{a:"Wuppertal",ac:"GER",b:"Otepää",bc:"EST",l:"3",w:"4",tt:"Eurotreiler"},{a:"Dortmund",ac:"GER",b:"Valga",bc:"EST",l:"5,5",w:"3,5",tt:"Kardintreiler"}];
+var DAYS=["esmaspäev","teisipäev","kolmapäev","neljapäev","reede","laupäev","pühapäev"];
+var PORTAL="https://transpordiportaal.github.io/transpordiportaal/rahvusvahelised_maanteeveaosed.html";
+var PORTAL_DATA="https://transpordiportaal.github.io/transpordiportaal/data.js";
+var MIN_LDM=40, FIX_FRIDAY=Date.UTC(2026,6,17), DAYMS=864e5;
+var NEAR_KOLN=["köln","cologne","düsseldorf","wuppertal","dortmund","essen","duisburg","bochum","bonn","leverkusen","solingen","neuss","krefeld","aachen","mönchengladbach","gelsenkirchen","oberhausen","herne","hagen","remscheid","münster","paderborn","bielefeld","hamm","recklinghausen","bottrop","mülheim","moers","siegen"];
+/* portaali koopia (data.js seisuga 23.10.2025) — kasutatakse ainult siis, kui portaali ei saa lugeda */
+var SNAPSHOT="Väljumine\tLähteriik\tLähtekoht (linn, asula)\tSihtriik\tSihtkoht (linn, asula)\tLastiruum (ldm)\tKaal (t)\tHaagise tüüp\n01.08.2026\tLAT\tRiia\tEST\tTallinn\t10\t18\tMegatreiler\n02.11.2026\tPOL\tLodz\tEST\tVõru\t1.2\t2.5\tBokstreiler\n03.09.2026\tFRA\tPariis\tEST\tTallinn\t8\t15\tKardintreiler\n04.09.2026\tITA\tCasorezzo\tEST\tTartu\t12.6\t21.5\tEurotreiler\n06.11.2026\tHUN\tVac\tEST\tTallinn\t3.7\t6.7\tKardintreiler\n07.08.2026\tLAT\tDaugavpils\tEST\tKohtla - Järve\t10\t7\tBokstreiler\n07.11.2026\tESP\tZaragoza\tEST\tVääna\t2\t2\tKardintreiler\n07.11.2026\tFIN\tTurku\tEST\tTartu\t3.5\t6\tBokstreiler\n16.07.2026\tGER\tAue\tEST\tTõrva\t10\t7.5\tBokstreiler\n08.08.2026\tCZE\tZakupy\tEST\tTallinn\t6\t5\tKardintreiler\n08.10.2026\tPOL\tLodz\tEST\tTallinn\t0.6\t0.9\tMegatreiler\n09.03.2026\tESP\tMardid\tEST\tAegviidu\t5\t8.1\tEurotreiler\n16.07.2026\tGER\tHamburg\tEST\tTallinn\t3\t5\tBokstreiler\n16.07.2026\tGER\tDortmund\tEST\tKeila\t13\t17\tEurotreiler\n16.07.2026\tGER\tBremen\tEST\tTartu\t3\t5\tBokstreiler\n10.10.2026\tPOL\tVarssavi\tEST\tKauksi\t1.6\t0.8\tBokstreiler\n12.10.2026\tLIT\tKaunas\tEST\tPaide\t1.4\t1.5\tTermotreiler\n15.07.2026\tGER\tBarth\tEST\tKärdla\t7\t4.5\tEurotreiler\n14.07.2026\tFIN\tHelsingi\tEST\tTallinn\t3.3\t8.2\tEurotreiler\n15.10.2026\tPOL\tPoznan\tEST\tValga\t3\t5\tBokstreiler\n15.07.2026\tGER\tKiel\tEST\tTallinn\t3\t5\tBokstreiler\n16.07.2026\tCRO\tSplit\tEST\tPärnu\t2.4\t3.6\tKardintreiler\n16.07.2026\tCRO\tSplit\tEST\tRakvere\t4.4\t8\tEurotreiler\n16.07.2026\tCRO\tBenkovac\tEST\tRapla\t3.4\t5.5\tTermotreiler\n16.07.2026\tCRO\tSton\tEST\tTallinn\t4.1\t4.8\tKardintreiler\n16.07.2026\tCRO\tRabac\tEST\tNarva\t3.3\t3.4\tKardintreiler\n16.07.2026\tCRO\tBjelovar\tEST\tHaapsalu\t2\t3.7\tKardintreiler\n16.07.2026\tCRO\tOtavice\tEST\tTallinn\t3.5\t8.5\tKardintreiler\n16.07.2026\tCRO\tNevest\tEST\tViljandi\t3.5\t6.5\tKardintreiler\n16.07.2026\tCRO\tVodice\tEST\tPärnu\t5.2\t6.8\tKardintreiler\n16.07.2026\tCRO\tKrupa\tEST\tTallinn\t2.6\t4.2\tKardintreiler\n16.07.2026\tCRO\tBjelina\tEST\tKarksi-Nuia\t4.5\t6.3\tKardintreiler\n16.07.2026\tCRO\tKarlobag\tEST\tPärnu\t3\t4\tBokstreiler\n16.07.2026\tCRO\tPula\tEST\tTartu\t4.5\t3.5\tKardintreiler\n16.07.2026\tCRO\tSton\tEST\tRakvere\t2.8\t4.7\tEurotreiler\n16.07.2026\tCRO\tRabac\tEST\tRapla\t4.5\t4.7\tKardintreiler\n16.07.2026\tCRO\tRijeka\tEST\tMahtra\t2.2\t3\tKardintreiler\n16.07.2026\tCRO\tSplit\tEST\tKohtla-Järve\t4.2\t8.2\tKardintreiler\n16.07.2026\tFIN\tTurku\tEST\tNarva\t3.6\t5.7\tKardintreiler\n16.07.2026\tFRA\tChaumonti\tEST\tKarksi-Nuia\t3.2\t3.9\tKardintreiler\n16.07.2026\tFRA\tVesoul\tEST\tViljandi\t3\t6\tTermotreiler\n16.07.2026\tFRA\tParis\tEST\tTallinn\t2.9\t4.2\tBokstreiler\n16.07.2026\tFRA\tOrleans\tEST\tTartu\t2.6\t4\tMegatreiler\n16.07.2026\tFRA\tPariis\tEST\tKarksi-Nuia\t2.4\t1.8\tBokstreiler\n16.07.2026\tFRA\tLyon\tEST\tMustvee\t3.8\t4.9\tEurotreiler\n16.07.2026\tFRA\tLe Mans\tEST\tSaku\t2.4\t2.9\tEurotreiler\n16.07.2026\tFRA\tRennes\tEST\tTallinn\t3.6\t7.8\tBokstreiler\n16.07.2026\tFRA\tOrleans\tEST\tTüri\t3.6\t5\tMegatreiler\n16.07.2026\tFRA\tMarseille\tEST\tSaku\t5.5\t7.2\tEurotreiler\n16.07.2026\tFRA\tAgen\tEST\tOlustvere\t4.4\t7.2\tEurotreiler\n16.07.2026\tFRA\tLyon\tEST\tVändra\t3.4\t5.2\tKardintreiler\n16.07.2026\tFRA\tParis\tEST\tViljandi\t4\t6.8\tEurotreiler\n16.07.2026\tFRA\tDijon\tEST\tPärnu\t4\t5\tKardintreiler\n16.07.2026\tFRA\tRouen\tEST\tJõgeva\t2\t3\tKardintreiler\n16.07.2026\tFRA\tLe Mans\tEST\tTartu\t4.2\t2.8\tKardintreiler\n16.07.2026\tFRA\tLe Havre\tEST\tKeila\t1.5\t1.5\tKardintreiler\n16.07.2026\tFRA\tPerpignan\tEST\tRisti\t4.2\t5.4\tEurotreiler\n16.07.2026\tFRA\tAmiens\tEST\tViljandi\t1.8\t2\tKardintreiler\n16.07.2026\tFRA\tValence\tEST\tSaku\t2.5\t3\tKardintreiler\n16.07.2026\tFRA\tReims\tEST\tPärnu\t3.7\t5\tKardintreiler\n16.07.2026\tFRA\tRouen\tEST\tRapla\t3.4\t5\tTermotreiler\n16.07.2026\tFRA\tTarbes\tEST\tTartu\t3\t4\tTermotreiler\n16.07.2026\tFRA\tVerdun\tEST\tTallinn\t3.2\t4.6\tBokstreiler\n16.07.2026\tFRA\tNantes\tEST\tKauksi\t3.8\t5\tEurotreiler\n16.07.2026\tFRA\tAuxerre\tEST\tSaku\t4.8\t6\tKardintreiler\n16.07.2026\tFRA\tArras\tEST\tPaide\t1.2\t2\tKardintreiler\n16.07.2026\tFRA\tNancy\tEST\tPärnu\t4.2\t4.7\tBokstreiler\n16.07.2026\tFRA\tSens\tEST\tAegviidu\t4.6\t7.8\tKardintreiler\n16.07.2026\tFRA\tDunkirk\tEST\tTallinn\t3.3\t4.4\tKardintreiler\n16.07.2026\tFRA\tMontauban\tEST\tElva\t3.7\t6.2\tTermotreiler\n16.07.2026\tFRA\tGrenoble\tEST\tTallinn\t5.1\t6.9\tEurotreiler\n16.07.2026\tFRA\tAlbi\tEST\tNõo\t3.5\t4.5\tTermotreiler\n16.07.2026\tFRA\tStrasbourg\tEST\tViljandi\t4.4\t6.4\tKardintreiler\n15.07.2026\tGER\tElmshorn\tEST\tTallinn\t13.6\t7.5\tBokstreiler\n16.07.2026\tHUN\tSzolnok\tEST\tAlatskivi\t4\t6\tKardintreiler\n16.07.2026\tHUN\tCegled\tEST\tTallinn\t2.5\t3.5\tKardintreiler\n16.07.2026\tLAT\tRiga\tEST\tTallinn\t6\t3\tBokstreiler\n16.07.2026\tPOL\tPoola\tEST\tTallinn\t7\t5\tBokstreiler\n16.07.2026\tSWE\tRootsi\tEST\tNarva\t2\t1\tTermotreiler\n15.07.2026\tGER\tBerliin\tEST\tTallinn\t7.2\t9\tEurotreiler\n15.07.2026\tGER\tHannover\tEST\tPärnu\t6\t9\tBokstreiler\n16.07.2026\tGER\tBerliin\tEST\tValga\t12\t20\tEurotreiler\n17.07.2026\tBEL\tWaure\tEST\tTallinn\t3.7\t7.1\tKardintreiler\n17.07.2026\tBEL\tAntwerpen\tEST\tJüri\t2.5\t2.9\tBokstreiler\n17.07.2026\tCRO\tDubrovnik\tEST\tKuressaare\t3.5\t4.9\tBokstreiler\n17.07.2026\tCRO\tStarigrad\tEST\tTallinn\t4.8\t8.8\tBokstreiler\n17.07.2026\tCRO\tDubrovnik\tEST\tTartu\t3.3\t5.8\tBokstreiler\n17.07.2026\tCRO\tZadar\tEST\tTartu\t4.6\t6\tBokstreiler\n17.07.2026\tCRO\tZarad\tEST\tTallinn\t3.5\t4.9\tKardintreiler\n17.07.2026\tCRO\tMakarska\tEST\tKehtna\t4.8\t4.9\tKardintreiler\n17.07.2026\tCRO\tOpatija\tEST\tMustvee\t2.7\t3.7\tKardintreiler\n17.07.2026\tCRO\tSplit\tEST\tTartu\t3.2\t5.5\tKardintreiler\n17.07.2026\tCRO\tTrogir\tEST\tRapla\t3.3\t5.7\tEurotreiler\n17.07.2026\tCRO\tZagreb\tEST\tVõru\t3.4\t5.9\tKardintreiler\n17.07.2026\tCRO\tSplit\tEST\tTapa\t2.9\t4.2\tTermotreiler\n17.07.2026\tCRO\tOpatija\tEST\tElva\t3.6\t6.8\tTermotreiler\n17.07.2026\tCRO\tDubrovnik\tEST\tTallinn\t5\t6.6\tBokstreiler\n17.07.2026\tCRO\tSplit\tEST\tKeila\t3.5\t5.5\tTermotreiler\n17.07.2026\tCRO\tStarigrad\tEST\tTallinn\t5.8\t9\tMegatreiler\n17.07.2026\tCRO\tBjelovar\tEST\tMustla\t8.2\t12.6\tMegatreiler\n17.07.2026\tCRO\tZadar\tEST\tTallinn\t2.7\t4.6\tMegatreiler\n17.07.2026\tCRO\tKarlovac\tEST\tViljandi\t7\t3.5\tBokstreiler\n17.07.2026\tCRO\tSplit\tEST\tPaldiski\t1.5\t2.5\tEurotreiler\n17.07.2026\tCRO\tKutina\tEST\tNarva\t3.3\t5.2\tTermotreiler\n17.07.2026\tCRO\tPula\tEST\tNarva\t3.8\t5.2\tMegatreiler\n17.07.2026\tCRO\tMakarska\tEST\tRapla\t4.2\t2.8\tMegatreiler\n17.07.2026\tCRO\tBruška\tEST\tTartu\t2.8\t4\tKardintreiler\n17.07.2026\tCRO\tSlano\tEST\tRakvere\t5.4\t7.5\tKardintreiler\n17.07.2026\tCRO\tOpatija\tEST\tTartu\t3.2\t3\tMegatreiler\n17.07.2026\tCRO\tZagreb\tEST\tSillamäe\t2\t1.2\tTermotreiler\n17.07.2026\tCRO\tRijeka\tEST\tTallinn\t4.4\t3.3\tKardintreiler\n17.07.2026\tCRO\tZadar\tEST\tHaapsalu\t2\t0.9\tKardintreiler\n17.07.2026\tFIN\tTurku\tEST\tTapa\t4\t6\tMegatreiler\n17.07.2026\tFIN\tTurku\tEST\tNarva\t4\t5\tKardintreiler\n17.07.2026\tFRA\tToulouse\tEST\tMärjamaa\t3.8\t5\tKardintreiler\n17.07.2026\tFRA\tLe Mans\tEST\tKoeru\t3\t3\tBokstreiler\n17.07.2026\tFRA\tParis\tEST\tPaldiski\t2.7\t5.4\tTermotreiler\n17.07.2026\tFRA\tNantes\tEST\tSillamäe\t3.8\t5.1\tMegatreiler\n17.07.2026\tFRA\tMontpellier\tEST\tTartu\t10\t15\tKardintreiler\n17.07.2026\tFRA\tNice\tEST\tVirtsu\t4\t16\tBokstreiler\n17.07.2026\tFRA\tPau\tEST\tTapa\t6\t9\tKardintreiler\n17.07.2026\tFRA\tTarbes\tEST\tMuuga\t8\t15\tMegatreiler\n17.07.2026\tFRA\tMortain\tEST\tKehra\t7\t4.5\tKardintreiler\n17.07.2026\tFRA\tRennes\tEST\tNarva\t13.6\t7.5\tMegatreiler\n17.07.2026\tFRA\tEpinal\tEST\tPaldiski\t5\t6.5\tKardintreiler\n17.07.2026\tFRA\tOrleans\tEST\tPõltsamaa\t3\t1.5\tEurotreiler\n17.07.2026\tFRA\tNancy\tEST\tTallinn\t13\t17\tTermotreiler\n17.07.2026\tFRA\tMulhouse\tEST\tViljandi\t7.2\t9\tMegatreiler\n17.07.2026\tFRA\tPrantsusmaa\tEST\tPärnu\t6\t9\tMegatreiler\n16.07.2026\tGER\tBerlin\tEST\tTalinn\t10\t18\tMegatreiler\n16.07.2026\tGER\tHamburg\tEST\tVõru\t1.2\t2.5\tBokstreiler\n16.07.2026\tGER\tMunich / München\tEST\tTallinn\t8\t15\tKardintreiler\n16.07.2026\tGER\tCologne / Köln\tEST\tTartu\t12.6\t21.5\tEurotreiler\n16.07.2026\tGER\tFrankfurt am Main\tEST\tTallinn\t3.7\t6.7\tKardintreiler\n16.07.2026\tGER\tStuttgart\tEST\tKohtla - Järve\t10\t7\tBokstreiler\n16.07.2026\tGER\tDüsseldorf\tEST\tVääna\t2\t2\tKardintreiler\n16.07.2026\tGER\tDortmund\tEST\tTartu\t3.5\t6\tBokstreiler\n16.07.2026\tGER\tEssen\tEST\tTõrva\t10\t7.5\tBokstreiler\n16.07.2026\tGER\tBremen\tEST\tTallinn\t6\t5\tKardintreiler\n16.07.2026\tGER\tDresden\tEST\tTallinn\t0.6\t0.9\tMegatreiler\n16.07.2026\tGER\tLeipzig\tEST\tAegviidu\t5\t8.1\tEurotreiler\n16.07.2026\tGER\tHanover / Hannover\tEST\tTallinn\t3\t5\tBokstreiler\n16.07.2026\tGER\tNuremberg / Nürnberg\tEST\tKeila\t13\t17\tEurotreiler\n16.07.2026\tGER\tDuisburg\tEST\tTartu\t3\t5\tBokstreiler\n16.07.2026\tGER\tBochum\tEST\tKauksi\t1.6\t0.8\tBokstreiler\n16.07.2026\tGER\tWuppertal\tEST\tPaide\t1.4\t1.5\tTermotreiler\n16.07.2026\tGER\tBonn\tEST\tKärdla\t7\t4.5\tEurotreiler\n16.07.2026\tGER\tBielefeld\tEST\tTallinn\t3.3\t8.2\tEurotreiler\n16.07.2026\tGER\tMannheim\tEST\tValga\t3\t5\tBokstreiler\n16.07.2026\tGER\tKarlsruhe\tEST\tTallinn\t3\t5\tBokstreiler\n16.07.2026\tGER\tMünster\tEST\tPärnu\t2.4\t3.6\tKardintreiler\n16.07.2026\tGER\tWiesbaden\tEST\tRakvere\t4.4\t8\tEurotreiler\n16.07.2026\tGER\tAugsburg\tEST\tRapla\t3.4\t5.5\tTermotreiler\n17.07.2026\tHUN\tKecskemet\tEST\tMustvee\t3\t4.7\tBokstreiler\n17.07.2026\tHUN\tBudapest\tEST\tTallinn\t3.7\t7.5\tMegatreiler\n17.07.2026\tHUN\tSzolnok\tEST\tKoeru\t4.7\t6.3\tKardintreiler\n17.07.2026\tHUN\tEger\tEST\tVändra\t3.2\t4\tEurotreiler\n17.07.2026\tHUN\tSalgotarjan\tEST\tJüri\t3.7\t5.9\tMegatreiler\n17.07.2026\tHUN\tMiskolc\tEST\tTallinn\t3.2\t5.7\tEurotreiler\n17.07.2026\tHUN\tEger\tEST\tPaide\t4.2\t5.2\tKardintreiler\n17.07.2026\tHUN\tVac\tEST\tValga\t3.9\t4.8\tKardintreiler\n17.07.2026\tHUN\tSalgotarjan\tEST\tHaapsalu\t2.5\t3.5\tKardintreiler\n17.07.2026\tHUN\tEger\tEST\tLihula\t3.9\t5.5\tKardintreiler\n17.07.2026\tHUN\tSarvar\tEST\tPõlva\t4\t5.7\tKardintreiler\n17.07.2026\tHUN\tBudapest\tEST\tMärjamaa\t3.6\t6.6\tKardintreiler\n17.07.2026\tHUN\tCegled\tEST\tSaue\t4.6\t6.4\tKardintreiler\n17.07.2026\tHUN\tDebrecen\tEST\tJõgeva\t3.6\t5.6\tKardintreiler\n17.07.2026\tHUN\tKarcag\tEST\tTartu\t2.7\t4.7\tKardintreiler\n17.07.2026\tHUN\tCegled\tEST\tJõhvi\t3.3\t4.3\tKardintreiler\n17.07.2026\tHUN\tKaposvar\tEST\tRakvere\t4.4\t4.6\tKardintreiler\n17.07.2026\tHUN\tKecskemet\tEST\tTartu\t3.3\t5.3\tKardintreiler\n17.07.2026\tHUN\tDebrecen\tEST\tHagudi\t2.9\t4.1\tKardintreiler\n17.07.2026\tHUN\tVeszprem\tEST\tValga\t3\t5.5\tKardintreiler\n17.07.2026\tHUN\tPapa\tEST\tElva\t3\t3.2\tKardintreiler\n17.07.2026\tITA\tRoma\tEST\tTartu\t5.4\t4.7\tKardintreiler\n17.07.2026\tLAT\tRiga\tEST\tTallinn\t2.5\t3\tBokstreiler\n17.07.2026\tPOL\tLodz\tEST\tPärnu\t1.8\t2\tBokstreiler\n17.07.2026\tROM\tRooma\tEST\tTallinn\t5\t9\tBokstreiler\n17.07.2026\tSLV\tPoprad\tEST\tNarva\t2.4\t2.9\tKardintreiler\n17.07.2026\tSLV\tHumenne\tEST\tKallaste\t2.7\t4\tKardintreiler\n17.07.2026\tSLV\tBanska Bystrica\tEST\tTallinn\t2.9\t4.4\tEurotreiler\n18.07.2026\tBEL\tGent\tEST\tKärdla\t3.2\t5\tEurotreiler\n18.07.2026\tBEL\tBastogne\tEST\tOtepää\t3.9\t4.2\tKardintreiler\n18.07.2026\tCRO\tKutina\tEST\tMustvee\t2.7\t4.6\tTermotreiler\n18.07.2026\tCRO\tKarlobag\tEST\tJõhvi\t2.7\t4.1\tKardintreiler\n18.07.2026\tCRO\tSplit\tEST\tOtepää\t3.6\t4\tKardintreiler\n18.07.2026\tCRO\tRieka\tEST\tJõgeva\t4.4\t7.8\tKardintreiler\n18.07.2026\tCRO\tTucepi\tEST\tValga\t2.2\t3.9\tEurotreiler\n18.07.2026\tCRO\tStarigrad\tEST\tImavere\t2.6\t2\tBokstreiler\n16.07.2026\tGER\tAachen\tEST\tTallinn\t4.1\t4.8\tKardintreiler\n16.07.2026\tGER\tMönchengladbach\tEST\tNarva\t3.3\t3.4\tKardintreiler\n18.07.2026\tHUN\tKarcag\tEST\tTallinn\t3.5\t5.9\tKardintreiler\n18.07.2026\tHUN\tMiskolc\tEST\tPalmse\t2.7\t3.8\tMegatreiler\n18.07.2026\tHUN\tPapa\tEST\tHaapsalu\t3.7\t5.5\tBokstreiler\n18.07.2026\tHUN\tDebrecen\tEST\tMärjamaa\t4\t5\tEurotreiler\n18.07.2026\tHUN\tPapa\tEST\tRäpina\t4\t7\tEurotreiler\n18.07.2026\tHUN\tPapa\tEST\tImavere\t4.5\t7\tBokstreiler\n18.07.2026\tHUN\tMiskolc\tEST\tRakvere\t2.6\t3.7\tKardintreiler\n18.07.2026\tHUN\tBudapest\tEST\tTüri\t3.8\t4.9\tKardintreiler\n18.07.2026\tHUN\tKecskemet\tEST\tKuusalu\t2.4\t3.4\tKardintreiler\n18.07.2026\tHUN\tSzolnok\tEST\tTallinn\t3.3\t3.6\tKardintreiler\n18.07.2026\tHUN\tSzolnok\tEST\tTallinn\t3.6\t5.1\tKardintreiler\n18.07.2026\tHUN\tSarvar\tEST\tPärnu\t3.8\t4.8\tKardintreiler\n18.07.2026\tHUN\tVeszprem\tEST\tRapla\t2.5\t3.8\tKardintreiler\n18.07.2026\tHUN\tKarcag\tEST\tKodila\t3.1\t3.9\tKardintreiler\n18.07.2026\tHUN\tGyör\tEST\tTallinn\t3\t5\tKardintreiler\n18.07.2026\tHUN\tPecs\tEST\tViljandi\t4\t6.3\tKardintreiler\n18.07.2026\tHUN\tVac\tEST\tPaide\t2.7\t3.7\tKardintreiler\n18.07.2026\tLIT\tVilnius\tEST\tTallinn\t13\t9\tBokstreiler\n18.07.2026\tNED\tAmsterdam\tEST\tTallinn\t3.5\t5\tEurotreiler\n18.07.2026\tNED\tRotterdam\tEST\tViljandi\t3.5\t5.6\tBokstreiler\n18.07.2026\tNED\tTilburg\tEST\tJõhvi\t3.4\t5.5\tKardintreiler\n18.07.2026\tNED\tArnhem\tEST\tNarva\t3.6\t6.6\tKardintreiler\n18.07.2026\tNED\tBreda\tEST\tKohtla-Järve\t2.9\t3.9\tKardintreiler\n18.07.2026\tNOR\tNorra\tEST\tVõru\t9\t3\tBokstreiler\n18.07.2026\tSLV\tMartin\tEST\tJõgeva\t5.1\t7.8\tKardintreiler\n18.07.2026\tSLV\tBratislava\tEST\tViljandi\t2.4\t3.4\tBokstreiler\n21.06.2026\tFRA\tPariis\tEST\tKeila\t4\t16\tBokstreiler\n16.07.2026\tGER\tGelsenkirchen\tEST\tHaapsalu\t2\t3.7\tKardintreiler\n16.07.2026\tGER\tBrunswick / Braunschweig\tEST\tTallinn\t3.5\t8.5\tKardintreiler\n25.10.2026\tPOL\tWarzawa\tEST\tValga\t13.6\t23\tBokstreiler\n26.08.2026\tLAT\tRiia\tEST\tTallinn\t7\t6\tBokstreiler\n28.11.2026\tESP\tBarcelona\tEST\tRakvere\t4\t3\tEurotreiler\n29.06.2026\tPOL\tPoznan\tEST\tNarva\t1.3\t1.2\tBokstreiler\n29.09.2026\tHUN\tHungari\tEST\tSaku\t13.6\t22\tBokstreiler\n16.07.2026\tGER\tChemnitz\tEST\tViljandi\t3.5\t6.5\tKardintreiler\n30.03.2026\tFIN\tHelsinki\tEST\tTartu\t10\t15\tMegatreiler\n30.08.2026\tITA\tRooma\tEST\tTallinn\t7\t12\tBokstreiler\n16.07.2026\tGER\tKiel\tEST\tPärnu\t5.2\t6.8\tKardintreiler\n16.07.2026\tGER\tKrefeld\tEST\tTallinn\t2.6\t4.2\tKardintreiler\n16.07.2026\tGER\tHalle\tEST\tKarksi-Nuia\t4.5\t6.3\tKardintreiler\n16.07.2026\tGER\tMagdeburg\tEST\tPärnu\t3\t4\tBokstreiler\n16.07.2026\tGER\tFreiburg\tEST\tTartu\t4.5\t3.5\tKardintreiler\n16.07.2026\tGER\tOberhausen\tEST\tRakvere\t2.8\t4.7\tEurotreiler\n16.07.2026\tGER\tLübeck\tEST\tRapla\t4.5\t4.7\tKardintreiler\n16.07.2026\tGER\tErfurt\tEST\tMahtra\t2.2\t3\tKardintreiler\n16.07.2026\tGER\tRostock\tEST\tKohtla-Järve\t4.2\t8.2\tKardintreiler\n16.07.2026\tGER\tMainz\tEST\tNarva\t3.6\t5.7\tKardintreiler\n16.07.2026\tGER\tKassel\tEST\tKarksi-Nuia\t3.2\t3.9\tKardintreiler\n16.07.2026\tGER\tHagen\tEST\tViljandi\t3\t6\tTermotreiler\n16.07.2026\tGER\tHamm\tEST\tTallinn\t2.9\t4.2\tBokstreiler\n16.07.2026\tGER\tSaarbrücken\tEST\tTartu\t2.6\t4\tMegatreiler\n16.07.2026\tGER\tMülheim\tEST\tKarksi-Nuia\t2.4\t1.8\tBokstreiler\n16.07.2026\tGER\tHerne\tEST\tMustvee\t3.8\t4.9\tEurotreiler\n16.07.2026\tGER\tLudwigshafen\tEST\tSaku\t2.4\t2.9\tEurotreiler\n16.07.2026\tGER\tOsnabrück\tEST\tTallinn\t3.6\t7.8\tBokstreiler\n16.07.2026\tGER\tOldenburg\tEST\tTüri\t3.6\t5\tMegatreiler\n16.07.2026\tGER\tLeverkusen\tEST\tSaku\t5.5\t7.2\tEurotreiler\n16.07.2026\tGER\tSolingen\tEST\tOlustvere\t4.4\t7.2\tEurotreiler\n16.07.2026\tGER\tPotsdam\tEST\tVändra\t3.4\t5.2\tKardintreiler\n16.07.2026\tGER\tNeuss\tEST\tViljandi\t4\t6.8\tEurotreiler\n16.07.2026\tGER\tHeidelberg\tEST\tPärnu\t4\t5\tKardintreiler\n16.07.2026\tGER\tPaderborn\tEST\tJõgeva\t2\t3\tKardintreiler\n16.07.2026\tGER\tDarmstadt\tEST\tTartu\t4.2\t2.8\tKardintreiler\n16.07.2026\tGER\tRegensburg\tEST\tKeila\t1.5\t1.5\tKardintreiler\n16.07.2026\tGER\tWürzburg\tEST\tRisti\t4.2\t5.4\tEurotreiler\n16.07.2026\tGER\tIngolstadt\tEST\tViljandi\t1.8\t2\tKardintreiler\n16.07.2026\tGER\tHeilbronn\tEST\tSaku\t2.5\t3\tKardintreiler\n16.07.2026\tGER\tUlm\tEST\tPärnu\t3.7\t5\tKardintreiler\n16.07.2026\tGER\tWolfsburg\tEST\tRapla\t3.4\t5\tTermotreiler\n16.07.2026\tGER\tGöttingen\tEST\tTartu\t3\t4\tTermotreiler\n16.07.2026\tGER\tOffenbach\tEST\tTallinn\t3.2\t4.6\tBokstreiler\n16.07.2026\tGER\tPforzheim\tEST\tKauksi\t3.8\t5\tEurotreiler\n16.07.2026\tGER\tRecklinghausen\tEST\tSaku\t4.8\t6\tKardintreiler\n16.07.2026\tGER\tBottrop\tEST\tPaide\t1.2\t2\tKardintreiler\n16.07.2026\tGER\tFürth\tEST\tPärnu\t4.2\t4.7\tBokstreiler\n16.07.2026\tGER\tBremerhaven\tEST\tAegviidu\t4.6\t7.8\tKardintreiler\n16.07.2026\tGER\tReutlingen\tEST\tTallinn\t3.3\t4.4\tKardintreiler\n16.07.2026\tGER\tRemscheid\tEST\tElva\t3.7\t6.2\tTermotreiler\n16.07.2026\tGER\tKoblenz\tEST\tTallinn\t5.1\t6.9\tEurotreiler\n16.07.2026\tGER\tBergisch Gladbach\tEST\tNõo\t3.5\t4.5\tTermotreiler\n16.07.2026\tGER\tErlangen\tEST\tViljandi\t4.4\t6.4\tKardintreiler\n16.07.2026\tGER\tMoers\tEST\tTallinn\t13.6\t7.5\tBokstreiler\n16.07.2026\tGER\tTrier\tEST\tAlatskivi\t4\t6\tKardintreiler\n16.07.2026\tGER\tJena\tEST\tTallinn\t2.5\t3.5\tKardintreiler\n16.07.2026\tGER\tSiegen\tEST\tTallinn\t6\t3\tBokstreiler\n16.07.2026\tGER\tHildesheim\tEST\tTallinn\t7\t5\tBokstreiler\n16.07.2026\tGER\tSalzgitter\tEST\tNarva\t2\t1\tTermotreiler\n16.07.2026\tGER\tCottbus\tEST\tTallinn\t7.2\t9\tEurotreiler\n17.07.2026\tGER\tHildesheim\tEST\tPaide\t4.5\t7\tKardintreiler\n17.07.2026\tGER\tPaderborn\tEST\tElva\t2.7\t3.7\tKardintreiler\n17.07.2026\tGER\tOsterode\tEST\tRapla\t3.5\t6.5\tBokstreiler\n17.07.2026\tGER\tLutherstadt\tEST\tKohtla_Järve\t2.5\t3.5\tKardintreiler\n17.07.2026\tGER\tDessau\tEST\tTallinn\t2.8\t3.8\tKardintreiler\n17.07.2026\tGER\tRosenheim\tEST\tPärnu\t3.3\t6.6\tKardintreiler\n17.07.2026\tGER\tIngolstadt\tEST\tNarva\t4.5\t6\tKardintreiler\n17.07.2026\tGER\tTemplin\tEST\tViljandi\t3.6\t5.3\tKardintreiler\n17.07.2026\tGER\tHalle\tEST\tTüri\t3.1\t5.1\tKardintreiler\n17.07.2026\tGER\tCelle\tEST\tTallinn\t3.8\t6\tBokstreiler\n17.07.2026\tGER\tMainz\tEST\tPaide\t3.8\t6.6\tKardintreiler\n17.07.2026\tGER\tBurg\tEST\tElva\t4.5\t8\tBokstreiler\n17.07.2026\tGER\tPaderborn\tEST\tTartu\t4.1\t7.3\tTermotreiler\n17.07.2026\tGER\tLeipzig\tEST\tTapa\t3.8\t5\tKardintreiler\n17.07.2026\tGER\tErfurt\tEST\tVõru\t4\t8\tKardintreiler\n17.07.2026\tGER\tLüneburg\tEST\tPärnu\t2.7\t1.9\tKardintreiler\n17.07.2026\tGER\tCottbus\tEST\tKeila\t3.5\t5.6\tKardintreiler\n17.07.2026\tGER\tHamm\tEST\tTallinn\t2.2\t3.2\tTermotreiler\n17.07.2026\tGER\tOsterode\tEST\tValga\t3\t4.5\tBokstreiler\n17.07.2026\tGER\tDortmund\tEST\tHaaapsalu\t4.1\t5.6\tKardintreiler\n17.07.2026\tGER\tLübeck\tEST\tTartu\t2\t2.8\tKardintreiler\n17.07.2026\tGER\tBonn\tEST\tMärjamaa\t2.5\t4\tMegatreiler\n17.07.2026\tGER\tBerlin\tEST\tTallinn\t5\t6.5\tBokstreiler\n17.07.2026\tGER\tAltena\tEST\tVõru\t3\t1.5\tEurotreiler\n17.07.2026\tGER\tBerlin\tEST\tValga\t12\t20\tEurotreiler\n17.07.2026\tGER\tHamburg\tEST\tPärnu\t6\t9\tBokstreiler\n17.07.2026\tGER\tMunich / München\tEST\tTallinn\t3.7\t7.1\tKardintreiler\n17.07.2026\tGER\tCologne / Köln\tEST\tJüri\t2.5\t2.9\tBokstreiler\n17.07.2026\tGER\tFrankfurt am Main\tEST\tKuressaare\t3.5\t4.9\tBokstreiler\n17.07.2026\tGER\tStuttgart\tEST\tTallinn\t4.8\t8.8\tBokstreiler\n17.07.2026\tGER\tDüsseldorf\tEST\tTartu\t3.3\t5.8\tBokstreiler\n17.07.2026\tGER\tDortmund\tEST\tTartu\t4.6\t6\tBokstreiler\n17.07.2026\tGER\tEssen\tEST\tTallinn\t3.5\t4.9\tKardintreiler\n17.07.2026\tGER\tBremen\tEST\tKehtna\t4.8\t4.9\tKardintreiler\n17.07.2026\tGER\tDresden\tEST\tMustvee\t2.7\t3.7\tKardintreiler\n17.07.2026\tGER\tLeipzig\tEST\tTartu\t3.2\t5.5\tKardintreiler\n17.07.2026\tGER\tHanover / Hannover\tEST\tRapla\t3.3\t5.7\tEurotreiler\n17.07.2026\tGER\tNuremberg / Nürnberg\tEST\tVõru\t3.4\t5.9\tKardintreiler\n17.07.2026\tGER\tDuisburg\tEST\tTapa\t2.9\t4.2\tTermotreiler\n17.07.2026\tGER\tBochum\tEST\tElva\t3.6\t6.8\tTermotreiler\n17.07.2026\tGER\tWuppertal\tEST\tTallinn\t5\t6.6\tBokstreiler\n17.07.2026\tGER\tBonn\tEST\tKeila\t3.5\t5.5\tTermotreiler\n17.07.2026\tGER\tBielefeld\tEST\tTallinn\t5.8\t9\tMegatreiler\n17.07.2026\tGER\tMannheim\tEST\tMustla\t8.2\t12.6\tMegatreiler\n17.07.2026\tGER\tKarlsruhe\tEST\tTallinn\t2.7\t4.6\tMegatreiler\n17.07.2026\tGER\tMünster\tEST\tViljandi\t7\t3.5\tBokstreiler\n17.07.2026\tGER\tWiesbaden\tEST\tPaldiski\t1.5\t2.5\tEurotreiler\n17.07.2026\tGER\tAugsburg\tEST\tNarva\t3.3\t5.2\tTermotreiler\n17.07.2026\tGER\tAachen\tEST\tNarva\t3.8\t5.2\tMegatreiler\n17.07.2026\tGER\tMönchengladbach\tEST\tRapla\t4.2\t2.8\tMegatreiler\n17.07.2026\tGER\tGelsenkirchen\tEST\tTartu\t2.8\t4\tKardintreiler\n17.07.2026\tGER\tBrunswick / Braunschweig\tEST\tRakvere\t5.4\t7.5\tKardintreiler\n17.07.2026\tGER\tChemnitz\tEST\tTartu\t3.2\t3\tMegatreiler\n17.07.2026\tGER\tKiel\tEST\tSillamäe\t2\t1.2\tTermotreiler\n17.07.2026\tGER\tKrefeld\tEST\tTallinn\t4.4\t3.3\tKardintreiler\n17.07.2026\tGER\tHalle\tEST\tHaapsalu\t2\t0.9\tKardintreiler\n17.07.2026\tGER\tMagdeburg\tEST\tTapa\t4\t6\tMegatreiler\n17.07.2026\tGER\tFreiburg\tEST\tNarva\t4\t5\tKardintreiler\n17.07.2026\tGER\tOberhausen\tEST\tMärjamaa\t3.8\t5\tKardintreiler\n17.07.2026\tGER\tLübeck\tEST\tKoeru\t3\t3\tBokstreiler\n17.07.2026\tGER\tErfurt\tEST\tPaldiski\t2.7\t5.4\tTermotreiler\n17.07.2026\tGER\tRostock\tEST\tSillamäe\t3.8\t5.1\tMegatreiler\n17.07.2026\tGER\tMainz\tEST\tTartu\t10\t15\tKardintreiler\n17.07.2026\tGER\tKassel\tEST\tVirtsu\t4\t16\tBokstreiler\n17.07.2026\tGER\tHagen\tEST\tTapa\t6\t9\tKardintreiler\n17.07.2026\tGER\tHamm\tEST\tMuuga\t8\t15\tMegatreiler\n17.07.2026\tGER\tSaarbrücken\tEST\tKehra\t7\t4.5\tKardintreiler\n17.07.2026\tGER\tMülheim\tEST\tNarva\t13.6\t7.5\tMegatreiler\n17.07.2026\tGER\tHerne\tEST\tPaldiski\t5\t6.5\tKardintreiler\n17.07.2026\tGER\tLudwigshafen\tEST\tPõltsamaa\t3\t1.5\tEurotreiler\n17.07.2026\tGER\tOsnabrück\tEST\tTallinn\t13\t17\tTermotreiler\n17.07.2026\tGER\tOldenburg\tEST\tViljandi\t7.2\t9\tMegatreiler\n17.07.2026\tGER\tLeverkusen\tEST\tPärnu\t6\t9\tMegatreiler\n17.07.2026\tGER\tSolingen\tEST\tPaide\t4.5\t7\tKardintreiler\n17.07.2026\tGER\tPotsdam\tEST\tElva\t2.7\t3.7\tKardintreiler\n17.07.2026\tGER\tNeuss\tEST\tRapla\t3.5\t6.5\tBokstreiler\n17.07.2026\tGER\tHeidelberg\tEST\tKohtla_Järve\t2.5\t3.5\tKardintreiler\n17.07.2026\tGER\tPaderborn\tEST\tTallinn\t2.8\t3.8\tKardintreiler\n17.07.2026\tGER\tDarmstadt\tEST\tPärnu\t3.3\t6.6\tKardintreiler\n17.07.2026\tGER\tRegensburg\tEST\tNarva\t4.5\t6\tKardintreiler\n17.07.2026\tGER\tWürzburg\tEST\tViljandi\t3.6\t5.3\tKardintreiler\n17.07.2026\tGER\tIngolstadt\tEST\tTüri\t3.1\t5.1\tKardintreiler\n17.07.2026\tGER\tHeilbronn\tEST\tTallinn\t3.8\t6\tBokstreiler\n17.07.2026\tGER\tUlm\tEST\tPaide\t3.8\t6.6\tKardintreiler\n17.07.2026\tGER\tWolfsburg\tEST\tElva\t4.5\t8\tBokstreiler\n17.07.2026\tGER\tGöttingen\tEST\tTartu\t4.1\t7.3\tTermotreiler\n17.07.2026\tGER\tOffenbach\tEST\tTapa\t3.8\t5\tKardintreiler\n17.07.2026\tGER\tPforzheim\tEST\tVõru\t4\t8\tKardintreiler\n17.07.2026\tGER\tRecklinghausen\tEST\tPärnu\t2.7\t1.9\tKardintreiler\n17.07.2026\tGER\tBottrop\tEST\tKeila\t3.5\t5.6\tKardintreiler\n17.07.2026\tGER\tFürth\tEST\tTallinn\t2.2\t3.2\tTermotreiler\n17.07.2026\tGER\tBremerhaven\tEST\tValga\t3\t4.5\tBokstreiler\n17.07.2026\tGER\tReutlingen\tEST\tHaaapsalu\t4.1\t5.6\tKardintreiler\n17.07.2026\tGER\tRemscheid\tEST\tTartu\t2\t2.8\tKardintreiler\n17.07.2026\tGER\tKoblenz\tEST\tMärjamaa\t2.5\t4\tMegatreiler\n17.07.2026\tGER\tBergisch Gladbach\tEST\tTallinn\t5\t6.5\tBokstreiler\n17.07.2026\tGER\tErlangen\tEST\tVõru\t3\t1.5\tEurotreiler\n17.07.2026\tGER\tMoers\tEST\tMustvee\t3\t4.7\tBokstreiler\n17.07.2026\tGER\tTrier\tEST\tTallinn\t3.7\t7.5\tMegatreiler\n17.07.2026\tGER\tJena\tEST\tKoeru\t4.7\t6.3\tKardintreiler\n17.07.2026\tGER\tSiegen\tEST\tVändra\t3.2\t4\tEurotreiler\n17.07.2026\tGER\tHildesheim\tEST\tJüri\t3.7\t5.9\tMegatreiler\n17.07.2026\tGER\tSalzgitter\tEST\tTallinn\t3.2\t5.7\tEurotreiler\n17.07.2026\tGER\tCottbus\tEST\tPaide\t4.2\t5.2\tKardintreiler\n18.07.2026\tGER\tMünchen\tEST\tTallinn\t2.8\t4.4\tKardintreiler\n18.07.2026\tGER\tHanover\tEST\tTartu\t5.8\t8.5\tKardintreiler\n18.07.2026\tGER\tBerlin\tEST\tValga\t3.9\t4.8\tKardintreiler\n18.07.2026\tGER\tHamburg\tEST\tHaapsalu\t2.5\t3.5\tKardintreiler\n18.07.2026\tGER\tMunich / München\tEST\tLihula\t3.9\t5.5\tKardintreiler\n18.07.2026\tGER\tCologne / Köln\tEST\tPõlva\t4\t5.7\tKardintreiler\n18.07.2026\tGER\tFrankfurt am Main\tEST\tMärjamaa\t3.6\t6.6\tKardintreiler\n18.07.2026\tGER\tStuttgart\tEST\tSaue\t4.6\t6.4\tKardintreiler\n18.07.2026\tGER\tDüsseldorf\tEST\tJõgeva\t3.6\t5.6\tKardintreiler\n18.07.2026\tGER\tDortmund\tEST\tTartu\t2.7\t4.7\tKardintreiler\n18.07.2026\tGER\tEssen\tEST\tJõhvi\t3.3\t4.3\tKardintreiler\n18.07.2026\tGER\tBremen\tEST\tRakvere\t4.4\t4.6\tKardintreiler\n18.07.2026\tGER\tDresden\tEST\tTartu\t3.3\t5.3\tKardintreiler\n18.07.2026\tGER\tLeipzig\tEST\tHagudi\t2.9\t4.1\tKardintreiler\n18.07.2026\tGER\tHanover / Hannover\tEST\tValga\t3\t5.5\tKardintreiler\n18.07.2026\tGER\tNuremberg / Nürnberg\tEST\tElva\t3\t3.2\tKardintreiler\n18.07.2026\tGER\tDuisburg\tEST\tTartu\t5.4\t4.7\tKardintreiler\n18.07.2026\tGER\tBochum\tEST\tTallinn\t2.5\t3\tBokstreiler\n18.07.2026\tGER\tWuppertal\tEST\tPärnu\t1.8\t2\tBokstreiler\n18.07.2026\tGER\tBonn\tEST\tTallinn\t5\t9\tBokstreiler\n18.07.2026\tGER\tBielefeld\tEST\tTallinn\t8.5\t7\tBokstreiler\n18.07.2026\tGER\tMannheim\tEST\tNarva\t2.4\t2.9\tKardintreiler\n18.07.2026\tGER\tKarlsruhe\tEST\tKallaste\t2.7\t4\tKardintreiler\n18.07.2026\tGER\tMünster\tEST\tTallinn\t2.9\t4.4\tEurotreiler\n18.07.2026\tGER\tWiesbaden\tEST\tKärdla\t3.2\t5\tEurotreiler\n18.07.2026\tGER\tAugsburg\tEST\tOtepää\t3.9\t4.2\tKardintreiler\n18.07.2026\tGER\tAachen\tEST\tMustvee\t2.7\t4.6\tTermotreiler\n18.07.2026\tGER\tMönchengladbach\tEST\tJõhvi\t2.7\t4.1\tKardintreiler\n18.07.2026\tGER\tGelsenkirchen\tEST\tOtepää\t3.6\t4\tKardintreiler\n18.07.2026\tGER\tBrunswick / Braunschweig\tEST\tJõgeva\t4.4\t7.8\tKardintreiler\n18.07.2026\tGER\tChemnitz\tEST\tValga\t2.2\t3.9\tEurotreiler\n18.07.2026\tGER\tKiel\tEST\tImavere\t2.6\t2\tBokstreiler\n18.07.2026\tGER\tKrefeld\tEST\tTallinn\t2.8\t4.4\tKardintreiler\n18.07.2026\tGER\tHalle\tEST\tTartu\t5.8\t8.5\tKardintreiler\n18.07.2026\tGER\tMagdeburg\tEST\tTallinn\t3.5\t5.9\tKardintreiler\n18.07.2026\tGER\tFreiburg\tEST\tPalmse\t2.7\t3.8\tMegatreiler\n18.07.2026\tGER\tOberhausen\tEST\tHaapsalu\t3.7\t5.5\tBokstreiler\n18.07.2026\tGER\tLübeck\tEST\tMärjamaa\t4\t5\tEurotreiler\n18.07.2026\tGER\tErfurt\tEST\tRäpina\t4\t7\tEurotreiler\n18.07.2026\tGER\tRostock\tEST\tImavere\t4.5\t7\tBokstreiler\n18.07.2026\tGER\tMainz\tEST\tRakvere\t2.6\t3.7\tKardintreiler\n18.07.2026\tGER\tKassel\tEST\tTüri\t3.8\t4.9\tKardintreiler\n18.07.2026\tGER\tHagen\tEST\tKuusalu\t2.4\t3.4\tKardintreiler\n18.07.2026\tGER\tHamm\tEST\tTallinn\t3.3\t3.6\tKardintreiler\n18.07.2026\tGER\tSaarbrücken\tEST\tTallinn\t3.6\t5.1\tKardintreiler\n18.07.2026\tGER\tMülheim\tEST\tPärnu\t3.8\t4.8\tKardintreiler\n18.07.2026\tGER\tHerne\tEST\tRapla\t2.5\t3.8\tKardintreiler\n18.07.2026\tGER\tLudwigshafen\tEST\tKodila\t3.1\t3.9\tKardintreiler\n18.07.2026\tGER\tOsnabrück\tEST\tTallinn\t3\t5\tKardintreiler\n18.07.2026\tGER\tOldenburg\tEST\tViljandi\t4\t6.3\tKardintreiler\n18.07.2026\tGER\tLeverkusen\tEST\tPaide\t2.7\t3.7\tKardintreiler\n18.07.2026\tGER\tSolingen\tEST\tTallinn\t13\t9\tBokstreiler\n18.07.2026\tGER\tPotsdam\tEST\tTallinn\t3.5\t5\tEurotreiler\n18.07.2026\tGER\tNeuss\tEST\tViljandi\t3.5\t5.6\tBokstreiler\n18.07.2026\tGER\tHeidelberg\tEST\tJõhvi\t3.4\t5.5\tKardintreiler\n18.07.2026\tGER\tPaderborn\tEST\tNarva\t3.6\t6.6\tKardintreiler\n18.07.2026\tGER\tWürzburg\tEST\tJõgeva\t5.1\t7.8\tKardintreiler\n18.07.2026\tGER\tIngolstadt\tEST\tViljandi\t2.4\t3.4\tBokstreiler\n18.07.2026\tGER\tHeilbronn\tEST\tKeila\t4\t16\tBokstreiler\n18.07.2026\tGER\tUlm\tEST\tTallinn\t2.6\t3.4\tKardintreiler\n18.07.2026\tGER\tWolfsburg\tEST\tValga\t5.6\t8\tBokstreiler\n18.07.2026\tGER\tGöttingen\tEST\tValga\t13.6\t23\tBokstreiler\n18.07.2026\tGER\tOffenbach\tEST\tTallinn\t7\t6\tBokstreiler\n18.07.2026\tGER\tPforzheim\tEST\tRakvere\t4\t3\tEurotreiler\n18.07.2026\tGER\tRecklinghausen\tEST\tNarva\t1.3\t1.2\tBokstreiler\n18.07.2026\tGER\tBottrop\tEST\tSaku\t13.6\t22\tBokstreiler\n18.07.2026\tGER\tFürth\tEST\tTallinn\t5\t7\tBokstreiler\n18.07.2026\tGER\tBremerhaven\tEST\tTartu\t10\t15\tMegatreiler\n18.07.2026\tGER\tReutlingen\tEST\tTallinn\t7\t12\tBokstreiler\n18.07.2026\tGER\tRemscheid\tEST\tPaide\t3.8\t6.6\tKardintreiler\n18.07.2026\tGER\tKoblenz\tEST\tElva\t4.5\t8\tBokstreiler\n18.07.2026\tGER\tBergisch Gladbach\tEST\tTartu\t4.1\t7.3\tTermotreiler\n18.07.2026\tGER\tErlangen\tEST\tTapa\t3.8\t5\tKardintreiler\n18.07.2026\tGER\tMoers\tEST\tVõru\t4\t8\tKardintreiler\n18.07.2026\tGER\tTrier\tEST\tPärnu\t2.7\t1.9\tKardintreiler\n18.07.2026\tGER\tJena\tEST\tKeila\t3.5\t5.6\tKardintreiler\n18.07.2026\tGER\tSiegen\tEST\tTallinn\t2.2\t3.2\tTermotreiler\n18.07.2026\tGER\tHildesheim\tEST\tValga\t3\t4.5\tBokstreiler\n18.07.2026\tGER\tSalzgitter\tEST\tHaaapsalu\t4.1\t5.6\tKardintreiler\n18.07.2026\tGER\tCottbus\tEST\tSaku\t13.6\t22\tBokstreiler\n22.10.2026\tGER\tHamburg\tEST\tTallinn\t2.6\t3.4\tKardintreiler\n23.10.2026\tGER\tBerlin\tEST\tValga\t5.6\t8\tBokstreiler\n29.10.2026\tGER\tStuttgart\tEST\tTallinn\t5\t7\tBokstreiler\n17.07.2026\tPOL\tKraków\tEST\tVõru\t1.2\t2.5\tBokstreiler\n17.07.2026\tPOL\tŁódź\tEST\tTallinn\t8\t15\tKardintreiler\n17.07.2026\tPOL\tWrocław\tEST\tTartu\t12.6\t21.5\tEurotreiler\n17.07.2026\tPOL\tPoznań\tEST\tTallinn\t3.7\t6.7\tKardintreiler\n17.07.2026\tPOL\tGdańsk \tEST\tKohtla - Järve\t10\t7\tBokstreiler\n17.07.2026\tPOL\tSzczecin\tEST\tVääna\t2\t2\tKardintreiler\n17.07.2026\tPOL\tBydgoszcz\tEST\tTartu\t3.5\t6\tBokstreiler\n17.07.2026\tPOL\tLublin\tEST\tTõrva\t10\t7.5\tBokstreiler\n17.07.2026\tPOL\tBiałystok\tEST\tTallinn\t6\t5\tKardintreiler\n17.07.2026\tPOL\tKatowice\tEST\tTallinn\t0.6\t0.9\tMegatreiler\n17.07.2026\tPOL\tGdynia \tEST\tAegviidu\t5\t8.1\tEurotreiler\n17.07.2026\tPOL\tCzęstochowa\tEST\tTallinn\t3\t5\tBokstreiler\n17.07.2026\tPOL\tRadom\tEST\tKeila\t13\t17\tEurotreiler\n17.07.2026\tPOL\tToruń\tEST\tKauksi\t1.6\t0.8\tBokstreiler\n17.07.2026\tPOL\tSosnowiec\tEST\tPaide\t1.4\t1.5\tTermotreiler\n17.07.2026\tPOL\tKielce\tEST\tKärdla\t7\t4.5\tEurotreiler\n17.07.2026\tPOL\tGliwice\tEST\tTallinn\t3.3\t8.2\tEurotreiler\n17.07.2026\tPOL\tOlsztyn\tEST\tValga\t3\t5\tBokstreiler\n17.07.2026\tPOL\tZabrze \tEST\tTallinn\t3\t5\tBokstreiler\n17.07.2026\tPOL\tBielsko-Biała\tEST\tPärnu\t2.4\t3.6\tKardintreiler\n17.07.2026\tPOL\tBytom\tEST\tRakvere\t4.4\t8\tEurotreiler\n17.07.2026\tPOL\tZielona Góra\tEST\tRapla\t3.4\t5.5\tTermotreiler\n17.07.2026\tPOL\tRybnik\tEST\tTallinn\t4.1\t4.8\tKardintreiler\n17.07.2026\tPOL\tRuda Śląska \tEST\tNarva\t3.3\t3.4\tKardintreiler\n17.07.2026\tPOL\tElbląg\tEST\tHaapsalu\t2\t3.7\tKardintreiler\n17.07.2026\tPOL\tTychy\tEST\tTallinn\t3.5\t8.5\tKardintreiler\n17.07.2026\tPOL\tGorzów Wielkopolski\tEST\tViljandi\t3.5\t6.5\tKardintreiler\n17.07.2026\tPOL\tDąbrowa Górnicza \tEST\tPärnu\t5.2\t6.8\tKardintreiler\n17.07.2026\tPOL\tPłock\tEST\tTallinn\t2.6\t4.2\tKardintreiler\n17.07.2026\tPOL\tWałbrzych\tEST\tKarksi-Nuia\t4.5\t6.3\tKardintreiler\n17.07.2026\tPOL\tWłocławek\tEST\tPärnu\t3\t4\tBokstreiler\n17.07.2026\tPOL\tTarnów\tEST\tTartu\t4.5\t3.5\tKardintreiler\n17.07.2026\tPOL\tChorzów \tEST\tRakvere\t2.8\t4.7\tEurotreiler\n17.07.2026\tPOL\tKoszalin\tEST\tRapla\t4.5\t4.7\tKardintreiler\n17.07.2026\tPOL\tKalisz\tEST\tMahtra\t2.2\t3\tKardintreiler\n17.07.2026\tPOL\tLegnica\tEST\tKohtla-Järve\t4.2\t8.2\tKardintreiler\n17.07.2026\tPOL\tGrudziądz\tEST\tNarva\t3.6\t5.7\tKardintreiler\n17.07.2026\tPOL\tJaworzno \tEST\tKarksi-Nuia\t3.2\t3.9\tKardintreiler\n17.07.2026\tPOL\tSłupsk\tEST\tViljandi\t3\t6\tTermotreiler\n17.07.2026\tPOL\tJastrzębie-Zdrój\tEST\tTallinn\t2.9\t4.2\tBokstreiler\n17.07.2026\tPOL\tNowy Sącz\tEST\tTartu\t2.6\t4\tMegatreiler\n17.07.2026\tPOL\tJelenia Góra\tEST\tKarksi-Nuia\t2.4\t1.8\tBokstreiler\n17.07.2026\tPOL\tSiedlce\tEST\tMustvee\t3.8\t4.9\tEurotreiler\n17.07.2026\tPOL\tMysłowice \tEST\tSaku\t2.4\t2.9\tEurotreiler\n17.07.2026\tPOL\tKonin\tEST\tTallinn\t3.6\t7.8\tBokstreiler\n17.07.2026\tPOL\tPiła\tEST\tTüri\t3.6\t5\tMegatreiler\n17.07.2026\tPOL\tPiotrków Trybunalski\tEST\tSaku\t5.5\t7.2\tEurotreiler\n17.07.2026\tPOL\tLubin\tEST\tOlustvere\t4.4\t7.2\tEurotreiler\n17.07.2026\tPOL\tInowrocław\tEST\tVändra\t3.4\t5.2\tKardintreiler\n17.07.2026\tPOL\tOstrów Wielkopolski\tEST\tViljandi\t4\t6.8\tEurotreiler\n17.07.2026\tPOL\tSuwałki\tEST\tPärnu\t4\t5\tKardintreiler\n17.07.2026\tPOL\tStargard\tEST\tJõgeva\t2\t3\tKardintreiler\n17.07.2026\tPOL\tGniezno\tEST\tTartu\t4.2\t2.8\tKardintreiler\n17.07.2026\tPOL\tOstrowiec Świętokrzyski\tEST\tKeila\t1.5\t1.5\tKardintreiler\n17.07.2026\tPOL\tSiemianowice Śląskie\tEST\tRisti\t4.2\t5.4\tEurotreiler\n17.07.2026\tPOL\tGłogów\tEST\tViljandi\t1.8\t2\tKardintreiler\n17.07.2026\tPOL\tPabianice\tEST\tSaku\t2.5\t3\tKardintreiler\n17.07.2026\tPOL\tLeszno\tEST\tPärnu\t3.7\t5\tKardintreiler\n17.07.2026\tPOL\tŻory\tEST\tRapla\t3.4\t5\tTermotreiler\n17.07.2026\tPOL\tZamość\tEST\tTartu\t3\t4\tTermotreiler\n17.07.2026\tPOL\tPruszków\tEST\tTallinn\t3.2\t4.6\tBokstreiler\n17.07.2026\tPOL\tŁomża\tEST\tKauksi\t3.8\t5\tEurotreiler\n17.07.2026\tPOL\tEłk\tEST\tSaku\t4.8\t6\tKardintreiler\n17.07.2026\tPOL\tTarnowskie Góry\tEST\tPaide\t1.2\t2\tKardintreiler\n17.07.2026\tPOL\tTomaszów Mazowiecki\tEST\tPärnu\t4.2\t4.7\tBokstreiler\n17.07.2026\tPOL\tChełm\tEST\tAegviidu\t4.6\t7.8\tKardintreiler\n17.07.2026\tPOL\tMielec\tEST\tTallinn\t3.3\t4.4\tKardintreiler\n17.07.2026\tPOL\tKędzierzyn-Koźle\tEST\tElva\t3.7\t6.2\tTermotreiler\n17.07.2026\tPOL\tPrzemyśl\tEST\tTallinn\t5.1\t6.9\tEurotreiler\n17.07.2026\tPOL\tStalowa Wola\tEST\tNõo\t3.5\t4.5\tTermotreiler\n17.07.2026\tPOL\tTczew\tEST\tViljandi\t4.4\t6.4\tKardintreiler\n17.07.2026\tPOL\tBiała Podlaska\tEST\tTallinn\t13.6\t7.5\tBokstreiler\n17.07.2026\tPOL\tBełchatów\tEST\tAlatskivi\t4\t6\tKardintreiler\n17.07.2026\tPOL\tŚwidnica\tEST\tTallinn\t2.5\t3.5\tKardintreiler\n17.07.2026\tPOL\tBędzin\tEST\tTallinn\t6\t3\tBokstreiler\n17.07.2026\tPOL\tZgierz\tEST\tTallinn\t7\t5\tBokstreiler\n17.07.2026\tPOL\tPiekary Śląskie\tEST\tNarva\t2\t1\tTermotreiler\n17.07.2026\tPOL\tRacibórz\tEST\tTallinn\t7.2\t9\tEurotreiler\n17.07.2026\tPOL\tLegionowo\tEST\tValga\t12\t20\tEurotreiler\n17.07.2026\tPOL\tOstrołęka\tEST\tPärnu\t6\t9\tBokstreiler\n17.07.2026\tPOL\tWarsaw\tEST\tTallinn\t3.7\t7.1\tKardintreiler\n17.07.2026\tPOL\tKraków\tEST\tJüri\t2.5\t2.9\tBokstreiler\n18.07.2026\tPOL\tŁódź\tEST\tKuressaare\t3.5\t4.9\tBokstreiler\n18.07.2026\tPOL\tWrocław\tEST\tTallinn\t4.8\t8.8\tBokstreiler\n18.07.2026\tPOL\tPoznań\tEST\tTartu\t3.3\t5.8\tBokstreiler\n18.07.2026\tPOL\tGdańsk \tEST\tTartu\t4.6\t6\tBokstreiler\n18.07.2026\tPOL\tSzczecin\tEST\tTallinn\t3.5\t4.9\tKardintreiler\n18.07.2026\tPOL\tBydgoszcz\tEST\tKehtna\t4.8\t4.9\tKardintreiler\n18.07.2026\tPOL\tLublin\tEST\tMustvee\t2.7\t3.7\tKardintreiler\n18.07.2026\tPOL\tBiałystok\tEST\tTartu\t3.2\t5.5\tKardintreiler\n18.07.2026\tPOL\tKatowice\tEST\tRapla\t3.3\t5.7\tEurotreiler\n18.07.2026\tPOL\tGdynia \tEST\tVõru\t3.4\t5.9\tKardintreiler\n18.07.2026\tPOL\tCzęstochowa\tEST\tTapa\t2.9\t4.2\tTermotreiler\n18.07.2026\tPOL\tRadom\tEST\tElva\t3.6\t6.8\tTermotreiler\n18.07.2026\tPOL\tRzeszów\tEST\tTallinn\t5\t6.6\tBokstreiler\n18.07.2026\tPOL\tToruń\tEST\tKeila\t3.5\t5.5\tTermotreiler\n18.07.2026\tPOL\tSosnowiec\tEST\tTallinn\t5.8\t9\tMegatreiler\n18.07.2026\tPOL\tKielce\tEST\tMustla\t8.2\t12.6\tMegatreiler\n18.07.2026\tPOL\tGliwice\tEST\tTallinn\t2.7\t4.6\tMegatreiler\n18.07.2026\tPOL\tOlsztyn\tEST\tViljandi\t7\t3.5\tBokstreiler\n18.07.2026\tPOL\tZabrze \tEST\tPaldiski\t1.5\t2.5\tEurotreiler\n18.07.2026\tPOL\tBielsko-Biała\tEST\tNarva\t3.3\t5.2\tTermotreiler\n18.07.2026\tPOL\tBytom\tEST\tNarva\t3.8\t5.2\tMegatreiler\n18.07.2026\tPOL\tZielona Góra\tEST\tRapla\t4.2\t2.8\tMegatreiler\n18.07.2026\tPOL\tRybnik\tEST\tTartu\t2.8\t4\tKardintreiler\n18.07.2026\tPOL\tRuda Śląska \tEST\tRakvere\t5.4\t7.5\tKardintreiler\n18.07.2026\tPOL\tElbląg\tEST\tTartu\t3.2\t3\tMegatreiler\n18.07.2026\tPOL\tTychy\tEST\tSillamäe\t2\t1.2\tTermotreiler\n18.07.2026\tPOL\tGorzów Wielkopolski\tEST\tTallinn\t4.4\t3.3\tKardintreiler\n18.07.2026\tPOL\tDąbrowa Górnicza \tEST\tHaapsalu\t2\t0.9\tKardintreiler\n18.07.2026\tPOL\tPłock\tEST\tTapa\t4\t6\tMegatreiler\n18.07.2026\tPOL\tWałbrzych\tEST\tNarva\t4\t5\tKardintreiler\n18.07.2026\tPOL\tWłocławek\tEST\tMärjamaa\t3.8\t5\tKardintreiler\n18.07.2026\tPOL\tTarnów\tEST\tKoeru\t3\t3\tBokstreiler\n18.07.2026\tPOL\tChorzów \tEST\tPaldiski\t2.7\t5.4\tTermotreiler\n18.07.2026\tPOL\tKoszalin\tEST\tSillamäe\t3.8\t5.1\tMegatreiler\n18.07.2026\tPOL\tKalisz\tEST\tTartu\t10\t15\tKardintreiler\n18.07.2026\tPOL\tLegnica\tEST\tVirtsu\t4\t16\tBokstreiler\n18.07.2026\tPOL\tGrudziądz\tEST\tTapa\t6\t9\tKardintreiler\n18.07.2026\tPOL\tJaworzno \tEST\tMuuga\t8\t15\tMegatreiler\n18.07.2026\tPOL\tSłupsk\tEST\tKehra\t7\t4.5\tKardintreiler\n18.07.2026\tPOL\tJastrzębie-Zdrój\tEST\tNarva\t13.6\t7.5\tMegatreiler\n18.07.2026\tPOL\tNowy Sącz\tEST\tPaldiski\t5\t6.5\tKardintreiler\n18.07.2026\tPOL\tJelenia Góra\tEST\tPõltsamaa\t3\t1.5\tEurotreiler\n18.07.2026\tPOL\tSiedlce\tEST\tTallinn\t13\t17\tTermotreiler\n18.07.2026\tPOL\tMysłowice \tEST\tViljandi\t7.2\t9\tMegatreiler\n18.07.2026\tPOL\tKonin\tEST\tPärnu\t6\t9\tMegatreiler\n18.07.2026\tPOL\tPiła\tEST\tPaide\t4.5\t7\tKardintreiler\n18.07.2026\tPOL\tPiotrków Trybunalski\tEST\tElva\t2.7\t3.7\tKardintreiler\n18.07.2026\tPOL\tLubin\tEST\tRapla\t3.5\t6.5\tBokstreiler\n18.07.2026\tPOL\tInowrocław\tEST\tKohtla_Järve\t2.5\t3.5\tKardintreiler\n18.07.2026\tPOL\tOstrów Wielkopolski\tEST\tTallinn\t2.8\t3.8\tKardintreiler\n18.07.2026\tPOL\tSuwałki\tEST\tPärnu\t3.3\t6.6\tKardintreiler\n18.07.2026\tPOL\tStargard\tEST\tNarva\t4.5\t6\tKardintreiler\n18.07.2026\tPOL\tGniezno\tEST\tViljandi\t3.6\t5.3\tKardintreiler\n18.07.2026\tPOL\tOstrowiec Świętokrzyski\tEST\tTüri\t3.1\t5.1\tKardintreiler\n18.07.2026\tPOL\tSiemianowice Śląskie\tEST\tTallinn\t3.8\t6\tBokstreiler\n18.07.2026\tPOL\tGłogów\tEST\tPaide\t3.8\t6.6\tKardintreiler\n18.07.2026\tPOL\tPabianice\tEST\tElva\t4.5\t8\tBokstreiler\n18.07.2026\tPOL\tLeszno\tEST\tTartu\t4.1\t7.3\tTermotreiler\n18.07.2026\tPOL\tŻory\tEST\tTapa\t3.8\t5\tKardintreiler\n18.07.2026\tPOL\tZamość\tEST\tVõru\t4\t8\tKardintreiler\n18.07.2026\tPOL\tPruszków\tEST\tPärnu\t2.7\t1.9\tKardintreiler\n18.07.2026\tPOL\tŁomża\tEST\tKeila\t3.5\t5.6\tKardintreiler\n18.07.2026\tPOL\tEłk\tEST\tTallinn\t2.2\t3.2\tTermotreiler\n18.07.2026\tPOL\tTarnowskie Góry\tEST\tValga\t3\t4.5\tBokstreiler\n18.07.2026\tPOL\tTomaszów Mazowiecki\tEST\tHaaapsalu\t4.1\t5.6\tKardintreiler\n18.07.2026\tPOL\tChełm\tEST\tTartu\t2\t2.8\tKardintreiler\n18.07.2026\tPOL\tMielec\tEST\tMärjamaa\t2.5\t4\tMegatreiler\n18.07.2026\tPOL\tKędzierzyn-Koźle\tEST\tTallinn\t5\t6.5\tBokstreiler\n18.07.2026\tPOL\tPrzemyśl\tEST\tVõru\t3\t1.5\tEurotreiler\n18.07.2026\tPOL\tStalowa Wola\tEST\tMustvee\t3\t4.7\tBokstreiler\n18.07.2026\tPOL\tTczew\tEST\tTallinn\t3.7\t7.5\tMegatreiler\n18.07.2026\tPOL\tBiała Podlaska\tEST\tKoeru\t4.7\t6.3\tKardintreiler\n18.07.2026\tPOL\tBełchatów\tEST\tVändra\t3.2\t4\tEurotreiler\n18.07.2026\tPOL\tŚwidnica\tEST\tJüri\t3.7\t5.9\tMegatreiler\n18.07.2026\tPOL\tBędzin\tEST\tTallinn\t3.2\t5.7\tEurotreiler\n18.07.2026\tPOL\tZgierz\tEST\tPaide\t4.2\t5.2\tKardintreiler\n18.07.2026\tPOL\tPiekary Śląskie\tEST\tValga\t3.9\t4.8\tKardintreiler\n18.07.2026\tPOL\tRacibórz\tEST\tHaapsalu\t2.5\t3.5\tKardintreiler\n18.07.2026\tPOL\tLegionowo\tEST\tLihula\t3.9\t5.5\tKardintreiler\n18.07.2026\tPOL\tOstrołęka\tEST\tPõlva\t4\t5.7\tKardintreiler\n19.07.2026\tPOL\tWarsaw\tEST\tMärjamaa\t3.6\t6.6\tKardintreiler\n19.07.2026\tPOL\tKraków\tEST\tSaue\t4.6\t6.4\tKardintreiler\n19.07.2026\tPOL\tŁódź\tEST\tJõgeva\t3.6\t5.6\tKardintreiler\n19.07.2026\tPOL\tWrocław\tEST\tTartu\t2.7\t4.7\tKardintreiler\n19.07.2026\tPOL\tPoznań\tEST\tJõhvi\t3.3\t4.3\tKardintreiler\n19.07.2026\tPOL\tGdańsk \tEST\tRakvere\t4.4\t4.6\tKardintreiler\n19.07.2026\tPOL\tSzczecin\tEST\tTartu\t3.3\t5.3\tKardintreiler\n19.07.2026\tPOL\tBydgoszcz\tEST\tHagudi\t2.9\t4.1\tKardintreiler\n19.07.2026\tPOL\tLublin\tEST\tValga\t3\t5.5\tKardintreiler\n19.07.2026\tPOL\tBiałystok\tEST\tElva\t3\t3.2\tKardintreiler\n19.07.2026\tPOL\tKatowice\tEST\tTartu\t5.4\t4.7\tKardintreiler\n19.07.2026\tPOL\tGdynia \tEST\tTallinn\t2.5\t3\tBokstreiler\n19.07.2026\tPOL\tCzęstochowa\tEST\tPärnu\t1.8\t2\tBokstreiler\n19.07.2026\tPOL\tRadom\tEST\tTallinn\t5\t9\tBokstreiler\n19.07.2026\tPOL\tRzeszów\tEST\tTallinn\t8.5\t7\tBokstreiler\n19.07.2026\tPOL\tToruń\tEST\tNarva\t2.4\t2.9\tKardintreiler\n19.07.2026\tPOL\tSosnowiec\tEST\tKallaste\t2.7\t4\tKardintreiler\n19.07.2026\tPOL\tKielce\tEST\tTallinn\t2.9\t4.4\tEurotreiler\n19.07.2026\tPOL\tGliwice\tEST\tKärdla\t3.2\t5\tEurotreiler\n19.07.2026\tPOL\tOlsztyn\tEST\tOtepää\t3.9\t4.2\tKardintreiler\n19.07.2026\tPOL\tZabrze \tEST\tMustvee\t2.7\t4.6\tTermotreiler\n19.07.2026\tPOL\tBielsko-Biała\tEST\tJõhvi\t2.7\t4.1\tKardintreiler\n19.07.2026\tPOL\tBytom\tEST\tOtepää\t3.6\t4\tKardintreiler\n19.07.2026\tPOL\tZielona Góra\tEST\tJõgeva\t4.4\t7.8\tKardintreiler\n19.07.2026\tPOL\tRybnik\tEST\tValga\t2.2\t3.9\tEurotreiler\n19.07.2026\tPOL\tRuda Śląska \tEST\tImavere\t2.6\t2\tBokstreiler\n19.07.2026\tPOL\tElbląg\tEST\tTallinn\t2.8\t4.4\tKardintreiler\n19.07.2026\tPOL\tTychy\tEST\tTartu\t5.8\t8.5\tKardintreiler\n19.07.2026\tPOL\tGorzów Wielkopolski\tEST\tTallinn\t3.5\t5.9\tKardintreiler\n19.07.2026\tPOL\tDąbrowa Górnicza \tEST\tPalmse\t2.7\t3.8\tMegatreiler\n19.07.2026\tPOL\tPłock\tEST\tHaapsalu\t3.7\t5.5\tBokstreiler\n19.07.2026\tPOL\tWałbrzych\tEST\tMärjamaa\t4\t5\tEurotreiler\n19.07.2026\tPOL\tWłocławek\tEST\tRäpina\t4\t7\tEurotreiler\n19.07.2026\tPOL\tTarnów\tEST\tImavere\t4.5\t7\tBokstreiler\n19.07.2026\tPOL\tChorzów \tEST\tRakvere\t2.6\t3.7\tKardintreiler\n19.07.2026\tPOL\tKoszalin\tEST\tTüri\t3.8\t4.9\tKardintreiler\n19.07.2026\tPOL\tKalisz\tEST\tKuusalu\t2.4\t3.4\tKardintreiler\n19.07.2026\tPOL\tLegnica\tEST\tTallinn\t3.3\t3.6\tKardintreiler\n19.07.2026\tPOL\tGrudziądz\tEST\tTallinn\t3.6\t5.1\tKardintreiler\n19.07.2026\tPOL\tJaworzno \tEST\tPärnu\t3.8\t4.8\tKardintreiler\n19.07.2026\tPOL\tSłupsk\tEST\tRapla\t2.5\t3.8\tKardintreiler\n19.07.2026\tPOL\tJastrzębie-Zdrój\tEST\tKodila\t3.1\t3.9\tKardintreiler\n19.07.2026\tPOL\tNowy Sącz\tEST\tTallinn\t3\t5\tKardintreiler\n19.07.2026\tPOL\tJelenia Góra\tEST\tViljandi\t4\t6.3\tKardintreiler\n19.07.2026\tPOL\tSiedlce\tEST\tPaide\t2.7\t3.7\tKardintreiler\n19.07.2026\tPOL\tMysłowice \tEST\tTallinn\t13\t9\tBokstreiler\n19.07.2026\tPOL\tKonin\tEST\tTallinn\t3.5\t5\tEurotreiler\n19.07.2026\tPOL\tPiła\tEST\tViljandi\t3.5\t5.6\tBokstreiler\n19.07.2026\tPOL\tPiotrków Trybunalski\tEST\tJõhvi\t3.4\t5.5\tKardintreiler\n19.07.2026\tPOL\tLubin\tEST\tNarva\t3.6\t6.6\tKardintreiler\n19.07.2026\tPOL\tInowrocław\tEST\tKohtla-Järve\t2.9\t3.9\tKardintreiler\n19.07.2026\tPOL\tOstrów Wielkopolski\tEST\tVõru\t9\t3\tBokstreiler\n19.07.2026\tPOL\tSuwałki\tEST\tJõgeva\t5.1\t7.8\tKardintreiler\n19.07.2026\tPOL\tStargard\tEST\tViljandi\t2.4\t3.4\tBokstreiler\n19.07.2026\tPOL\tGniezno\tEST\tKeila\t4\t16\tBokstreiler\n19.07.2026\tPOL\tOstrowiec Świętokrzyski\tEST\tTallinn\t2.6\t3.4\tKardintreiler\n19.07.2026\tPOL\tSiemianowice Śląskie\tEST\tValga\t5.6\t8\tBokstreiler\n19.07.2026\tPOL\tGłogów\tEST\tValga\t13.6\t23\tBokstreiler\n19.07.2026\tPOL\tPabianice\tEST\tTallinn\t7\t6\tBokstreiler\n19.07.2026\tPOL\tLeszno\tEST\tRakvere\t4\t3\tEurotreiler\n19.07.2026\tPOL\tŻory\tEST\tNarva\t1.3\t1.2\tBokstreiler\n19.07.2026\tPOL\tZamość\tEST\tSaku\t13.6\t22\tBokstreiler\n19.07.2026\tPOL\tPruszków\tEST\tTallinn\t5\t7\tBokstreiler\n19.07.2026\tPOL\tŁomża\tEST\tTartu\t10\t15\tMegatreiler\n19.07.2026\tPOL\tEłk\tEST\tTallinn\t7\t12\tBokstreiler\n19.07.2026\tPOL\tTarnowskie Góry\tEST\tPaide\t3.8\t6.6\tKardintreiler\n19.07.2026\tPOL\tTomaszów Mazowiecki\tEST\tElva\t4.5\t8\tBokstreiler\n19.07.2026\tPOL\tChełm\tEST\tTartu\t4.1\t7.3\tTermotreiler\n19.07.2026\tPOL\tMielec\tEST\tTapa\t3.8\t5\tKardintreiler\n19.07.2026\tPOL\tKędzierzyn-Koźle\tEST\tVõru\t4\t8\tKardintreiler\n19.07.2026\tPOL\tPrzemyśl\tEST\tPärnu\t2.7\t1.9\tKardintreiler\n19.07.2026\tPOL\tStalowa Wola\tEST\tKeila\t3.5\t5.6\tKardintreiler\n19.07.2026\tPOL\tTczew\tEST\tTallinn\t2.2\t3.2\tTermotreiler\n19.07.2026\tPOL\tBiała Podlaska\tEST\tValga\t3\t4.5\tBokstreiler\n19.07.2026\tPOL\tBełchatów\tEST\tHaaapsalu\t4.1\t5.6\tKardintreiler\n19.07.2026\tPOL\tŚwidnica\tEST\tSaku\t13.6\t22\tBokstreiler\n19.07.2026\tPOL\tBędzin\tEST\tTartu\t4.6\t6\tBokstreiler\n19.07.2026\tPOL\tZgierz\tEST\tTallinn\t3.5\t4.9\tKardintreiler\n19.07.2026\tPOL\tPiekary Śląskie\tEST\tKehtna\t4.8\t4.9\tKardintreiler\n19.07.2026\tPOL\tRacibórz\tEST\tMustvee\t2.7\t3.7\tKardintreiler\n19.07.2026\tPOL\tLegionowo\tEST\tTartu\t3.2\t5.5\tKardintreiler\n19.07.2026\tPOL\tOstrołęka\tEST\tRapla\t3.3\t5.7\tEurotreiler\n16.07.2026\tBEL\tAntwerpen\tEST\tMustvee\t3.6\t6.6\tKardintreiler\n16.07.2026\tBEL\tBrüssel\tEST\tAlatskivi\t3.5\t7.1\tBokstreiler\n16.07.2026\tBEL\tBrüssel\tEST\tTartu\t3.1\t3.4\tEurotreiler\n16.07.2026\tBEL\tGeel\tEST\tOlustvere\t3.2\t4.0\tKardintreiler\n16.07.2026\tBEL\tAntwerpen\tEST\tJõgeva\t3.6\t5.4\tEurotreiler\n16.07.2026\tBEL\tAntwerpen\tEST\tSaue\t4.1\t6.5\tKardintreiler\n17.07.2026\tBEL\tMons\tEST\tPaide\t2.9\t4.0\tBokstreiler\n16.07.2026\tBEL\tLiege\tEST\tTallinn\t3.2\t3.7\tEurotreiler\n17.07.2026\tBEL\tMol\tEST\tKunada\t4.1\t6.9\tKardintreiler\n17.07.2026\tBEL\tHasselt\tEST\tTallinn\t2.3\t3.5\tBokstreiler\n18.07.2026\tBEL\tLiege\tEST\tMärjamaa\t5.4\t7.2\tEurotreiler\n18.07.2026\tBEL\tLeuven\tEST\tPärnu\t4.1\t7.1\tKardintreiler\n16.07.2026\tBEL\tBrugge\tEST\tTapa\t2.9\t3.4\tEurotreiler\n17.07.2026\tBEL\tGent\tEST\tTartu\t3.2\t4.0\tKardintreiler\n18.07.2026\tBEL\tMons\tEST\tVilajndi\t4.1\t5.4\tBokstreiler\n17.07.2026\tBEL\tCharleroi\tEST\tPaldiski\t2.3\t3.8\tEurotreiler\n16.07.2026\tBEL\tNaumur\tEST\tMaardu\t5.4\t5.0\tKardintreiler\n17.07.2026\tBEL\tGenk\tEST\tSaue\t3.7\t3.9\tBokstreiler\n16.07.2026\tFRA\tChaumonti\tEST\tKarksi-Nuia\t3.8\t6.7\tKardintreiler\n16.07.2026\tFRA\tVesoul\tEST\tViljandi\t3.2\t5.2\tTermotreiler\n16.07.2026\tFRA\tParis\tEST\tTallinn\t2.9\t3.9\tBokstreiler\n16.07.2026\tFRA\tOrleans\tEST\tTartu\t4.4\t8.0\tMegatreiler\n16.07.2026\tFRA\tPariis\tEST\tKarksi-Nuia\t6.1\t9.0\tBokstreiler\n16.07.2026\tFRA\tLyon\tEST\tMustvee\t4.0\t5.0\tEurotreiler\n16.07.2026\tFRA\tLe Mans\tEST\tSaku\t3.9\t5.9\tEurotreiler\n16.07.2026\tFRA\tRennes\tEST\tTallinn\t4.0\t6.5\tBokstreiler\n16.07.2026\tFRA\tOrleans\tEST\tTüri\t2.9\t5.5\tMegatreiler\n16.07.2026\tFRA\tMarseille\tEST\tSaku\t4.2\t5.9\tEurotreiler\n16.07.2026\tFRA\tAgen\tEST\tOlustvere\t3.0\t5.0\tEurotreiler\n16.07.2026\tFRA\tLyon\tEST\tVändra\t3.0\t7.0\tKardintreiler\n16.07.2026\tFRA\tParis\tEST\tViljandi\t3.6\t4.8\tEurotreiler\n16.07.2026\tFRA\tDijon\tEST\tPärnu\t3.2\t4.1\tKardintreiler\n16.07.2026\tFRA\tRouen\tEST\tJõgeva\t3.0\t5.0\tKardintreiler\n16.07.2026\tFRA\tLe Mans\tEST\tTartu\t3.7\t6.0\tKardintreiler\n16.07.2026\tFRA\tLe Havre\tEST\tKeila\t2.6\t4.5\tKardintreiler\n16.07.2026\tFRA\tPerpignan\tEST\tRisti\t4.0\t6.5\tEurotreiler\n16.07.2026\tFRA\tAmiens\tEST\tViljandi\t4.6\t6.0\tKardintreiler\n16.07.2026\tFRA\tValence\tEST\tSaku\t4.0\t7.6\tKardintreiler\n16.07.2026\tFRA\tReims\tEST\tPärnu\t3.7\t4.8\tKardintreiler\n16.07.2026\tFRA\tRouen\tEST\tRapla\t2.8\t5.1\tTermotreiler\n16.07.2026\tFRA\tTarbes\tEST\tTartu\t3.5\t7.0\tTermotreiler\n16.07.2026\tFRA\tVerdun\tEST\tTallinn\t2.0\t5.0\tBokstreiler\n16.07.2026\tFRA\tNantes\tEST\tRapla\t2.8\t2.1\tEurotreiler\n16.07.2026\tFRA\tAuxerre\tEST\tSaku\t4.5\t9.5\tKardintreiler\n16.07.2026\tFRA\tMontauban\tEST\tTallinn\t4.4\t6.4\tKardintreiler\n16.07.2026\tFRA\tArras\tEST\tPaide\t3.2\t5.8\tKardintreiler\n16.07.2026\tFRA\tNancy\tEST\tPärnu\t2.4\t4.0\tBokstreiler\n16.07.2026\tFRA\tPerpingan\tEST\tRakvere\t3.3\t4.8\tBokstreiler\n16.07.2026\tFRA\tSens\tEST\tAegviidu\t2.4\t4.3\tKardintreiler\n16.07.2026\tFRA\tDunkirk\tEST\tTallinn\t2.7\t3.5\tKardintreiler\n16.07.2026\tFRA\tMontauban\tEST\tElva\t4.2\t7.7\tTermotreiler\n16.07.2026\tFRA\tGrenoble\tEST\tTallinn\t2.5\t3.5\tEurotreiler\n16.07.2026\tFRA\tAlbi\tEST\tNõo\t2.2\t3.3\tTermotreiler\n16.07.2026\tFRA\tStrasbourg\tEST\tViljandi\t2.8\t4.2\tKardintreiler\n17.07.2026\tFRA\tToulouse\tEST\tMärjamaa\t3.9\t4.9\tKardintreiler\n17.07.2026\tFRA\tLe Mans\tEST\tKoeru\t6.8\t10.0\tBokstreiler\n17.07.2026\tFRA\tParis\tEST\tPaldiski\t3.2\t5.3\tTermotreiler\n17.07.2026\tFRA\tNantes\tEST\tSillamäe\t4.5\t6.9\tMegatreiler\n17.07.2026\tFRA\tMontpellier\tEST\tTartu\t4.5\t6.9\tKardintreiler\n17.07.2026\tFRA\tMarseille\tEST\tJõhvi\t5.6\t7.8\tEurotreiler\n17.07.2026\tFRA\tNice\tEST\tVirtsu\t3.1\t5.1\tBokstreiler\n17.07.2026\tFRA\tPau\tEST\tTapa\t4.5\t6.7\tKardintreiler\n17.07.2026\tFRA\tTarbes\tEST\tMuuga\t3.8\t5.8\tMegatreiler\n17.07.2026\tFRA\tMortain\tEST\tKehra\t4.5\t5.0\tKardintreiler\n17.07.2026\tFRA\tRennes\tEST\tNarva\t4.4\t6.4\tMegatreiler\n17.07.2026\tFRA\tEpinal\tEST\tPaldiski\t4.2\t5.7\tKardintreiler\n17.07.2026\tFRA\tOrleans\tEST\tPõltsamaa\t2.6\t3.7\tEurotreiler\n17.07.2026\tFRA\tNancy\tEST\tTallinn\t2.7\t3.7\tTermotreiler\n17.07.2026\tFRA\tMulhouse\tEST\tViljandi\t2.6\t3.7\tMegatreiler\n17.07.2026\tFRA\tParis\tEST\tTartu\t2.0\t3.7\tKardintreiler\n17.07.2026\tFRA\tPoitiers\tEST\tValga\t3.5\t8.5\tBokstreiler\n17.07.2026\tFRA\tAuxerre\tEST\tTüri\t3.5\t6.5\tMegatreiler\n17.07.2026\tFRA\tSens\tEST\tPärnu\t5.2\t6.6\tKardintreiler\n17.07.2026\tFRA\tBourges\tEST\tRäpina\t2.6\t4.2\tTermotreiler\n17.07.2026\tFRA\tBordeaux\tEST\tTallinn\t4.5\t6.3\tBokstreiler\n17.07.2026\tFRA\tNantes\tEST\tImavere\t3.0\t4.0\tTermotreiler\n17.07.2026\tFRA\tAngers\tEST\tPõlva\t4.5\t3.5\tBokstreiler\n17.07.2026\tFRA\tToulouse\tEST\tPärnu\t2.8\t4.7\tEurotreiler\n17.07.2026\tFRA\tMacon\tEST\tOtepää\t4.5\t4.7\tTermotreiler\n17.07.2026\tFRA\tDieppe\tEST\tTallinn\t2.2\t3.0\tMegatreiler\n17.07.2026\tFRA\tBergerac\tEST\tTallinn\t4.2\t8.2\tBokstreiler\n17.07.2026\tFRA\tVichy\tEST\tJõgeva\t3.5\t4.9\tKardintreiler\n17.07.2026\tFRA\tBeauvais\tEST\tTallinn\t4.8\t8.8\tTermotreiler\n17.07.2026\tFRA\tAngers\tEST\tTallinn\t3.3\t5.8\tEurotreiler\n17.07.2026\tFRA\tMetz\tEST\tKeila\t4.6\t6.0\tKardintreiler\n17.07.2026\tFRA\tPau\tEST\tLihula\t3.5\t4.9\tEurotreiler\n17.07.2026\tFRA\tBourges\tEST\tTallinn\t4.8\t4.9\tEurotreiler\n17.07.2026\tFRA\tBesancon\tEST\tPaide\t2.7\t3.7\tKardintreiler\n20.07.2026\tFRA\tParis\tEST\tPaide\t3.2\t5.5\tBokstreiler\n20.07.2026\tFRA\tRouen\tEST\tJõgeva\t3.3\t5.7\tKardintreiler\n20.07.2026\tFRA\tAmiens\tEST\tTõrva\t3.4\t5.9\tMegatreiler\n20.07.2026\tFRA\tArras\tEST\tMustla\t2.9\t4.2\tMegatreiler\n20.07.2026\tFRA\tDieppe\tEST\tMustla\t3.6\t6.8\tKardintreiler\n20.07.2026\tFRA\tBeauvois\tEST\tReola\t5.0\t6.6\tTermotreiler\n20.07.2026\tFRA\tLaon\tEST\tElva\t3.5\t5.5\tKardintreiler\n20.07.2026\tFRA\tToulouse\tEST\tKeila\t5.8\t9.0\tTermotreiler\n17.09.2026\tFRA\tPariis\tEST\tJõhvi\t8.2\t12.6\tBokstreiler\n15.07.2026\tGER\tKassel\tEST\tJõgeva\t2.7\t4.6\tEurotreiler\n15.07.2026\tGER\tStade\tEST\tMaardu\t7.0\t3.5\tKardintreiler\n15.07.2026\tGER\tCuxhaven\tEST\tHaapsalu\t1.5\t2.5\tBokstreiler\n15.07.2026\tGER\tHamburg\tEST\tTallinn\t3.3\t5.2\tKardintreiler\n15.07.2026\tGER\tOsnabrück\tEST\tSaku\t3.8\t5.2\tBokstreiler\n15.07.2026\tGER\tHamburg\tEST\tViljandi\t4.2\t2.8\tKardintreiler\n15.07.2026\tGER\tDessau\tEST\tTallinn\t2.8\t3.8\tKardintreiler\n15.07.2026\tGER\tHannover\tEST\tVõru\t2.8\t4.0\tBokstreiler\n15.07.2026\tGER\tPotsdam\tEST\tJõgeva\t3.2\t3.0\tEurotreiler\n15.07.2026\tGER\tMainz\tEST\tJõgeva\t2.0\t1.2\tEurotreiler\n15.07.2026\tGER\tWolfsburg\tEST\tMustla\t4.4\t3.3\tEurotreiler\n15.07.2026\tGER\tMain\tEST\tKeila-Joa\t2.0\t0.9\tEurotreiler\n20.07.2026\tGER\tBrunswick\tEST\tPärnu\t2.7\t4.1\tKardintreiler\n20.07.2026\tGER\tBerliin\tEST\tKuusalu\t3.6\t4.0\tEurotreiler\n20.07.2026\tGER\tDierdorf\tEST\tTallinn\t4.4\t7.8\tBokstreiler\n20.07.2026\tGER\tFriedland\tEST\tKuressaare\t2.2\t3.9\tEurotreiler\n20.07.2026\tGER\tHamburg\tEST\tMustvee\t2.6\t2.0\tKardintreiler\n20.07.2026\tGER\tBrunswick\tEST\tMustla\t6.0\t5.0\tKardintreiler\n20.07.2026\tGER\tHannover\tEST\tTõrva\t2.0\t2.0\tEurotreiler\n20.07.2026\tGER\tWalsrode\tEST\tPaunküla\t4.0\t5.0\tEurotreiler\n20.07.2026\tGER\tEmbsen\tEST\tTapa\t4.0\t3.0\tEurotreiler\n20.07.2026\tGER\tBuxtehude\tEST\tMõniste\t5.0\t8.1\tEurotreiler\n20.07.2026\tGER\tStuhr\tEST\tAntsla\t4.0\t3.0\tEurotreiler\n20.07.2026\tGER\tKarlsruhe\tEST\tVõru\t3.6\t7.4\tEurotreiler\n20.07.2026\tGER\tPassau\tEST\tMõniste\t3.3\t8.2\tEurotreiler\n20.07.2026\tGER\tDeggendorf\tEST\tRäpina\t3.6\t5.7\tEurotreiler\n20.07.2026\tGER\tHamburg\tEST\tTallinn\t4.0\t6.0\tBokstreiler\n21.07.2026\tGER\tBremen\tEST\tTartu\t4.0\t5.0\tKardintreiler\n21.07.2026\tGER\tFulda\tEST\tTallinn\t4.9\t3.8\tKardintreiler\n20.07.2026\tGER\tBergen\tEST\tValga\t3.2\t3.9\tKardintreiler\n20.07.2026\tGER\tHalle\tEST\tTüri\t3.1\t5.1\tKardintreiler\n20.07.2026\tGER\tHannover\tEST\tTallinn\t3.0\t6.0\tBokstreiler\n20.07.2026\tGER\tDortmund\tEST\tTallinn\t2.9\t4.2\tBokstreiler\n20.07.2026\tGER\tEssen\tEST\tTallinn\t2.6\t4.0\tBokstreiler\n17.07.2026\tGER\tErfurt\tEST\tSaue\t4.8\t7.9\tBokstreiler\n17.07.2026\tGER\tCelle\tEST\tTartu\t2.4\t1.8\tKardintreiler\n17.07.2026\tGER\tMagdeburg\tEST\tJõhvi\t3.8\t4.9\tKardintreiler\n17.07.2026\tGER\tEssen\tEST\tJõhvi\t4.5\t6.7\tKardintreiler\n17.07.2026\tGER\tDessau\tEST\tNarva\t2.4\t2.9\tKardintreiler\n17.07.2026\tGER\tBrunswick\tEST\tPaide\t3.6\t7.8\tKardintreiler\n17.07.2026\tGER\tJena\tEST\tPärnu\t3.6\t5.0\tKardintreiler\n17.07.2026\tGER\tMünchen\tEST\tSaku\t3.3\t3.2\tKardintreiler\n17.07.2026\tGER\tPaderborn\tEST\tRapla\t5.5\t7.2\tBokstreiler\n17.07.2026\tGER\tHalle\tEST\tTartu\t4.4\t7.2\tKardintreiler\n17.07.2026\tGER\tBremen\tEST\tTartu\t3.4\t5.2\tBokstreiler\n17.07.2026\tGER\tMagdeburg\tEST\tTartu\t4.0\t6.8\tBokstreiler\n17.07.2026\tGER\tMünster\tEST\tTallinn\t4.0\t5.0\tKardintreiler\n17.07.2026\tGER\tPotstam\tEST\tPärnu\t3.2\t4.5\tKardintreiler\n17.07.2026\tGER\tLüneburg\tEST\tTallinn\t2.0\t3.0\tKardintreiler\n20.07.2026\tGER\tKiel\tEST\tTartu\t4.2\t2.8\tBokstreiler\n20.07.2026\tGER\tLübeck\tEST\tTartu\t1.5\t1.5\tKardintreiler\n20.07.2026\tGER\tRostock\tEST\tTallinn\t4.2\t5.4\tKardintreiler\n20.07.2026\tGER\tSchwerin\tEST\tTartu\t1.8\t2.0\tBokstreiler\n20.07.2026\tGER\tStralsund\tEST\tTartu\t2.5\t3.0\tBokstreiler\n20.07.2026\tGER\tChemnitz\tEST\tKeila\t3.6\t4.9\tKardintreiler\n20.07.2026\tGER\tOldenburg\tEST\tTallinn\t3.7\t5.0\tKardintreiler\n20.07.2026\tGER\tFulda\tEST\tMaardu\t4.9\t3.8\tKardintreiler\n20.07.2026\tGER\tBremenhaven\tEST\tRapla\t3.4\t5.0\tBokstreiler\n20.07.2026\tGER\tKöln\tEST\tKiviõli\t3.5\t4.5\tBokstreiler\n20.07.2026\tGER\tBraunschweig\tEST\tElva\t3.0\t4.0\tKardintreiler\n20.07.2026\tGER\tHamm\tEST\tTartu\t3.2\t4.6\tKardintreiler\n20.07.2026\tGER\tDortmund\tEST\tTartu\t3.8\t5.0\tBokstreiler\n20.07.2026\tGER\tBarnberg\tEST\tKehra\t4.8\t6.0\tKardintreiler\n20.07.2026\tGER\tDessau\tEST\tTartu\t1.2\t2.0\tBokstreiler\n20.07.2026\tGER\tBrunswick\tEST\tTallinn\t4.2\t4.7\tKardintreiler\n20.07.2026\tGER\tHalle\tEST\tMustvee\t4.6\t7.8\tBokstreiler\n20.07.2026\tGER\tErfurt\tEST\tTallinn\t3.3\t4.4\tBokstreiler\n20.07.2026\tGER\tBayreuth\tEST\tTartu\t3.7\t6.2\tKardintreiler\n20.07.2026\tGER\tHeidelberg\tEST\tAlatskivi\t5.1\t6.9\tKardintreiler\n21.07.2026\tGER\tKöln\tEST\tKiviõli\t3.5\t4.5\tEurotreiler\n21.07.2026\tGER\tEmden\tEST\tJõhvi\t4.4\t6.4\tKardintreiler\n21.07.2026\tGER\tBremen\tEST\tPõlva\t3.8\t5.0\tBokstreiler\n21.07.2026\tGER\tMannheim\tEST\tSuure-Jaani\t3.0\t3.0\tBokstreiler\n21.07.2026\tGER\tKiel\tEST\tMärjamaa\t2.7\t5.4\tKardintreiler\n21.07.2026\tGER\tBurg\tEST\tSaku\t3.8\t5.1\tBokstreiler\n21.07.2026\tGER\tHildesheim\tEST\tPaide\t4.5\t7.0\tKardintreiler\n21.07.2026\tGER\tPaderborn\tEST\tElva\t2.7\t3.7\tKardintreiler\n21.07.2026\tGER\tOsterode\tEST\tRapla\t3.5\t6.5\tBokstreiler\n21.07.2026\tGER\tLutherstadt\tEST\tKohtla_Järve\t2.5\t3.5\tKardintreiler\n21.07.2026\tGER\tDessau\tEST\tTallinn\t2.8\t3.8\tKardintreiler\n21.07.2026\tGER\tSoltau\tEST\tTallinn\t4.0\t7.0\tKardintreiler\n21.07.2026\tGER\tRosenheim\tEST\tPärnu\t3.3\t6.6\tKardintreiler\n21.07.2026\tGER\tIngolstadt\tEST\tNarva\t4.5\t6.0\tKardintreiler\n21.07.2026\tGER\tTemplin\tEST\tViljandi\t3.6\t5.3\tKardintreiler\n21.07.2026\tGER\tHalle\tEST\tTüri\t3.1\t5.1\tKardintreiler\n21.07.2026\tGER\tCelle\tEST\tTallinn\t3.8\t6.0\tBokstreiler\n21.07.2026\tGER\tMainz\tEST\tPaide\t3.8\t6.6\tKardintreiler\n21.07.2026\tGER\tBurg\tEST\tElva\t4.5\t8.0\tBokstreiler\n21.07.2026\tGER\tPaderborn\tEST\tTartu\t4.1\t7.3\tTermotreiler\n21.07.2026\tGER\tLeipzig\tEST\tTapa\t3.8\t5.0\tKardintreiler\n21.07.2026\tGER\tErfurt\tEST\tVõru\t4.0\t8.0\tKardintreiler\n21.07.2026\tGER\tLüneburg\tEST\tPärnu\t2.7\t1.9\tKardintreiler\n21.07.2026\tGER\tCottbus\tEST\tKeila\t3.5\t5.6\tKardintreiler\n21.07.2026\tGER\tHamm\tEST\tTallinn\t2.2\t3.2\tTermotreiler\n21.07.2026\tGER\tOsterode\tEST\tValga\t3.0\t4.5\tBokstreiler\n21.07.2026\tGER\tDortmund\tEST\tHaaapsalu\t4.1\t5.6\tKardintreiler\n21.07.2026\tGER\tWuppertal\tEST\tPärnu\t4.4\t6.7\tKardintreiler\n21.07.2026\tGER\tLübeck\tEST\tTartu\t2.0\t2.8\tKardintreiler\n21.07.2026\tGER\tBonn\tEST\tMärjamaa\t2.5\t4.0\tMegatreiler\n21.07.2026\tGER\tErfurt\tEST\tSaku\t4.7\t7.9\tKardintreiler\n18.07.2026\tGER\tMünchen\tEST\tTallinn\t2.8\t4.4\tKardintreiler\n18.07.2026\tGER\tAugsburg\tEST\tTallinn\t3.0\t5.0\tKardintreiler\n18.07.2026\tGER\tHanover\tEST\tTartu\t5.8\t8.5\tKardintreiler\n18.07.2026\tGER\tJena\tEST\tPärnu\t3.6\t5.0\tBokstreiler\n18.07.2026\tGER\tNürnberg\tEST\tViljandi\t3.4\t6.0\tKardintreiler\n18.07.2026\tGER\tUelzen\tEST\tVääna\t5.2\t6.6\tKardintreiler\n16.07.2026\tGER\tDesaau\tEST\tTallinn\t2.8\t3.8\tKardintreiler\n17.07.2026\tGER\tLeipzig\tEST\tTallinn\t3.0\t5.4\tBokstreiler\n17.07.2026\tGER\tLeipzig\tEST\tTallinn\t3.5\t6.5\tKardintreiler\n17.07.2026\tGER\tJena\tEST\tKehtna\t2.0\t5.5\tBokstreiler\n17.07.2026\tGER\tJena\tEST\tPärnu\t3.6\t5.0\tKardintreiler\n17.07.2026\tGER\tJena\tEST\tKeila\t4.6\t6.0\tKardintreiler\n17.07.2026\tGER\tErfurt\tEST\tVõru\t4.0\t8.0\tBokstreiler\n17.07.2026\tGER\tErfurt\tEST\tSaku\t4.7\t7.9\tKardintreiler\n17.07.2026\tGER\tCottbus\tEST\tKeila\t3.5\t5.6\tEurotreiler\n16.07.2026\tGER\tCottbus\tEST\tPärnu\t2.5\t3.9\tEurotreiler\n16.07.2026\tGER\tCottbus\tEST\tTüri\t2.6\t2.0\tEurotreiler\n16.07.2026\tGER\tDresden\tEST\tTallinn\t4.2\t6.0\tEurotreiler\n16.07.2026\tGER\tDresden\tEST\tPaldiski\t5.0\t7.0\tEurotreiler\n16.07.2026\tGER\tDresden\tEST\tPõltsamaa\t4.6\t3.5\tBokstreiler\n16.07.2026\tGER\tHalle\tEST\tPõltsamaa\t3.1\t5.1\tKardintreiler\n16.07.2026\tGER\tHalle\tEST\tTüri\t4.4\t7.2\tBokstreiler\n21.07.2026\tGER\tHalle\tEST\tTartu\t3.5\t5.0\tKardintreiler\n21.07.2026\tGER\tHalle\tEST\tSaku\t2.7\t3.7\tBokstreiler\n21.07.2026\tGER\tHalle\tEST\tJõhvi\t3.6\t3.0\tKardintreiler\n21.07.2026\tGER\tChemnitz\tEST\tPaide\t3.3\t4.2\tKardintreiler\n18.07.2026\tGER\tChemnitz\tEST\tVõru\t2.9\t3.5\tBokstreiler\n20.07.2026\tGER\tChemnitz\tEST\tLaulasmaa\t3.6\t4.9\tKardintreiler\n16.07.2026\tGER\tChemnitz\tEST\tKeila\t2.6\t3.0\tEurotreiler\n20.07.2026\tGER\tPotstam\tEST\tPärnu\t3.2\t4.5\tEurotreiler\n20.07.2026\tGER\tPotstam\tEST\tPärnu\t2.4\t3.0\tEurotreiler\n20.07.2026\tGER\tPotstam\tEST\tJüri\t3.6\t4.0\tEurotreiler\n20.07.2026\tGER\tBerliin\tEST\tKuusalu\t3.8\t4.9\tKardintreiler\n20.07.2026\tGER\tMagdeburg\tEST\tJõhvi\t1.8\t2.3\tBokstreiler\n20.07.2026\tGER\tMagdeburg\tEST\tPaldiski\t5.5\t3.5\tKardintreiler\n22.07.2026\tGER\tMagdeburg\tEST\tValga\t3.0\t4.0\tBokstreiler\n20.07.2026\tGER\tBraunschweig\tEST\tElva\t4.1\t2.5\tKardintreiler\n19.07.2026\tGER\tBraunschweig\tEST\tViljandi\t4.4\t6.7\tKardintreiler\n29.07.2026\tGER\tWolfsburg\tEST\tKuusalu\t2.7\t2.8\tBokstreiler\n20.07.2026\tGER\tWolfsburg\tEST\tRakvere\t2.9\t5.5\tKardintreiler\n19.07.2026\tGER\tWolfsburg\tEST\tNuustaku\t5.0\t4.2\tEurotreiler\n20.07.2026\tGER\tWolfsburg\tEST\tViljandi\t2.8\t3.8\tEurotreiler\n15.07.2026\tCRO\tSplit\tEST\tPärnu\t2.4\t3.6\tKardintreiler\n15.07.2026\tCRO\tSplit\tEST\tRakvere\t4.4\t8.0\tEurotreiler\n15.07.2026\tCRO\tBenkovac\tEST\tRapla\t3.4\t5.5\tTermotreiler\n15.07.2026\tCRO\tSton\tEST\tTallinn\t4.1\t4.8\tKardintreiler\n15.07.2026\tCRO\tRabac\tEST\tNarva\t3.3\t3.4\tKardintreiler\n15.07.2026\tCRO\tBjelovar\tEST\tHaapsalu\t2.0\t3.2\tKardintreiler\n15.07.2026\tCRO\tOtavice\tEST\tTallinn\t2.8\t2.2\tKardintreiler\n15.07.2026\tCRO\tNevest\tEST\tViljandi\t2.8\t2.5\tKardintreiler\n15.07.2026\tCRO\tVodice\tEST\tPärnu\t3.4\t5.5\tKardintreiler\n15.07.2026\tCRO\tKrupa\tEST\tTallinn\t3.7\t5.7\tKardintreiler\n15.07.2026\tCRO\tBjelina\tEST\tKarksi-Nuia\t2.8\t3.9\tKardintreiler\n15.07.2026\tCRO\tKarlobag\tEST\tPärnu\t3.6\t4.9\tBokstreiler\n15.07.2026\tCRO\tPula\tEST\tTartu\t4.7\t6.8\tKardintreiler\n15.07.2026\tCRO\tSton\tEST\tRakvere\t3.8\t5.0\tEurotreiler\n15.07.2026\tCRO\tRabac\tEST\tRapla\t4.0\t5.2\tKardintreiler\n15.07.2026\tCRO\tRijeka\tEST\tMahtra\t2.8\t3.3\tKardintreiler\n15.07.2026\tCRO\tSplit\tEST\tKohtla-Järve\t3.8\t8.2\tKardintreiler\n20.07.2026\tCRO\tDubrovnik\tEST\tKuressaare\t1.7\t2.2\tBokstreiler\n20.07.2026\tCRO\tStarigrad\tEST\tTallinn\t3.6\t5.2\tBokstreiler\n20.07.2026\tCRO\tDubrovnik\tEST\tTartu\t2.6\t3.8\tBokstreiler\n20.07.2026\tCRO\tZadar\tEST\tTartu\t2.2\t3.2\tBokstreiler\n20.07.2026\tCRO\tZarad\tEST\tTallinn\t1.6\t3.0\tKardintreiler\n20.07.2026\tCRO\tMakarska\tEST\tKehtna\t4.0\t4.0\tKardintreiler\n20.07.2026\tCRO\tOpatija\tEST\tMustvee\t4.3\t6.2\tKardintreiler\n20.07.2026\tCRO\tSplit\tEST\tTartu\t3.2\t4.6\tKardintreiler\n20.07.2026\tCRO\tTrogir\tEST\tRapla\t4.7\t4.8\tEurotreiler\n20.07.2026\tCRO\tZagreb\tEST\tVõru\t3.3\t2.8\tKardintreiler\n20.07.2026\tCRO\tSplit\tEST\tTapa\t4.1\t3.8\tTermotreiler\n20.07.2026\tCRO\tOpatija\tEST\tElva\t4.3\t5.9\tTermotreiler\n20.07.2026\tCRO\tDubrovnik\tEST\tTallinn\t3.5\t6.5\tBokstreiler\n20.07.2026\tCRO\tSplit\tEST\tKeila\t4.2\t6.5\tTermotreiler\n20.07.2026\tCRO\tStarigrad\tEST\tTallinn\t3.5\t5.5\tMegatreiler\n20.07.2026\tCRO\tBjelovar\tEST\tMustla\t4.2\t5.0\tMegatreiler\n20.07.2026\tCRO\tZadar\tEST\tTallinn\t3.7\t6.7\tMegatreiler\n20.07.2026\tCRO\tKarlovac\tEST\tViljandi\t4.1\t5.5\tBokstreiler\n20.07.2026\tCRO\tSplit\tEST\tPaldiski\t3.5\t6.0\tEurotreiler\n20.07.2026\tCRO\tKutina\tEST\tNarva\t3.3\t4.9\tTermotreiler\n20.07.2026\tCRO\tPula\tEST\tNarva\t3.0\t5.2\tMegatreiler\n20.07.2026\tCRO\tMakarska\tEST\tRapla\t2.5\t4.2\tMegatreiler\n20.07.2026\tCRO\tBruška\tEST\tTartu\t2.8\t4.8\tKardintreiler\n20.07.2026\tCRO\tSlano\tEST\tRakvere\t2.7\t5.2\tKardintreiler\n20.07.2026\tCRO\tOpatija\tEST\tTartu\t3.6\t5.9\tMegatreiler\n20.07.2026\tCRO\tZagreb\tEST\tSillamäe\t3.9\t6.3\tTermotreiler\n20.07.2026\tCRO\tRijeka\tEST\tTallinn\t2.8\t6.5\tKardintreiler\n20.07.2026\tCRO\tZadar\tEST\tHaapsalu\t3.6\t5.4\tKardintreiler\n21.07.2026\tCRO\tKutina\tEST\tMustvee\t2.0\t2.9\tTermotreiler\n21.07.2026\tCRO\tKarlobag\tEST\tJõhvi\t3.9\t6.9\tKardintreiler\n21.07.2026\tCRO\tSplit\tEST\tOtepää\t2.8\t3.9\tKardintreiler\n21.07.2026\tCRO\tRieka\tEST\tJõgeva\t4.6\t4.0\tKardintreiler\n21.07.2026\tCRO\tTucepi\tEST\tValga\t3.3\t5.1\tEurotreiler\n21.07.2026\tCRO\tStarigrad\tEST\tImavere\t3.7\t7.0\tBokstreiler";
+var PORTALDATA={rows:null,src:null};
+function parsePortalText(txt){var i=txt.indexOf("`"),raw=i>=0?txt.slice(i+1,txt.indexOf("`",i+1)):txt;
+  return raw.trim().split("\n").slice(1).map(function(l){var c=l.split("\t").map(function(x){return x.trim();});
+    return {d:c[0],ac:c[1],a:c[2],bc:c[3],b:c[4],l:parseFloat(c[5]),w:parseFloat(c[6]),tt:c[7]};}).filter(function(r){return r.d&&!isNaN(r.l)&&!isNaN(r.w);});}
+var SNAP_ROWS=null;function snapRows(){if(!SNAP_ROWS)SNAP_ROWS=parsePortalText(SNAPSHOT);return SNAP_ROWS;}
+function fetchPortal(ms){return new Promise(function(res){var fin=false;function end(v){if(!fin){fin=true;res(v);}}
+  setTimeout(function(){end(null);},ms||5000);
+  try{fetch(PORTAL_DATA+"?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():null;}).then(function(t){var rows=t?parsePortalText(t):null;end(rows&&rows.length?rows:null);}).catch(function(){end(null);});}catch(e){end(null);}});}
+function pdate(s){var p=String(s).split(".");return Date.UTC(+p[2],+p[1]-1,+p[0]);}
+function goodFridays(rows){var by={};rows.forEach(function(r){if(r.ac!=="GER"||r.bc!=="EST"||TRAILER_OK.indexOf(r.tt)<0)return;var t=pdate(r.d);if(isNaN(t))return;by[t]=(by[t]||0)+r.l;});
+  return Object.keys(by).map(Number).filter(function(t){return new Date(t).getUTCDay()===5&&(by[t]+(by[t+DAYMS]||0))>=MIN_LDM;}).sort(function(a,b){return a-b;});}
+function p2(n){return (n<10?"0":"")+n;}
+function DT(off){var d=new Date((S&&S.F?S.F:FIX_FRIDAY)+off*DAYMS);return p2(d.getUTCDate())+"."+p2(d.getUTCMonth()+1)+"."+d.getUTCFullYear();}
+function DS(off){return DT(off).slice(0,5);}
+function dz(h){return String(h).replace(/\{(E2|E|T|K|N|R|L)\}/g,function(_,k){return DT({E:-4,T:-3,K:-2,N:-1,R:0,L:1,E2:3}[k]);});}
+function mtime(m){var p=m.time.split(" "),off={E:-4,T:-3,K:-2,N:-1,R:0}[p[0]];if(m.part===4)off=3;return p[0]+" "+DS(off)+" "+p[1];}
+function nrmName(s){return String(s||"").toLowerCase().replace(/[\s\-_.,]/g,"");}
+function sameName(a,b){var A=String(a||"").split("/").map(nrmName).filter(Boolean),B=String(b||"").split("/").map(nrmName).filter(Boolean);return A.some(function(x){return B.indexOf(x)>=0;});}
+function portalMatch(list,P){var okDays=[S.F,S.F+DAYMS],used={},out={},any=false,allOk=true;
+  list.forEach(function(x,i){if(!(x.a||x.b||x.l||x.w||x.tt||x.ac||x.bc))return;any=true;var l=parse(x.l),w=parse(x.w);
+    var cand=[];P.forEach(function(r,j){if(r.ac===x.ac&&r.bc===x.bc&&r.tt===x.tt&&l!==null&&w!==null&&Math.abs(r.l-l)<0.001&&Math.abs(r.w-w)<0.001&&sameName(r.a,x.a)&&sameName(r.b,x.b))cand.push(j);});
+    var r;
+    if(!cand.length)r={ok:false,t:"sellist koormat portaalis ei ole"};
+    else{var good=cand.filter(function(j){return okDays.indexOf(pdate(P[j].d))>=0&&!used[j];});
+      if(good.length){used[good[0]]=1;r={ok:true,t:"portaalis olemas · väljub "+P[good[0]].d};}
+      else if(cand.some(function(j){return okDays.indexOf(pdate(P[j].d))>=0;}))r={ok:false,t:"sama portaali koorem on tabelis mitu korda"};
+      else r={ok:false,t:"portaalis väljub "+cand.map(function(j){return P[j].d;}).filter(function(v,k,a){return a.indexOf(v)===k;}).join(", ")+" — auto vabaneb Kölnis {R}"};}
+    out[i]=r;if(!r.ok)allOk=false;});
+  return {rows:out,ok:any&&allOk};}
+function sampleLoads(){var P=PORTALDATA.rows||snapRows(),okDays=[S.F,S.F+DAYMS];
+  var c=P.filter(function(r){return r.ac==="GER"&&r.bc==="EST"&&TRAILER_OK.indexOf(r.tt)>=0&&okDays.indexOf(pdate(r.d))>=0&&r.l<=6;});
+  c.sort(function(a,b){var na=NEAR_KOLN.some(function(k){return nrmName(a.a).indexOf(nrmName(k))>=0;})?0:1,nb=NEAR_KOLN.some(function(k){return nrmName(b.a).indexOf(nrmName(k))>=0;})?0:1;return na-nb||b.l-a.l;});
+  var out=[],sum=0,sw=0;c.forEach(function(r){if(out.length>=6)return;if(sum+r.l<=LDM+1e-9&&sw+r.w<=PAY){out.push(r);sum+=r.l;sw+=r.w;}});
+  return out.map(function(r){return {a:r.a,ac:r.ac,b:r.b,bc:r.bc,l:String(r.l).replace(".",","),w:String(r.w).replace(".",","),tt:r.tt};});}
+
+/* ================= abi ================= */
+var r2=function(x){return Math.round(x*100)/100;};
+function fmt(x,d){if(d===undefined)d=2;return Number(x).toLocaleString("et-EE",{minimumFractionDigits:d,maximumFractionDigits:d});}
+function eur(x){return fmt(x,2);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function parse(s){var t=String(s==null?"":s).replace(/[\s €%]/g,"").replace(",",".");if(!/^-?\d+(\.\d+)?$/.test(t))return null;return parseFloat(t);}
+function near(v,x){return Math.abs(v-x)<=Math.max(0.5,Math.abs(x)*0.003);}
+function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function shuffled(arr,key){var a=arr.slice(),h=hash(key);for(var i=a.length-1;i>0;i--){h=Math.imul(h^(h>>>13),1103515245)>>>0;var j=h%(i+1);var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function ptsTxt(p){return (Math.round(p*2)/2).toString().replace(".",",");}
+
+/* ================= olek ================= */
+var S;
+function fresh(){return {v:3,open:"a1",read:{},t:{},fin:false};}
+function T(id){if(!S.t[id]){var d=TASK[id];var o={d:false,p:0};
+  if(d.type==="num")o={v:"",n:0,s:"o",p:0};
+  if(d.type==="rows")o={v:[],n:[],s:[],p:0};
+  if(d.type==="multi"||d.type==="compose")o={c:[],d:false,p:0,x:""};
+  if(d.type==="single")o={c:null,d:false,p:0};
+  if(d.type==="form")o={f:{},d:false,p:0};
+  if(d.type==="loads")o={r:[blankLoad(),blankLoad(),blankLoad()],n:0,d:false,p:0};
+  S.t[id]=o;}
+  return S.t[id];}
+function blankLoad(){return {a:"",ac:"",b:"",bc:"",l:"",w:"",tt:""};}
+function done(id){var d=TASK[id],st=T(id);
+  if(d.type==="num")return st.s!=="o";
+  if(d.type==="rows"){var rows=d.rows();return rows.length>0&&rows.every(function(_,i){return st.s[i]&&st.s[i]!=="o";});}
+  return !!st.d;}
+var MSG={}; /* sõnumid ülesannete kaupa, ei salvestata */
+
+/* ================= tuletatud väärtused ================= */
+var V={
+  kmE:function(){return T("p2kmE").f;}, kmEDE:function(){return T("p2kmEDE").f;},
+  tollE:function(){return r2(V.kmEDE()*TDE+(V.kmE()-V.kmEDE())*TOT);},
+  subE:function(){return r2(V.kmE()*RATE);},
+  costE:function(){return r2(V.tollE()+V.subE());},
+  priceE:function(){return r2(V.costE()*(1+MU_E/100));},
+  days:function(){return Math.ceil(V.kmE()/KMDAY-1e-9);},
+  unloadDay:function(){return 1+V.days();},
+  loads:function(){return (T("p3loads").r||[]).filter(function(x){return x.a||x.b||x.l||x.w||x.tt;}).map(function(x){return {a:x.a,ac:x.ac,b:x.b,bc:x.bc,l:parse(x.l),w:parse(x.w),tt:x.tt};});},
+  sumL:function(){return r2(V.loads().reduce(function(s,x){return s+(x.l||0);},0));},
+  sumW:function(){return r2(V.loads().reduce(function(s,x){return s+(x.w||0);},0));},
+  kmI:function(){return T("p3kmI").f;}, kmIDE:function(){return T("p3kmIDE").f;},
+  tollI:function(){return r2(V.kmIDE()*TDE+(V.kmI()-V.kmIDE())*TOT);},
+  subI:function(){return r2(V.kmI()*RATE);},
+  costI:function(){return r2(V.tollI()+V.subI());},
+  rowCost:function(i){var L=V.loads();return r2(V.costI()*L[i].l/V.sumL());},
+  rowPrice:function(i){return r2(V.rowCost(i)*(1+MU_I/100));},
+  sumPriceI:function(){var s=0;V.loads().forEach(function(_,i){s+=V.rowPrice(i);});return r2(s);},
+  kateI:function(){return r2(V.sumPriceI()-V.costI());},
+  kateE:function(){return r2(V.priceE()-V.costE());}
+};
+function loadName(i){var x=V.loads()[i];return "Klient "+(i+1)+": "+esc(x.a)+" → "+esc(x.b);}
+
+/* ================= ülesanded ================= */
+function ldmDiag(n){return function(v){
+  if(near(v,n*1.2)||near(v,n*0.8))return "Arvestasid ainult aluste pikkust. Laadimismeeter näitab, kui mitu meetrit haagise pikkusest saadetis võtab, kui alused täidavad kogu 2,4 m laiuse.";
+  if(near(v,n*0.96))return "See on aluste põrandapind ruutmeetrites. Laadimismeetri saamiseks jaga pind haagise laiusega (2,4 m).";
+  if(near(v,n))return "See on aluste arv, mitte laadimismeetrid.";
+  return "1 laadimismeeter = 1 meeter haagise pikkust kogu 2,4 m laiuses. Arvuta aluste põrandapind ja jaga laiusega.";};}
+var TASK={
+/* ---------- OSA 1 ---------- */
+p1pal:{type:"num",pts:10,label:"Kliendi C aluste arv",sub:"nii palju, et kaubaruum täituks",unit:"alust",tol:0,expect:function(){return 9;},
+  diag:function(v){if(v===8)return "33 alust mahub, kui paigutad alused laiuti kolmekaupa (3 × 0,8 m). Proovi teist paigutust — nii mahub rohkem.";
+    if(v===33||v===34)return "See on kõigi aluste arv haagises. Küsitakse ainult kliendi C aluseid.";
+    if(v===25)return "25 on klientide A ja B alused kokku.";
+    return "Arvuta, mitu EUR-alust mahub 13,6 m pikkusesse ja 2,4 m laiusesse kaubaruumi, ning lahuta klientide A ja B alused.";}},
+p1ldmA:{type:"num",pts:5,label:"Kliendi A saadetis",sub:"12 EUR-alust",unit:"ldm",tol:0.05,expect:function(){return 4.8;},diag:ldmDiag(12)},
+p1ldmB:{type:"num",pts:5,label:"Kliendi B saadetis",sub:"13 EUR-alust",unit:"ldm",tol:0.05,expect:function(){return 5.2;},diag:ldmDiag(13)},
+p1ldmC:{type:"num",pts:5,label:"Kliendi C saadetis",sub:"sinu leitud aluste arv",unit:"ldm",tol:0.05,expect:function(){return 3.6;},diag:ldmDiag(9)},
+p1kaal:{type:"num",pts:5,label:"Kõigi saadetiste kaal kokku",sub:"A + B + C",unit:"kg",tol:1,dec:0,expect:function(){return 20300;},
+  diag:function(v){if(near(v,19700))return "Selles on kliendil C 8 alust. Kasuta esimeses küsimuses leitud aluste arvu.";
+    if(near(v,20.3))return "Sisesta vastus kilogrammides.";
+    return "Korruta iga kliendi aluste arv ühe aluse kaaluga ja liida kolm tulemust kokku.";}},
+p1paring:{type:"compose",pts:15,to:"Karu Transport OÜ, veokorraldaja",subj:"Veopäring: täiskoorem Tartu → Köln",intro:"Koosta lausepangast veopäring. Mõtle, mida vedaja peab teadma ja mida sina tahad temalt teada saada. Mõni lause ei kuulu päringusse. Kirja saab saata ühe korra.",
+  items:[
+   {id:"n0",t:"Tere! Soovime hinnapakkumist rahvusvahelisele autoveole.",role:"neutral"},
+   {id:"r1",t:"Laadimine: Margus OÜ, Põllu 11, 50303 Tartu, Eesti.",role:"req",why:"Vedaja peab teadma, kust kaup peale võtta."},
+   {id:"r2",t:"Mahalaadimine: WVM Logistik, Marktstrasse 10, 50968 Köln, Saksamaa.",role:"req",why:"Sihtkohast sõltuvad marsruut, hind ja tarneaeg."},
+   {id:"r3",t:"Kaup: elektroonikakomponendid, 34 EUR-alust, 20 300 kg, 13,6 ldm.",role:"req",why:"Kogus, kaal ja laadimismeetrid määravad, milline auto sobib."},
+   {id:"w1",t:"Kaup on ohtlik veos (ADR), palun ADR-varustusega auto.",role:"wrong",why:"Elektroonikakomponendid ei ole selles veos ohtlik kaup."},
+   {id:"r4",t:"Veovahend: kardinpoolhaagis, täiskoorem (FTL).",role:"req",why:"Täiskoorem ja haagise tüüp on kokkulepitud veoviis."},
+   {id:"w2",t:"Vedu tuleb teha külmikpoolhaagisega temperatuuril +2…+8 °C.",role:"wrong",why:"Kaup ei vaja temperatuurirežiimi."},
+   {id:"r5",t:"Soovitud laadimisaeg: teisipäev {T} kell 8.00.",role:"req",why:"Vedaja peab teadma, kas tal on selleks ajaks auto vaba."},
+   {id:"r6",t:"Palun teatage veohind ja pakkumise kehtivusaeg.",role:"req",why:"Hind on päringu peamine eesmärk."},
+   {id:"w3",t:"Palun teatage ka, kui palju maksate allvedajale kilomeetri eest.",role:"wrong",why:"See on ekspedeerija siseinfo ega puuduta saatjat."},
+   {id:"r7",t:"Palun teatage, millal kaup Kölni jõuab.",role:"req",why:"Tarneaeg tuleb klientidele edasi öelda."}]},
+p1tellimus:{type:"form",pts:15,title:"Veotellimus nr MO-2026-038",note:"Margus OÜ → Karu Transport OÜ",intro:"Hinnapakkumine sobib. Täida veotellimuse väljad.",
+  fields:[
+   {id:"f1",label:"Tellija",opts:["Margus OÜ, Põllu 11, 50303 Tartu","Karu Transport OÜ, Tähe 26, 50103 Tartu","WVM Logistik, Marktstrasse 10, Köln"],ok:0},
+   {id:"f2",label:"Täitja (ekspedeerija)",opts:["Karu Transport OÜ","WVM Logistik","Klient A"],ok:0},
+   {id:"f3",label:"Laadimiskoht ja -aeg",opts:["Põllu 11, Tartu — teisipäev {T} kell 8.00","Tähe 26, Tartu — teisipäev {T} kell 8.00","Marktstrasse 10, Köln — reede {R} kell 8.00"],ok:0},
+   {id:"f4",label:"Mahalaadimiskoht",opts:["WVM Logistik, Marktstrasse 10, 50968 Köln","Karu Transport OÜ, Tähe 26, Tartu","Iga kliendi enda aadress Saksamaal"],ok:0},
+   {id:"f5",label:"Kaup ja kogus",opts:["Elektroonikakomponendid, 34 EUR-alust","Elektroonikakomponendid, 33 EUR-alust","Elektroonikakomponendid, 25 EUR-alust"],ok:0},
+   {id:"f6",label:"Brutokaal kokku, kg",num:true,expect:function(){return 20300;},tol:1},
+   {id:"f7",label:"Laadimismeetrid, ldm",num:true,expect:function(){return 13.6;},tol:0.05},
+   {id:"f8",label:"Veovahend",opts:["Kardinpoolhaagis, täiskoorem (FTL)","Külmikpoolhaagis","Kaubik, osakoorem"],ok:0},
+   {id:"f9",label:"Veohind",opts:["Vastavalt Karu Transport OÜ hinnapakkumisele","Lepitakse kokku pärast vedu","Allvedaja kilomeetrihinna järgi"],ok:0}]},
+p1vastus:{type:"single",pts:5,q:"Millist vastust ootad Karu Transpordilt pärast tellimuse saatmist?",
+  opts:[{id:"a",t:"Tellimuse kinnitust: auto ja haagise numbrid, juhi nimi ja telefon, laadimisaeg",pts:5,good:true,res:"Nii tead, milline auto laadima tuleb, ja saad lao ette valmistada."},
+   {id:"b",t:"Ettemaksuarvet veo eest",pts:0,res:"Veoarve esitatakse pärast vedu koos vedu tõendava dokumendiga."},
+   {id:"c",t:"Täidetud CMR-veokirja",pts:0,res:"CMR-veokirja koostab saatja ehk sina ise."},
+   {id:"d",t:"Vastust ei ole vaja — tellimus kehtib saatmise hetkest",pts:0,res:"Ilma kinnituseta ei ole kindel, et auto tuleb."}]},
+p1doks:{type:"multi",pts:10,q:"Milliseid dokumente lisad kliendisaadetistele?",
+  opts:[{id:"a",t:"CMR-veokiri",ok:true,why:"Veolepingu ja kauba vastuvõtmise tõend (CMR art 9)."},
+   {id:"b",t:"Kaubaarve (müügiarve)",ok:true,why:"Kliendile esitatav kauba arve; märgitakse CMR-i lahtrisse 5."},
+   {id:"c",t:"Pakkeleht",ok:true,why:"Näitab, mis on igal alusel, ja aitab saajal kauba vastu võtta."},
+   {id:"d",t:"Veoarve",ok:false,why:"Veoarve esitab Karu Transport hiljem Margus OÜ-le; kaubaga see kaasas ei käi."},
+   {id:"e",t:"ADR-veodokument",ok:false,why:"Kaup ei ole ohtlik veos."},
+   {id:"f",t:"Tollideklaratsioon",ok:false,why:"Eestist Saksamaale on ELi-sisene vedu, tollivormistust ei ole."}]},
+p1kohustus:{type:"multi",pts:10,q:"Millised on saatja kohustused saadetise väljastamisel?",
+  opts:[{id:"a",t:"Pakendada ja markeerida kaup veoks sobivalt",ok:true,why:"CMR art 10: saatja vastutab puuduliku pakendi tagajärgede eest."},
+   {id:"b",t:"Koostada CMR-veokiri ja vastutada selle andmete õigsuse eest",ok:true,why:"CMR art 7."},
+   {id:"c",t:"Anda vedajale kaasa kauba saatedokumendid",ok:true,why:"CMR art 11."},
+   {id:"d",t:"Laadida kaup kokkulepitud ajaks autole ja allkirjastada CMR",ok:true,why:"Saatja allkiri läheb lahtrisse 22."},
+   {id:"e",t:"Tasuda marsruudi teemaksud",ok:false,why:"Teemaksud maksab Karu Transport, need on veohinnas."},
+   {id:"f",t:"Kontrollida autojuhi sõidu- ja puhkeaega",ok:false,why:"See on vedaja kohustus."},
+   {id:"g",t:"Registreerida mahalaadimisaeg Kölni laos",ok:false,why:"Mahalaadimisaja registreerib ekspedeerija."}]},
+p1cmr:{type:"form",pts:15,cls:"cmr",title:"CMR-veokiri · kliendi A saadetis",note:"1. eksemplar",intro:"Iga kliendi saadetise kohta koostatakse oma veokiri. Täida kliendi A veokirja lahtrid; klientide B ja C veokirjad täidetakse samamoodi.",
+  fields:[
+   {id:"b1",label:"<b>1</b> Saatja",opts:["Margus OÜ, Põllu 11, 50303 Tartu, Eesti","Karu Transport OÜ, Tähe 26, 50103 Tartu, Eesti","WVM Logistik, Marktstrasse 10, 50968 Köln"],ok:0},
+   {id:"b2",label:"<b>2</b> Saaja",opts:["Klient A, Saksamaa","Karu Transport OÜ, Tartu","Margus OÜ, Tartu"],ok:0},
+   {id:"b3",label:"<b>3</b> Kauba üleandmise koht",opts:["WVM Logistik, Marktstrasse 10, 50968 Köln, Saksamaa","Põllu 11, 50303 Tartu, Eesti","Tähe 26, 50103 Tartu, Eesti"],ok:0},
+   {id:"b4",label:"<b>4</b> Kauba vastuvõtmise koht ja kuupäev",opts:["Tartu, Eesti — {T} (laadimine)","Köln, Saksamaa — {R} (mahalaadimine)","Tartu, Eesti — {E} (tellimus)"],ok:0},
+   {id:"b5",label:"<b>5</b> Lisatud dokumendid",opts:["Kaubaarve ja pakkeleht","Karu Transpordi veoarve","Dokumente ei lisata"],ok:0},
+   {id:"b7",label:"<b>7</b> Pakkeühikute arv",num:true,expect:function(){return 12;},tol:0,diag:function(v){return (v===34||v===25)?"See on kogu koorma arv. Veokiri on kliendi A saadetise kohta.":null;}},
+   {id:"b8",label:"<b>8</b> Pakkeviis",opts:["EUR-alus","Papp-kast","Mahtkaup"],ok:0},
+   {id:"b9",label:"<b>9</b> Kauba nimetus",opts:["Elektroonikakomponendid","Ohtlik kaup, ADR klass 9","Segakaup"],ok:0},
+   {id:"b11",label:"<b>11</b> Brutokaal, kg",num:true,expect:function(){return 8400;},tol:1,diag:function(v){return (Math.abs(v-20300)<1||Math.abs(v-19700)<1)?"See on kogu koorma kaal. Veokiri on kliendi A saadetise kohta.":(Math.abs(v-700)<1?"See on ühe aluse kaal. Kliendi A saadetises on 12 alust.":null);}},
+   {id:"b22",label:"<b>22</b> Allkiri ja tempel",opts:["Saatja — Margus OÜ","Saaja — klient A","Ekspedeerija — Karu Transport OÜ"],ok:0},
+   {id:"b23",label:"<b>23</b> Allkiri ja tempel",opts:["Vedaja — autojuht","Saatja — Margus OÜ","Ekspedeerija — Karu Transport OÜ"],ok:0},
+   {id:"b24",label:"<b>24</b> Kauba sai kätte",opts:["Saaja (tema nimel WVM Logistik)","Vedaja — autojuht","Saatja — Margus OÜ"],ok:0}]},
+p1eks:{type:"num",pts:5,label:"Mitmes originaaleksemplaris koostatakse iga CMR-veokiri?",sub:"CMR konventsioon art 5",unit:"eks",tol:0,expect:function(){return 3;},
+  diag:function(v){if(v===4)return "Plankides on sageli ka neljas leht, aga konventsioon räägib originaaleksemplaridest. Mitu neist on?";
+    if(v===1||v===2)return "Eksemplare on vaja igale osapoolele. Mõtle, kes need osapooled on.";
+    return "Mõtle, kellele eksemplarid lähevad: saatja, saaja ja vedaja.";}},
+p1yle:{type:"single",pts:5,q:"Millise dokumendiga annad saadetised autojuhile üle ja kes selle allkirjastavad?",
+  opts:[{id:"a",t:"CMR-veokiri — saatja (lahter 22) ja vedaja ehk autojuht (lahter 23)",pts:5,good:true,res:"Allkirjadega kinnitavad mõlemad, et kaup anti vedajale üle veokirjas märgitud kujul."},
+   {id:"b",t:"CMR-veokiri — saatja ja saaja",pts:0,res:"Saaja allkirjastab alles Kölnis mahalaadimisel (lahter 24)."},
+   {id:"c",t:"Veotellimus — saatja ja ekspedeerija",pts:0,res:"Veotellimus on leping ekspedeerijaga, kauba üleandmist see ei tõenda."},
+   {id:"d",t:"Pakkeleht — autojuht",pts:0,res:"Pakkeleht kirjeldab kaupa, aga see ei ole veodokument."}]},
+p1eksM:{type:"num",pts:3,label:"Mitu CMR-i eksemplari jääb Margus OÜ-le?",sub:"kõigi klientide saadetised kokku",unit:"eks",tol:0,expect:function(){return 3;},
+  diag:function(v){if(v===1)return "Veokirju on kolm — iga kliendi saadetise kohta üks.";if(v===9)return "See on kõigi veokirjade kõik eksemplarid. Kui palju neist jääb saatjale?";return "Saatjale jääb igast veokirjast üks kindel eksemplar.";}},
+p1eksV:{type:"num",pts:2,label:"Mitu CMR-i eksemplari jääb vedajale?",sub:"kõigi klientide saadetised kokku",unit:"eks",tol:0,expect:function(){return 3;},
+  diag:function(v){if(v===1)return "Veokirju on kolm — iga kliendi saadetise kohta üks.";if(v===6)return "Juht võtab kaasa 6 eksemplari, aga 2. eksemplarid annab ta Kölnis saajale. Kui palju jääb vedajale?";return "Vedajale jääb igast veokirjast üks kindel eksemplar.";}},
+
+/* ---------- OSA 2 ---------- */
+p2ack:{type:"ack",label:"Alustan tööd"},
+p2kmE:{type:"num",kind:"range",pts:5,label:"Marsruudi pikkus kokku",sub:"Põllu 11, Tartu → Marktstrasse 10, Köln",unit:"km",dec:0,range:function(){return RANGE.kmE;},ref:function(){return REF.kmE;},
+  hint:"See erineb liiga palju tavalisest marsruudist. Kontrolli algus- ja sihtpunkti ning et Google Maps ei vii sind praamile ega ümbersõidule."},
+p2kmEDE:{type:"num",kind:"range",pts:5,label:"Sellest Saksamaal",sub:"Saksamaa piirist Kölnini",unit:"km",dec:0,range:function(){return RANGE.kmEDE;},ref:function(){return REF.kmEDE;},
+  extra:function(v){return v>=V.kmE()?"Saksamaa osa ei saa olla pikem kui kogu teekond.":null;},
+  hint:"See erineb liiga palju. Leia marsruudilt koht, kus sõidad Poolast Saksamaale, ja mõõda sealt Kölnini."},
+p2toll:{type:"num",pts:10,label:"Teemaksud kogu marsruudil",sub:"Saksamaa osa ja teiste riikide osa kokku",unit:"€",expect:function(){return V.tollE();},tol:0.1,
+  diag:function(v){var D=V.kmEDE(),K=V.kmE();
+    if(near(v,K*TDE))return "Arvestasid kogu teekonna Saksamaa määraga. Saksamaa määr kehtib ainult Saksamaa kilomeetritele.";
+    if(near(v,K*TOT))return "Arvestasid kogu teekonna teiste riikide määraga. Saksamaal on määr kõrgem.";
+    if(near(v,D*TDE+K*TOT))return "Saksamaa kilomeetrid on sul kaks korda arvestuses. Teiste riikide osa on koguteekond miinus Saksamaa osa.";
+    if(near(v,D*TDE)||near(v,(K-D)*TOT))return "Arvestasid ainult ühe osa teekonnast. Teemaks tuleb maksta ka teisel osal.";
+    return "Marsruudil on kaks teemaksumäära. Jaga teekond kaheks, arvuta kummagi osa teemaks ja liida.";}},
+p2sub:{type:"num",pts:10,label:"Allvedaja veotasu",sub:"mida Karu Transport maksab allvedajale",unit:"€",expect:function(){return V.subE();},tol:0.1,
+  diag:function(v){if(near(v,V.kmEDE()*RATE)||near(v,(V.kmE()-V.kmEDE())*RATE))return "Allvedaja saab tasu kogu teekonna eest, mitte ainult ühe osa eest.";
+    if(near(v,V.subE()+V.tollE()))return "Teemaksud ei kuulu allvedaja tasu sisse — need maksab Karu Transport.";
+    return "Allvedaja tariif on eurot kilomeetri kohta kogu teekonna eest.";}},
+p2cost:{type:"num",pts:10,label:"Ekspordiveo kogukulu",sub:"Karu Transpordi kulu kokku",unit:"€",expect:function(){return V.costE();},tol:0.1,
+  diag:function(v){if(near(v,V.subE()))return "Sinu kogukulus on ainult allvedaja tasu. Karu Transport maksab veel midagi.";
+    if(near(v,V.tollE()))return "Sinu kogukulus on ainult teemaksud. Allvedajale tuleb ka maksta.";
+    return "Kogukulu koosneb kahest osast, mis sa juba välja arvutasid.";}},
+p2price:{type:"num",pts:10,label:"Veohind kliendile",sub:"juurdehindlus "+MU_E+" % kogukulule",unit:"€",expect:function(){return V.priceE();},tol:1,
+  diag:function(v){var c=V.costE();
+    if(near(v,c/(1-MU_E/100)))return "Arvestasid "+MU_E+" % hinnast (marginaalina). Juurdehindlus lisatakse kogukulule.";
+    if(near(v,c*MU_E/100))return "See on ainult juurdehindluse summa. Hind peab katma ka kogukulu.";
+    if(near(v,V.subE()*(1+MU_E/100)))return "Arvestasid juurdehindluse ainult allvedaja tasule. Lähtu kogukulust, sh teemaksudest.";
+    return "Kontrolli, kas lähtusid kogukulust ja kas lisasid "+MU_E+" %, mitte ei lahutanud.";}},
+p2days:{type:"num",pts:5,label:"Sõidupäevade arv",sub:"juht sõidab keskmiselt "+KMDAY+" km päevas",unit:"päeva",dec:0,tol:0,expect:function(){return V.days();},
+  diag:function(v){var x=V.kmE()/KMDAY;if(v===Math.floor(x))return "Viimasel päeval jääb veel kilomeetreid sõita. Ümarda üles.";return "Jaga marsruudi pikkus päevas sõidetava kilomeetrite arvuga.";}},
+p2day:{type:"single",pts:5,q:"Millal saab koorma Kölnis maha laadida?",sub:"Laadimine on teisipäeval {T} kell 8.00 ja laadimispäev on esimene sõidupäev. Juht jõuab kohale viimase sõidupäeva õhtul, WVM Logistik laadib maha kell 8.00–12.00.",
+  dyn:function(){var u=V.unloadDay();return [2,3,4,5].map(function(i){var ok=i===u;return {id:"d"+i,t:DAYS[i].charAt(0).toUpperCase()+DAYS[i].slice(1)+" "+DT(i-4)+" kell 8.00",pts:ok?5:0,good:ok,
+    res:ok?"Õige: laadimine teisipäeval + "+V.days()+" sõidupäeva, mahalaadimine järgmisel hommikul.":(i<u?"Nii vara ei jõua — loe sõidupäevad teisipäevast alates üle.":"Auto on kohal juba varem — loe sõidupäevad teisipäevast alates üle.")};});}},
+p2pakk:{type:"compose",pts:20,to:"Kerli Tamm, Margus OÜ",subj:"RE: Veopäring: täiskoorem Tartu → Köln",intro:"Koosta lausepangast hinnapakkumine. Hinnalausesse kirjuta sinu arvutatud hind. Mõni lause ei kuulu pakkumisse. Kirja saab saata ühe korra.",
+  dynItems:function(){var u=V.unloadDay(),w=u-2;return [
+   {id:"s0",t:"Täname päringu eest! Saadame hinnapakkumise veole Tartu – Köln.",role:"neutral"},
+   {id:"s1",t:"Veohind on {INPUT} €, millele lisandub käibemaks.",role:"req",input:true,why:"Klient küsis hinda — see peab olema kirjas ja klappima sinu arvutusega."},
+   {id:"d1",t:"Hinnale lisanduvad teemaksud tegeliku läbisõidu järgi.",role:"wrong",why:"Teemaksud maksab Karu Transport ja need on juba hinnas."},
+   {id:"s2",t:"Hind sisaldab kõiki teemakse.",role:"req",why:"Klient peab teadma, et lisatasu ei tule."},
+   {id:"s3",t:"Vedu teostatakse kardinpoolhaagisega (13,6 m, 34 EUR-alust).",role:"req",why:"Kinnitab, et veovahend vastab päringule."},
+   {id:"d2",t:"Allvedaja hind on "+eur(V.subE())+" €, millele lisame oma vahendustasu.",role:"wrong",why:"Allvedaja hind on ärisaladus. Klient näeb ainult tema jaoks kehtivat hinda."},
+   {id:"s4",t:"Auto saabub laadima teisipäeval {T} kell 8.00.",role:"req",why:"Saatja peab kauba ja dokumendid selleks ajaks valmis panema."},
+   {id:"d3",t:"Kaup jõuab Kölni "+DAYS[w].replace(/v$/,"val")+" "+DT(w-4)+" kell 8.00.",role:"wrong",why:"Nii kiiresti ei jõua: loe sõidupäevad üle."},
+   {id:"s5",t:"Kaup jõuab Kölni "+DAYS[u].replace(/v$/,"val").replace(/e$/,"el")+" "+DT(u-4)+" ja mahalaadimine WVM Logistikus on kell 8.00.",role:"req",why:"Klient küsis, millal kaup kohale jõuab."},
+   {id:"d4",t:"Vedu teostatakse külmikpoolhaagisega.",role:"wrong",why:"Kaup ei vaja temperatuurirežiimi ja päringus oli kardinpoolhaagis."},
+   {id:"s6",t:"Pakkumine kehtib kolm tööpäeva.",role:"req",why:"Kehtivusaeg kaitseb vedajat hinnamuutuste eest."}];},
+  inputExpect:function(){return V.priceE();},inputTol:1},
+p2kinn:{type:"multi",pts:10,q:"Mida pead tellimuse kinnituses kliendile teatama?",
+  opts:[{id:"a",t:"Veoki ja poolhaagise registreerimisnumbrid",ok:true,why:"Saatja laos peavad teadma, milline auto tuleb."},
+   {id:"b",t:"Allvedaja kilomeetrihind",ok:false,why:"Ärisaladus — klient seda ei vaja."},
+   {id:"c",t:"Juhi nimi ja telefoninumber",ok:true,why:"Laadimisel ja viivituse korral peab saatja juhiga ühendust saama."},
+   {id:"d",t:"CMR-veokirja number",ok:false,why:"Veokirja koostab saatja; vedaja ei anna seda kinnituses."},
+   {id:"e",t:"Laadimise kuupäev ja kellaaeg",ok:true,why:"Kinnitab kokkulepitud aja."},
+   {id:"f",t:"Juhi töö- ja puhkeaja graafik",ok:false,why:"See on vedaja siseasi; kliendile piisab tarneajast."},
+   {id:"g",t:"Kokkulepitud hind ja veo tingimused",ok:true,why:"Kinnitus kordab, millega mõlemad pooled nõustusid."}]},
+p2kontroll:{type:"multi",pts:10,q:"Mida autojuht kauba vastuvõtmisel kontrollib?",
+  opts:[{id:"a",t:"Pakkeühikute arv vastab CMR-veokirjadele",ok:true,why:"CMR art 8: vedaja kontrollib kaubakohtade arvu õigsust."},
+   {id:"b",t:"Karpide sisu — avab pakendid ja loeb tooted üle",ok:false,why:"Vedaja kontrollib ainult välist seisundit, mitte pakendi sisu."},
+   {id:"c",t:"Kauba ja pakendi väline seisund",ok:true,why:"CMR art 8: puudused märgitakse veokirja."},
+   {id:"d",t:"Markeeringud ja numbrid pakenditel",ok:true,why:"CMR art 8: need peavad vastama veokirjale."},
+   {id:"e",t:"Kas saatja on veo eest juba tasunud",ok:false,why:"Maksmine on ekspedeerija ja kliendi vaheline asi."},
+   {id:"f",t:"Koorma paigutus ja kinnitus haagises",ok:true,why:"Juht vastutab liiklusohutuse eest ega tohi halvasti kinnitatud koormaga sõitma hakata."}]},
+p2otsus:{type:"single",pts:10,q:"Mida sa juhile vastad?",
+  opts:[{id:"a",t:"Kirjuta CMR alla — laadija teab ise, kas see on hull.",pts:0,res:"Kölnis leitakse kahjustatud alus. Veokirjas märkust ei ole, seega eeldatakse, et kaup anti üle korras (CMR art 9). Saaja esitab pretensiooni vedajale."},
+   {id:"b",t:"Keeldu kogu koormast, kuni saatja kõik üle kontrollib.",pts:2,res:"33 korras alust jääb seisma, laadimine venib ja Kölni aeg läheb kaotsi. Probleem oli ühe aluse oma."},
+   {id:"c",t:"Kirjuta kahjustus kliendi B CMR-i lahtrisse 18 (vedaja reservatsioonid), pildista alus ja anna Margus OÜ-le teada.",pts:10,good:true,res:"Märkus on veokirjas ja fotod on olemas. Margus OÜ vahetab aluse välja ning Kölnis vaidlust ei teki."},
+   {id:"d",t:"Paranda kile teibiga ära ja sõida edasi.",pts:0,res:"Kahjustus on nüüd peidus ja vastutus jääb vedajale. Veokirjas märkust ei ole."}]},
+p2doc:{type:"single",pts:5,q:"Milline dokument allkirjastatakse mahalaadimisel ja kes allkirjastab?",
+  opts:[{id:"a",t:"CMR-veokirjad — saaja (tema nimel WVM Logistik) kinnitab kättesaamist lahtris 24",pts:5,good:true,res:"Saaja allkiri tõendab, et kaup anti üle. Seda on hiljem vaja arve esitamiseks."},
+   {id:"b",t:"CMR-veokirjad — saatja Margus OÜ kinnitab lahtris 22",pts:0,res:"Lahter 22 allkirjastati Tartus laadimisel."},
+   {id:"c",t:"Veoarve — autojuht allkirjastab ja jätab laole",pts:0,res:"Arve esitab hiljem Karu Transport kliendile."},
+   {id:"d",t:"Pakkeleht — saaja allkirjastab, CMR-i pole vaja",pts:0,res:"Rahvusvahelisel veol tõendab kättesaamist CMR-veokiri."}]},
+p2copies:{type:"form",pts:10,title:"Kellele jääb iga CMR-i eksemplar?",note:"iga kliendi veokiri",
+  fields:[
+   {id:"c1",label:"<b>1.</b> originaal (punane)",opts:["Saatja — Margus OÜ","Saaja — klient (WVM Logistik)","Vedaja — allvedaja","Ekspedeerija — Karu Transport OÜ"],ok:0},
+   {id:"c2",label:"<b>2.</b> originaal (sinine)",opts:["Saatja — Margus OÜ","Saaja — klient (WVM Logistik)","Vedaja — allvedaja","Ekspedeerija — Karu Transport OÜ"],ok:1},
+   {id:"c3",label:"<b>3.</b> originaal (roheline)",opts:["Saatja — Margus OÜ","Saaja — klient (WVM Logistik)","Vedaja — allvedaja","Ekspedeerija — Karu Transport OÜ"],ok:2},
+   {id:"c4",label:"Koopia",opts:["Saatja — Margus OÜ","Saaja — klient (WVM Logistik)","Vedaja — allvedaja","Ekspedeerija — Karu Transport OÜ"],ok:3}],noShuffle:true,
+  after:"1. eksemplar jäi saatjale laadimisel, 2. läheb kaubaga kaasa saajale ja 3. jääb vedajale (CMR art 5). Koopia saab Karu Transport — sellega tõendab ta kliendile arve esitamisel, et vedu on tehtud."},
+
+/* ---------- OSA 3 ---------- */
+p3att:{type:"multi",pts:10,q:"Millele pead tagasikoormate ja marsruudi planeerimisel tähelepanu pöörama?",
+  opts:[{id:"a",t:"Haagise tüüp sobib meie kardinpoolhaagisega",ok:true,why:"Portaalis sobivad Kardintreiler ja Eurotreiler; Termo-, Boks- ja Megatreileri koormad vajavad teistsugust haagist."},
+   {id:"b",t:"Laadimisaeg sobib ajaga, mil auto Kölnis vabaneb",ok:true,why:"Auto vabaneb reedel {R} pärast mahalaadimist."},
+   {id:"c",t:"Laadimismeetrid kokku ei ületa 13,6 ldm",ok:true,why:"Rohkem kaubaruumi haagises ei ole."},
+   {id:"d",t:"Kaal kokku ei ületa haagise kandevõimet",ok:true,why:"Ülekaal on ohtlik ja trahvitav."},
+   {id:"e",t:"Pealelaadimiskohad on üksteise lähedal ja marsruut on loogiline",ok:true,why:"Iga ümbersõit lisab kilomeetreid ja kulu."},
+   {id:"f",t:"Esimesena maha laaditav koorem laaditakse peale viimasena",ok:true,why:"Siis ei pea mahalaadimisel teisi koormaid ümber tõstma."},
+   {id:"g",t:"Valida laadimiskohti võimalikult paljudest riikidest",ok:false,why:"Iga lisariik pikendab teekonda ja kasvatab kulusid."},
+   {id:"h",t:"Tühjalt tagasi sõita on odavam kui teha mitu pealelaadimist",ok:false,why:"Tühisõidu kulu jääb ikka katta; tagasikoorem toob tulu."}]},
+p3loads:{type:"loads",pts:20},
+p3kmI:{type:"num",kind:"range",pts:5,label:"Marsruudi pikkus kokku",sub:"Köln → kõik pealelaadimised → kõik mahalaadimised",unit:"km",dec:0,range:function(){return RANGE.kmI;},noRef:true,
+  hint:"See ei ole Kölnist Eestisse sõites võimalik. Kontrolli, et marsruut algab Kölnist ja et kõik peale- ja mahalaadimiskohad on sees."},
+p3kmIDE:{type:"num",kind:"range",pts:5,label:"Sellest Saksamaal",sub:"Kölnist Poola piirini koos pealelaadimistega",unit:"km",dec:0,range:function(){return RANGE.kmIDE;},noRef:true,
+  extra:function(v){return v>=V.kmI()?"Saksamaa osa ei saa olla pikem kui kogu teekond.":null;},
+  hint:"Kontrolli Saksamaa osa: mõõda Kölnist läbi pealelaadimiskohtade kuni Poola piirini."},
+p3toll:{type:"num",pts:10,label:"Teemaksud tagasisuunal",sub:"Saksamaa osa ja teiste riikide osa kokku",unit:"€",expect:function(){return V.tollI();},tol:0.1,
+  diag:function(v){var D=V.kmIDE(),K=V.kmI();
+    if(near(v,K*TDE))return "Arvestasid kogu teekonna Saksamaa määraga.";
+    if(near(v,D*TDE+K*TOT))return "Saksamaa kilomeetrid on sul kaks korda arvestuses.";
+    return "Arvuta Saksamaa osa ja teiste riikide osa teemaks eraldi ja liida.";}},
+p3cost:{type:"num",pts:10,label:"Impordiveo kogukulu",sub:"allvedaja tasu + teemaksud",unit:"€",expect:function(){return V.costI();},tol:0.1,
+  diag:function(v){if(near(v,V.subI()))return "Lisa ka teemaksud — need maksab Karu Transport.";if(near(v,V.tollI()))return "Lisa ka allvedaja veotasu.";return "Kogukulu = allvedaja veotasu kogu teekonna eest + teemaksud.";}},
+p3rowCost:{type:"rows",pts:10,q:"Iga kliendi saadetise veokulu",sub:"kulud jaotatakse laadimismeetrite järgi",unit:"€",tol:0.1,
+  rows:function(){return V.loads().map(function(x,i){return {label:loadName(i),sub:fmt(x.l,1)+" ldm",e:V.rowCost(i),
+    diag:function(v){if(near(v,V.costI()*x.w/V.sumW()))return "Jaotasid kulu kaalu järgi. Karu Transport jaotab kulud laadimismeetrite järgi.";
+      if(near(v,V.costI()/V.loads().length))return "Jaotasid kulu võrdselt. Jaota laadimismeetrite järgi.";
+      if(near(v,V.costI()*x.l/LDM))return "Jagasid haagise 13,6 ldm-ga. Jaga koormate laadimismeetrite summaga.";
+      return "Kliendi osa kulust = kogukulu × kliendi ldm ÷ kõigi koormate ldm.";}};});}},
+p3rowPrice:{type:"rows",pts:10,q:"Veohind igale kliendile",sub:"juurdehindlus "+MU_I+" % kliendi veokulule",unit:"€",tol:0.1,
+  rows:function(){return V.loads().map(function(x,i){return {label:loadName(i),sub:"kulu "+eur(V.rowCost(i))+" €",e:V.rowPrice(i),
+    diag:function(v){var c=V.rowCost(i);if(near(v,c/(1-MU_I/100)))return "Arvestasid "+MU_I+" % hinnast. Juurdehindlus lisatakse kulule.";
+      if(near(v,c*MU_I/100))return "See on ainult juurdehindlus. Hind peab katma ka kulu.";
+      if(near(v,c*(1+MU_E/100)))return "Tagasisuunal on juurdehindlus "+MU_I+" %, mitte "+MU_E+" %.";
+      return "Lisa kliendi veokulule "+MU_I+" %.";}};});}},
+p3doks:{type:"multi",pts:10,q:"Millised dokumendid on ekspedeerija jaoks tagasisuunal olulised ja kes need koostab?",
+  opts:[{id:"a",t:"CMR-veokiri — koostab saatja (laadimiskoha ettevõte)",ok:true,why:"CMR art 7: saatja vastutab veokirja andmete eest."},
+   {id:"b",t:"Veotellimus — koostab klient, kes veo tellib",ok:true,why:"Sellega sõlmitakse veoleping."},
+   {id:"c",t:"Tellimuse kinnitus kliendile — koostab Karu Transport",ok:true,why:"Kinnitab hinna, auto ja laadimisaja."},
+   {id:"d",t:"Veotellimus allvedajale — koostab Karu Transport",ok:true,why:"Annab allvedajale laadimiskohad, ajad ja järjekorra."},
+   {id:"e",t:"CMR-veokiri — koostab Karu Transpordi veokorraldaja",ok:false,why:"Veokirja koostab saatja."},
+   {id:"f",t:"Tollideklaratsioon — koostab autojuht",ok:false,why:"Saksamaa–Eesti on ELi-sisene vedu, tollivormistust ei ole."},
+   {id:"g",t:"ADR-veodokument — kõigile koormatele",ok:false,why:"Ainult ohtliku veose puhul."}]},
+
+/* ---------- OSA 4 ---------- */
+p4dok:{type:"multi",pts:10,q:"Mida teeb veokorraldaja allvedajalt saadud dokumentidega?",
+  opts:[{id:"a",t:"Kontrollib, et CMR-idel on saaja allkiri ja tempel (lahter 24) ja kas on märkusi",ok:true,why:"Ilma saaja allkirjata ei ole üleandmine tõendatud."},
+   {id:"b",t:"Võrdleb aruande kilomeetreid ja laadimisi tellimustega",ok:true,why:"Nii saab kontrollida allvedaja arvet."},
+   {id:"c",t:"Lisab CMR-i koopia kliendi veoarvele",ok:true,why:"CMR tõendab, et vedu on tehtud."},
+   {id:"d",t:"Arhiveerib dokumendid raamatupidamise ja võimalike pretensioonide jaoks",ok:true,why:"Pretensiooni korral on veokiri peamine tõend."},
+   {id:"e",t:"Saadab CMR-i originaalid Maksu- ja Tolliametile",ok:false,why:"ELi-sisesel veol seda ei nõuta."},
+   {id:"f",t:"Hävitab CMR-id pärast arve esitamist",ok:false,why:"Dokumente on vaja raamatupidamises ja pretensioonide korral."}]},
+p4arveid:{type:"num",pts:5,label:"Mitmele kliendile esitab Karu Transport veoarve?",sub:"kogu veoring",unit:"klienti",dec:0,tol:0,expect:function(){return 1+V.loads().length;},
+  diag:function(v){var n=V.loads().length;if(v===n)return "Unustasid ekspordisuuna kliendi.";if(v===1)return "Tagasisuunal on samuti kliente.";if(v===3||v===n+3)return "Margus OÜ on üks klient, kuigi tema kaup läks kolmele Saksamaa kliendile.";return "Loe üle kõik kliendid, kes Karu Transpordilt veo tellisid.";}},
+p4summad:{type:"rows",pts:10,q:"Iga kliendi veoarve lõppsumma",sub:"koos käibemaksuga "+VAT+" %",unit:"€",tol:0.2,
+  rows:function(){var r=[{label:"Margus OÜ (eksport)",sub:"hind "+eur(V.priceE())+" €",e:r2(V.priceE()*(1+VAT/100)),base:V.priceE()}];
+    V.loads().forEach(function(x,i){r.push({label:loadName(i),sub:"hind "+eur(V.rowPrice(i))+" €",e:r2(V.rowPrice(i)*(1+VAT/100)),base:V.rowPrice(i)});});
+    return r.map(function(o){o.diag=function(v){if(near(v,o.base))return "See on summa ilma käibemaksuta.";if(near(v,o.base*VAT/100))return "See on ainult käibemaks. Lõppsumma = hind + käibemaks.";return "Lõppsumma = veohind + "+VAT+" % käibemaksu.";};return o;});}},
+p4lisad:{type:"multi",pts:5,q:"Mis tuleb lisada kõigi klientide veoarvete juurde? Miks?",
+  opts:[{id:"a",t:"Saaja allkirjaga CMR-veokirja koopia — tõendab, et vedu on tehtud ja kaup üle antud",ok:true,why:"Klient maksab tehtud veo eest; CMR on selle tõend."},
+   {id:"b",t:"Allvedaja arve koopia — näitab, et hind on õiglane",ok:false,why:"Allvedaja hind on ärisaladus."},
+   {id:"c",t:"Teemaksu kviitungid — tõendavad teemaksu",ok:false,why:"Teemaks on hinna sees, eraldi ei tõendata."},
+   {id:"d",t:"Juhi sõidumeerikuandmed — tõendavad sõiduaega",ok:false,why:"See on vedaja sisemine kontrollidokument."}]},
+p4arve:{type:"form",pts:15,title:"Arve nr KT-2026-112",note:"Karu Transport OÜ, Tähe 26, 50103 Tartu",intro:"Koosta veoarve ekspordikliendile.",
+  fields:[
+   {id:"i1",label:"Maksja",opts:["Margus OÜ, Põllu 11, 50303 Tartu","WVM Logistik, Marktstrasse 10, Köln","Klient A, Saksamaa"],ok:0},
+   {id:"i2",label:"Teenus",opts:["Rahvusvaheline autovedu Tartu → Köln, 34 EUR-alust (FTL)","Laoteenus WVM Logistikus","Teemaksud marsruudil Tartu → Köln"],ok:0},
+   {id:"i3",label:"Summa käibemaksuta, €",num:true,expect:function(){return V.priceE();},tol:1},
+   {id:"i4",label:"Käibemaks "+VAT+" %, €",num:true,expect:function(){return r2(V.priceE()*VAT/100);},tol:0.3},
+   {id:"i5",label:"Kokku tasuda, €",num:true,expect:function(){return r2(V.priceE()*(1+VAT/100));},tol:1.3},
+   {id:"i6",label:"Lisad",opts:["CMR-veokirjade koopiad (3 tk)","Allvedaja arve koopia","Lisasid ei ole"],ok:0}]},
+p4allv:{type:"num",pts:10,label:"Allvedaja arve summa",sub:"käibemaksuta, kogu veoring",unit:"€",tol:0.5,expect:function(){return r2((V.kmE()+V.kmI())*RATE);},
+  diag:function(v){if(near(v,V.subE()))return "See on ainult ekspordisuund. Allvedaja sõitis kogu ringi.";if(near(v,V.subI()))return "See on ainult tagasisuund. Allvedaja sõitis kogu ringi.";
+    if(near(v,V.costE()+V.costI()))return "Teemaksud maksab Karu Transport ise — allvedaja arvele need ei lähe.";return "Allvedaja tasu = kogu veoringi kilomeetrid × tariif.";}},
+p4kate:{type:"num",pts:10,label:"Tagasisuunalise veo müügikate",sub:"eurodes",unit:"€",tol:0.5,expect:function(){return V.kateI();},
+  diag:function(v){if(near(v,V.sumPriceI()))return "See on müügitulu — kulu on lahutamata.";if(near(v,V.kateE()))return "See on ekspordisuuna kate. Küsitakse tagasisuunda.";return "Müügikate = müügitulu − kulu.";}},
+p4marg:{type:"num",pts:10,label:"Tagasisuunalise veo müügimarginaal",sub:"protsentides",unit:"%",tol:0.1,expect:function(){return r2(V.kateI()/V.sumPriceI()*100);},
+  diag:function(v){if(near(v,MU_I)||near(v,V.kateI()/V.costI()*100))return MU_I+" % on juurdehindlus kulule. Marginaal arvutatakse müügitulust.";if(near(v,V.kateI()/V.sumPriceI()))return "Väljenda tulemus protsentides.";return "Müügimarginaal = müügikate ÷ müügitulu × 100.";}},
+p4ruum:{type:"num",pts:5,label:"Impordiveose ruumiline täiteaste",sub:"haagise kaubaruum "+fmt(LDM,1)+" ldm",unit:"%",tol:0.2,expect:function(){return r2(V.sumL()/LDM*100);},
+  diag:function(v){if(near(v,V.sumL()/LDM))return "Väljenda tulemus protsentides.";return "Täiteaste = koormate laadimismeetrid ÷ haagise laadimismeetrid × 100.";}},
+p4kaal:{type:"num",pts:5,label:"Impordiveose kaaluline täiteaste",sub:"haagise kandevõime "+PAY+" t",unit:"%",tol:0.2,expect:function(){return r2(V.sumW()/PAY*100);},
+  diag:function(v){if(near(v,V.sumW()/PAY))return "Väljenda tulemus protsentides.";return "Täiteaste = koormate kaal ÷ kandevõime × 100.";}},
+p4vahend:{type:"num",pts:10,label:"Vahendustasu kogu veoringilt",sub:"ekspordi ja impordi kate kokku",unit:"€",tol:1,expect:function(){return r2(V.kateE()+V.kateI());},
+  diag:function(v){if(near(v,V.kateI()))return "Lisa ka ekspordisuuna kate.";if(near(v,V.kateE()))return "Lisa ka tagasisuuna kate.";return "Vahendustasu = müügitulu kokku − kulud kokku mõlemas suunas.";}}
+};
+
+/* ================= kirjad ================= */
+var PARTS=[null,
+ {n:1,name:"Saatja",mark:"MO",org:"Margus OÜ",sub:"Logistiku postkast · Põllu 11, Tartu"},
+ {n:2,name:"Pärisuunaline vedu",mark:"KT",org:"Karu Transport OÜ",sub:"Veokorraldaja postkast · Tähe 26, Tartu"},
+ {n:3,name:"Tagasikoormad",mark:"KT",org:"Karu Transport OÜ",sub:"Veokorraldaja postkast · Tähe 26, Tartu"},
+ {n:4,name:"Veoringi kokkuvõte",mark:"KT",org:"Karu Transport OÜ",sub:"Veokorraldaja postkast · Tähe 26, Tartu"}];
+var MAILS=[
+ {id:"a1",part:1,from:"Mart Margus",org:"Margus OÜ, juhataja",time:"E 07:50",subj:"Selle nädala täiskoorem Kölni",tasks:["p1pal","p1ldmA","p1ldmB","p1ldmC","p1kaal"],
+  body:function(){return '<p>Tere tulemast Margus OÜ logistikuks!</p><p>Me toodame elektroonikakomponente ja meil on Saksamaal kolm klienti. Kõigil kolmel on ühine vaheladu WVM Logistik Kölnis, kuhu viime kauba üks kord nädalas täiskoormana. Vahelaost veavad kliendid kauba ise edasi.</p>'+
+   '<div class="tablewrap"><table class="data"><tbody>'+
+   '<tr><th>Saatja</th><td>Margus OÜ, Põllu 11, 50303 Tartu, Eesti</td></tr>'+
+   '<tr><th>Kaup</th><td>elektroonikakomponendid kastides EUR-alustel · ei ole ohtlik veos · temperatuurinõue puudub</td></tr>'+
+   '<tr><th>Sihtkoht</th><td>WVM Logistik, Marktstrasse 10, 50968 Köln, Saksamaa</td></tr>'+
+   '<tr><th>Veoviis</th><td>täiskoorem (FTL), kardinpoolhaagis, kord nädalas</td></tr>'+
+   '<tr><th>Ekspedeerija</th><td>Karu Transport OÜ, Tähe 26, 50103 Tartu — ühekordne veoleping iga veo kohta</td></tr>'+
+   '</tbody></table></div>'+
+   '<p>Selle nädala saadetised:</p><div class="tablewrap"><table class="data"><tbody><tr><th>Klient A</th><td class="num">12 EUR-alust × 700 kg</td></tr><tr><th>Klient B</th><td class="num">13 EUR-alust × 500 kg</td></tr><tr><th>Klient C</th><td>nii palju EUR-aluseid, et kaubaruum täituks · <span class="num">600 kg</span> alus</td></tr></tbody></table></div>'+
+   '<p>Arvuta enne veopäringut koorem välja. Haagise ja aluste mõõdud on paremal servas.</p><p>Mart</p>';}},
+ {id:"a2",part:1,from:"Mart Margus",org:"Margus OÜ, juhataja",time:"E 08:30",subj:"Küsi Karu Transpordilt hinda",tasks:["p1paring"],
+  body:function(){return '<p>Koorem on selge. Saada nüüd Karu Transpordile veopäring. Kaup on laos valmis — laadida saame homme, teisipäeval {T} kell 8.00.</p><p>Mart</p>';}},
+ {id:"a3",part:1,from:"Toomas Karu",org:"Karu Transport OÜ",time:"E 10:15",subj:"RE: Veopäring — hinnapakkumine",tasks:["p1tellimus","p1vastus"],
+  body:function(){return '<p>Tere!</p><p>Täname päringu eest. Hinnapakkumine on lisatud. Hind sisaldab kõiki teemakse, laadimine teisipäeval {T} kell 8.00, mahalaadimine Kölnis reedel {R} kell 8.00. Pakkumine kehtib kolm tööpäeva.</p>'+
+   '<div class="attach"><div class="att"><div class="k">Manus</div><div class="v">Hinnapakkumine_KT-0915.pdf</div></div></div><p>Lugupidamisega<br>Karu Transport OÜ</p>';}},
+ {id:"a4",part:1,from:"Toomas Karu",org:"Karu Transport OÜ",time:"E 11:40",subj:"Tellimuse kinnitus MO-2026-038",tasks:["p1doks","p1kohustus"],
+  body:function(){return '<p>Tere!</p><p>Kinnitame tellimuse MO-2026-038.</p><div class="tablewrap"><table class="data"><tbody><tr><th>Auto / haagis</th><td class="num">482 BKT / 97 HRZ</td></tr><tr><th>Juht</th><td>Tomasz Nowak, <span class="num">+48 600 123 456</span></td></tr><tr><th>Laadimine</th><td>teisipäev {T} kell 8.00, Põllu 11, Tartu</td></tr></tbody></table></div><p>Palun pange saadetised ja dokumendid selleks ajaks valmis.</p><p>Karu Transport OÜ</p>';}},
+ {id:"a5",part:1,from:"Mart Margus",org:"Margus OÜ, juhataja",time:"E 14:00",subj:"Pane veokirjad valmis",tasks:["p1cmr","p1eks"],
+  body:function(){return '<p>Veokiri koostatakse iga saadetise kohta, seega iga kliendi kaubale oma CMR. Tee kliendi A oma valmis, B ja C lähevad samamoodi.</p><p>Mart</p>';}},
+ {id:"a6",part:1,from:"Rein",org:"Margus OÜ ladu · SMS",time:"T 08:05",subj:"Auto on rambil",tasks:["p1yle","p1eksM","p1eksV"],
+  body:function(){return '<div class="sms">Karu Transpordi auto 482 BKT on rambil nr 2, 34 alust on laaditud. Juht ootab pabereid.<small>Rein · T 08:05</small></div>';}},
+
+ {id:"b1",part:2,from:"Toomas Karu",org:"Karu Transport OÜ, juhataja",time:"E 08:05",subj:"Tere tulemast! Nüüd oled veokorraldaja",tasks:["p2ack"],
+  body:function(){return '<p>Tere!</p><p>Nüüd vahetad pooli: sa oled Karu Transpordi veokorraldaja. Kliendid ja allvedajad kirjutavad siia postkasti.</p>'+
+   '<p>Meie reeglid on paremal servas. Kilomeetrid leiad ise Google Mapsist. Arvuta kalkulaatoriga ja sisesta vastused sendi täpsusega.</p>'+
+   '<p>Igal arvutusel on kaks katset. Esimese vale vastuse järel saad vihje, teise järel näed õiget väärtust, et saaksid edasi arvutada, aga punkte selle eest ei saa.</p><p>Toomas</p>';}},
+ {id:"b2",part:2,from:"Kerli Tamm",org:"Margus OÜ, logistik",time:"E 08:40",subj:"Veopäring: täiskoorem Tartu → Köln",tasks:["p2kmE","p2kmEDE","p2toll","p2sub","p2cost","p2price","p2days","p2day","p2pakk"],
+  body:function(){return '<p>Tere!</p><p>Vajame veo meie Tartu laost Kölni vahelattu. Kolme kliendi kaup läheb ühe täiskoormana.</p>'+
+   '<div class="tablewrap"><table class="data"><tbody><tr><th>Laadimiskoht</th><td>Margus OÜ, Põllu 11, 50303 Tartu, Eesti</td></tr><tr><th>Mahalaadimiskoht</th><td>WVM Logistik, Marktstrasse 10, 50968 Köln, Saksamaa</td></tr>'+
+   '<tr><th>Kaup</th><td>elektroonikakomponendid, <span class="num">34</span> EUR-alust</td></tr><tr><th>Kaal / laadimismeetrid</th><td class="num">20 300 kg · 13,6 ldm</td></tr><tr><th>Veovahend</th><td>kardinpoolhaagis, täiskoorem (FTL)</td></tr><tr><th>Laadimine</th><td>teisipäev {T} kell 8.00</td></tr></tbody></table></div>'+
+   '<p>Palun saatke hinnapakkumine ja andke teada, millal kaup Kölni jõuab.</p><p>Kerli Tamm<br>Margus OÜ</p>'+
+   '<p><a class="linkbtn" href="https://www.google.com/maps" target="_blank" rel="noopener">Ava Google Maps ↗</a></p>';}},
+ {id:"b3",part:2,from:"Kerli Tamm",org:"Margus OÜ, logistik",time:"E 11:20",subj:"Veotellimus MO-2026-038",tasks:["p2kinn"],
+  body:function(){return '<p>Tere!</p><p>Pakkumine sobib. Tellime veo teie pakkumise tingimustel: 34 EUR-alust, 20 300 kg, laadimine teisipäeval {T} kell 8.00, Põllu 11, Tartu.</p><p>Palun kinnitage tellimus ja saatke vajalikud andmed, et saaksime laadimise ette valmistada.</p><p>Kerli Tamm</p>';}},
+ {id:"b4",part:2,from:"Tomasz Nowak",org:"allvedaja autojuht · SMS",time:"T 08:50",subj:"Laadimine Margus OÜ laos",tasks:["p2kontroll","p2otsus"],
+  body:function(){return '<div class="sms">Tere! Olen Margus OÜ laos, laadimine käib. Kliendi B aluste hulgas on üks alus, mille kile on katki ja kaks karpi on nurgast mõlkis. Laadija ütleb, et pole hullu, ja käsib CMR-id alla kirjutada. Mida teen?<small>Tomasz Nowak · T 08:50</small></div>';}},
+ {id:"b5",part:2,from:"WVM Logistik",org:"Köln, kaubavastuvõtt",time:"R 08:10",subj:"Mahalaadimine — veokirjad allkirjastamiseks",tasks:["p2doc","p2copies"],
+  body:function(){return '<p>Guten Morgen / Tere!</p><p>Teie auto on rambil nr 4. Mahalaadimine algas kell 8.00 ja kõik 34 alust on vastu võetud. Autojuht küsib, millele ja kelle allkiri tuleb enne lahkumist saada.</p><p>WVM Logistik, Wareneingang</p>';}},
+
+ {id:"c1",part:3,from:"Toomas Karu",org:"Karu Transport OÜ, juhataja",time:"R 08:30",subj:"Leia autole tagasikoormad",tasks:["p3att","p3loads"],
+  body:function(){return '<p>Tere!</p><p>Auto vabaneb täna ({R}) Kölnis pärast mahalaadimist. Tühjalt me koju ei sõida. Vali transpordiportaalist Saksamaalt Eestisse sobivad koormad, mis väljuvad {R} või {L}, ja sisesta need tabelisse. Kõik tagasikoormad tellivad Eesti ettevõtted, kelle kaup ootab Saksamaal pealelaadimist.</p>'+
+   '<p>Haagis on kardinpoolhaagis: kaubaruum <span class="num">13,6</span> ldm, kandevõime <span class="num">24</span> t.</p>'+
+   '<p>Toomas</p>';}},
+ {id:"c2",part:3,from:"Toomas Karu",org:"Karu Transport OÜ, juhataja",time:"R 10:30",subj:"Marsruut ja hinnad tagasikoormatele",tasks:["p3kmI","p3kmIDE","p3toll","p3cost","p3rowCost","p3rowPrice"],
+  body:function(){var L=V.loads();return '<p>Koormad on valitud. Planeeri marsruut Google Mapsis (Köln → pealelaadimised → mahalaadimised Eestis) ja arvuta klientide hinnad.</p>'+
+   '<div class="tablewrap"><table class="data"><thead><tr><th>Klient</th><th>ldm</th><th>t</th></tr></thead><tbody>'+
+   L.map(function(x,i){return '<tr><td>'+loadName(i)+'</td><td class="num">'+fmt(x.l,1)+'</td><td class="num">'+fmt(x.w,1)+'</td></tr>';}).join("")+
+   '<tr><th>Kokku</th><td class="num"><b>'+fmt(V.sumL(),1)+'</b></td><td class="num"><b>'+fmt(V.sumW(),1)+'</b></td></tr></tbody></table></div>'+
+   '<p><a class="linkbtn" href="https://www.google.com/maps" target="_blank" rel="noopener">Ava Google Maps ↗</a></p><p>Toomas</p>';}},
+ {id:"c3",part:3,from:"Toomas Karu",org:"Karu Transport OÜ, juhataja",time:"R 11:15",subj:"Dokumendid tagasisuunal",tasks:["p3doks"],
+  body:function(){return '<p>Hinnad on klientidele saadetud ja kõik kinnitasid. Enne kui auto pealelaadimistele läheb, vaata üle, millised paberid peavad korras olema.</p><p>Toomas</p>';}},
+
+ {id:"d1",part:4,from:"Tomasz Nowak",org:"allvedaja autojuht",time:"E 09:00",subj:"Veoringi aruanne ja dokumendid",tasks:["p4dok","p4arveid","p4summad","p4lisad","p4arve","p4allv"],
+  body:function(){var n=V.loads().length;return '<p>Tere!</p><p>Veoring on tehtud. Saadan aruande ja veodokumendid.</p>'+
+   '<div class="tablewrap"><table class="data"><tbody><tr><th>Eksport Tartu → Köln</th><td class="num">'+fmt(V.kmE(),0)+' km · 3 CMR-i</td></tr>'+
+   '<tr><th>Import Köln → Eesti</th><td class="num">'+fmt(V.kmI(),0)+' km · '+n+' CMR-i</td></tr><tr><th>Märkused</th><td>kliendi B kahjustatud alus vahetati Tartus välja</td></tr></tbody></table></div><p>Tomasz</p>';}},
+ {id:"d2",part:4,from:"Toomas Karu",org:"Karu Transport OÜ, juhataja",time:"E 12:00",subj:"Tee veoringist kokkuvõte",tasks:["p4kate","p4marg","p4ruum","p4kaal","p4vahend"],
+  body:function(){return '<p>Arved on väljas. Tee nüüd kokkuvõte, kuidas see veoring meile tasus.</p><p>Toomas</p>';}},
+ {id:"d3",part:4,from:"Toomas Karu",org:"Karu Transport OÜ, juhataja",time:"E 15:00",subj:"Sinu tulemus",tasks:[],summary:true}
+];
+function mailById(id){return MAILS.find(function(m){return m.id===id;});}
+function mailDone(m){return m.tasks.every(done);}
+function unlockedCount(){for(var i=0;i<MAILS.length;i++){if(!mailDone(MAILS[i]))return i+1;}return MAILS.length;}
+function partDone(p){return MAILS.filter(function(m){return m.part===p;}).every(mailDone);}
+function partMax(p){var s=0;MAILS.filter(function(m){return m.part===p;}).forEach(function(m){m.tasks.forEach(function(id){s+=TASK[id].pts||0;});});return s;}
+function partGot(p){var s=0;MAILS.filter(function(m){return m.part===p;}).forEach(function(m){m.tasks.forEach(function(id){s+=T(id).p||0;});});return s;}
+function totalPct(){var g=0,mx=0;for(var p=1;p<=4;p++){g+=partGot(p);mx+=partMax(p);}return Math.round(g/mx*100);}
+
+/* ================= salvestus ================= */
+function save(){
+  var all=MAILS.every(mailDone); if(all)S.fin=true;
+  if(!scorm){try{localStorage.setItem(NAIDIS_KEY,JSON.stringify(S));}catch(e){}return;}
+  var js=JSON.stringify(S,function(k,v){if(k==="read")return undefined;if(k==="v"&&this&&typeof this.s==="string"&&this.s!=="o")return undefined;if((k==="n"&&v===0)||(k==="x"&&v===""))return undefined;return v;});
+  sset("cmi.suspend_data",js);window.__karuLen=js.length;
+  sset("cmi.core.score.raw",totalPct());sset("cmi.core.score.min",0);sset("cmi.core.score.max",100);
+  sset("cmi.core.lesson_location",S.open);
+  if(S.fin)sset("cmi.core.lesson_status","completed");
+  scommit();
+}
+
+/* ================= renderdamine ================= */
+var $=function(id){return document.getElementById(id);};
+var PREVIEW=!scorm;
+function render(){
+  var cur=mailById(S.open), part=cur.part, P=PARTS[part], uc=unlockedCount();
+  S.read[S.open]=1;
+  $("brandMark").textContent=P.mark;$("brandOrg").textContent=P.org;$("brandSub").textContent=P.sub;
+  var maxUnlockedPart=MAILS[uc-1].part;
+  $("parts").innerHTML=[1,2,3,4].map(function(p){var on=p===part,dn=partDone(p),can=p<=maxUnlockedPart||PREVIEW;
+    return '<button type="button" class="part'+(on?" on":"")+(dn?" done":"")+'" data-part="'+p+'" '+(can?"":"disabled")+(on?' aria-current="step"':"")+'>'+p+' · '+PARTS[p].name+'</button>';}).join("");
+  $("scoreTop").textContent=totalPct();
+  var list=MAILS.filter(function(m){return m.part===part;}).reverse();
+  $("inboxHead").textContent="Osa "+part+" · "+P.name;
+  $("list").innerHTML=list.map(function(m){var md=mailDone(m),st=m.summary?"kokkuvõte":md?"lahendatud":(MAILS.indexOf(m)>=uc?"avamata":"ootab tegevust");
+    return '<li><button type="button" class="mail'+(S.read[m.id]?"":" unread")+'" aria-current="'+(S.open===m.id)+'" data-open="'+m.id+'"><span class="dot" aria-hidden="true"></span><span class="from"><span>'+esc(m.from)+'</span><time>'+mtime(m)+'</time></span><span class="subj">'+esc(m.subj)+'</span><span class="state'+(md?"":" todo")+'">'+st+'</span></button></li>';}).join("");
+  $("pending").textContent="Näidises on kõik kirjad kohe avatavad. Päris töös saabub uus kiri alles siis, kui eelmine on lahendatud.";
+  renderDesk(part); renderMail(cur);
+}
+function renderDesk(part){
+  var R={
+   1:[["Kaup","elektroonikakomponendid · ei ole ohtlik · temperatuurinõue puudub"],["Saatja","Margus OÜ, Põllu 11, 50303 Tartu"],["Sihtkoht","WVM Logistik, Marktstrasse 10, 50968 Köln"],["EUR-alus","1,2 × 0,8 m"],["Poolhaagise kaubaruum","13,6 × 2,4 m · kandevõime 24 t"],["Laadimismeeter (ldm)","1 m haagise pikkust kogu 2,4 m laiuses"],["Veokirjad","üks CMR iga kliendi saadetise kohta"]],
+   2:[["Allvedaja tariif",fmt(RATE)+" €/km kogu teekonna eest"],["Teemaksud tasub Karu Transport","Saksamaal "+fmt(TDE)+" €/km · teistes riikides "+fmt(TOT)+" €/km"],["Juurdehindlus ekspordil",MU_E+" % kogukulule"],["Sõidupäev","keskmiselt "+KMDAY+" km"],["Kilomeetrid","Google Maps; lubatud väike erinevus"]],
+   3:[["Allvedaja tariif",fmt(RATE)+" €/km kogu teekonna eest"],["Teemaksud","Saksamaal "+fmt(TDE)+" €/km · teistes riikides "+fmt(TOT)+" €/km"],["Juurdehindlus tagasisuunal",MU_I+" % kulule"],["Kulude jaotus","ainult laadimismeetrite järgi"],["Haagis","kardinpoolhaagis · 13,6 ldm · 24 t"],["Sobivad koormad","Kardintreiler, Eurotreiler"],["Tagasikoorma väljumine","{R} või {L}"]],
+   4:[["Käibemaks",VAT+" % — kõik tellijad on Eesti ettevõtted, ka tagasikoormate omad"],["Juurdehindlus","eksport "+MU_E+" % · import "+MU_I+" %"],["Müügikate","müügitulu − kulu"],["Müügimarginaal","kate ÷ müügitulu × 100"],["Haagis","13,6 ldm · 24 t"]]}[part];
+  $("rulesHead").textContent=part===1?"Margus OÜ andmed":"Karu Transpordi reeglid";
+  $("rules").innerHTML=dz(R.map(function(r){return '<div><dt>'+r[0]+'</dt><dd>'+r[1]+'</dd></div>';}).join(""));
+  var my=[["Nädal",DS(-4)+"–"+DT(3)]];
+  if(done("p2kmE"))my.push(["Eksport",fmt(V.kmE(),0)+" km, DE "+(done("p2kmEDE")?fmt(V.kmEDE(),0):"–")+" km"]);
+  if(done("p3loads"))my.push(["Tagasikoormad",V.loads().length+" tk · "+fmt(V.sumL(),1)+" ldm · "+fmt(V.sumW(),1)+" t"]);
+  if(done("p3kmI"))my.push(["Import",fmt(V.kmI(),0)+" km, DE "+(done("p3kmIDE")?fmt(V.kmIDE(),0):"–")+" km"]);
+  $("mydataBox").hidden=false;
+  $("mydata").innerHTML=my.map(function(r){return '<li><span>'+r[0]+'</span><span class="num">'+r[1]+'</span></li>';}).join("");
+  var rows="";for(var p=1;p<=4;p++){var dn=partDone(p);rows+='<li><span>Osa '+p+' · '+PARTS[p].name+'</span><span class="num'+(dn?" got":"")+'">'+ptsTxt(partGot(p))+' / '+partMax(p)+'</span></li>';}
+  var t=totalPct();
+  $("ledger").innerHTML=rows+'<li><span>Kokku</span><span class="num got">'+t+' %</span></li>';
+  $("barFill").style.width=t+"%";
+}
+function head(m){return '<div class="msg-head"><h1>'+esc(m.subj)+'</h1><dl class="meta"><dt>Saatja</dt><dd>'+esc(m.from)+' · '+esc(m.org)+'</dd><dt>Saabus</dt><dd class="num">'+mtime(m)+'</dd></dl></div>';}
+function renderMail(m){
+  var h=head(m)+'<div class="msg-body">'+(m.summary?summaryBody():m.body())+'</div>';
+  var prevNumLocked=false;
+  for(var i=0;i<m.tasks.length;i++){
+    var id=m.tasks[i], d=TASK[id];
+    if(prevNumLocked){ if(d.type==="num"){h+=taskHTML(id,true);continue;} break; }
+    h+=taskHTML(id,false);
+    if(!done(id)){ if(d.type==="num"){prevNumLocked=true;continue;} break; }
+  }
+  if(mailDone(m)){
+    var idx=MAILS.indexOf(m), nx=MAILS[idx+1];
+    if(nx)h+='<div class="newmail"><span><b>'+(nx.part!==m.part?"Osa "+nx.part+" · "+PARTS[nx.part].name:"Uus kiri")+':</b> '+esc(nx.from)+' — '+esc(nx.subj)+'</span><button type="button" class="btn" data-open="'+nx.id+'">'+(nx.part!==m.part?"Alusta osa "+nx.part:"Ava kiri")+'</button></div>';
+  }
+  var ix=MAILS.indexOf(m), pv=MAILS[ix-1], nx2=MAILS[ix+1], anyDone=m.tasks.some(done), allDone=mailDone(m);
+  h+='<div class="demonav"><div class="demonav-row">'+
+     (pv?'<button type="button" class="btn ghost small" data-open="'+pv.id+'">← Eelmine kiri</button>':'<span></span>')+
+     (nx2?'<button type="button" class="btn ghost small" data-open="'+nx2.id+'">Järgmine kiri →</button>':'<span></span>')+'</div>'+
+     (m.tasks.length?'<div class="demonav-row">'+
+       (!allDone?'<button type="button" class="btn ghost small" data-fillmail="'+m.id+'">Täida selle kirja ülesanded näidisvastustega</button>':'<span></span>')+
+       (anyDone?'<button type="button" class="btn ghost small" data-clearmail="'+m.id+'">Tühjenda vastused ja proovi uuesti</button>':'<span></span>')+'</div>':'')+
+     '<p class="tries">Näidise nupud. „Järgmine kiri“ täidab selle kirja vastamata ülesanded näidisvastustega. „Tühjenda“ kustutab selle kirja ja kõigi hilisemate kirjade vastused.</p></div>';
+  $("read").innerHTML=dz(h);
+}
+function box(id,title,body){var d=TASK[id],st=T(id),dn=done(id);
+  return '<section class="task" aria-labelledby="h-'+id+'"><div class="task-head"><h3 id="h-'+id+'">'+title+'</h3>'+(d.pts?'<span class="pts num'+(dn?" got":"")+'">'+ptsTxt(st.p||0)+' / '+d.pts+' p</span>':'')+'</div><div class="task-body">'+body+'</div></section>';}
+
+/* --- numbrid --- */
+var numOpen=null;
+function taskHTML(id,locked){
+  var d=TASK[id];
+  if(d.type==="num")return numHTML(id,locked);
+  if(d.type==="ack")return '<div class="task"><div class="task-body"><div class="row-actions">'+(done(id)?'<span class="tries">Alustatud</span>':'<button type="button" class="btn" data-ack="'+id+'">'+d.label+'</button>')+'</div></div></div>';
+  if(d.type==="multi")return box(id,esc(d.q),multiHTML(id));
+  if(d.type==="single")return box(id,esc(d.q),singleHTML(id));
+  if(d.type==="compose")return box(id,"Kirjuta: "+esc(d.subj),composeHTML(id));
+  if(d.type==="form")return box(id,esc(d.title),formHTML(id));
+  if(d.type==="loads")return box(id,"Tagasikoormad transpordiportaalist",loadsHTML(id));
+  if(d.type==="rows")return box(id,esc(d.q),rowsHTML(id));
+  return "";
+}
+function numHTML(id,locked){
+  var d=TASK[id],st=T(id),dn=st.s!=="o",m=MSG[id]||regenMsg(id);
+  var val=dn?((st.s==="r"||st.v==null)?fmt(st.f,(d.dec===0||d.unit==="km")?0:(st.f%1?2:0)):st.v):(st.v||"");
+  return '<section class="task"><div class="task-body"><div class="crow '+(locked?"locked":"")+' '+(st.s==="k"?"ok":st.s==="r"?"revealed":"")+'">'+
+   '<label for="in-'+id+'">'+esc(d.label)+(d.sub?'<small>'+esc(d.sub)+'</small>':'')+'</label>'+
+   '<div class="field"><input id="in-'+id+'" inputmode="decimal" autocomplete="off" data-num="'+id+'" value="'+esc(val)+'" '+(locked||dn?"disabled":"")+'><span>'+esc(d.unit||"")+'</span></div>'+
+   (dn?'<span class="tries num">'+ptsTxt(st.p)+' / '+d.pts+' p</span>':'<button type="button" class="btn" data-check="'+id+'" '+(locked?"disabled":"")+'>Kontrolli</button>')+
+   (m?'<div class="fb '+m.k+'">'+m.t+'</div>':'')+'</div></div></section>';
+}
+function regenMsg(id){var d=TASK[id],st=T(id);
+  if(st.s==="k")return {k:"ok",t:"Õige."};
+  if(st.s==="r"){try{return {k:"bad",t:(d.kind==="range"?"Kasutame edasi õpetaja marsruudi väärtust ":"Õige väärtus on ")+"<b class='num'>"+fmt(st.f,d.unit==="km"||d.dec===0?0:2)+" "+esc(d.unit)+"</b>."};}catch(e){return null;}}
+  return null;}
+function checkNum(id){
+  var d=TASK[id],st=T(id),el=$("in-"+id); if(el)st.v=el.value; st.n=st.n||0;
+  var v=parse(st.v);
+  if(v===null){MSG[id]={k:"hint",t:"Sisesta arv, näiteks 1234,56."};render();return;}
+  if(d.kind==="range"){
+    var rg=d.range(), extra=d.extra?d.extra(v):null;
+    if(v>=rg[0]&&v<=rg[1]&&!extra){st.s="k";st.f=v;st.p=st.n===0?d.pts:st.n===1?d.pts/2:0;MSG[id]={k:"ok",t:"Sobib. Kasutame edasi sinu väärtust "+fmt(v,0)+" km."};logInt(id,"numeric",v,true);}
+    else{st.n++;logInt(id+"_k"+st.n,"numeric",v,false);
+      if(st.n>=2&&!d.noRef){st.s="r";st.f=d.ref();st.p=0;MSG[id]=regenMsg(id);}
+      else MSG[id]={k:"hint",t:(extra||d.hint)+(st.n===1?" <span class='tries'>Proovi uuesti.</span>":"")};}
+  }else{
+    var e=d.expect();
+    if(Math.abs(v-e)<=(d.tol||0)+1e-9){st.s="k";st.f=e;st.p=st.n===0?d.pts:d.pts/2;MSG[id]={k:"ok",t:st.n===0?"Õige.":"Õige teisel katsel."};logInt(id,"numeric",v,true);}
+    else{st.n++;logInt(id+"_k"+st.n,"numeric",v,false);
+      if(st.n>=2){st.s="r";st.f=e;st.p=0;MSG[id]={k:"bad",t:"Ka see ei klapi. Õige väärtus on <b class='num'>"+fmt(e,d.dec===0?0:2)+" "+esc(d.unit)+"</b>. Kasuta seda edasi."};}
+      else MSG[id]={k:"hint",t:"Ei klapi. "+(d.diag?d.diag(v):"")+" <span class='tries'>Üks katse veel.</span>"};}
+  }
+  save();render();focusNext(id);
+}
+function focusNext(id){var inputs=[].slice.call(document.querySelectorAll("input[data-num]:not([disabled])"));if(inputs[0])inputs[0].focus();}
+
+/* --- valikud --- */
+function multiHTML(id){var d=TASK[id],st=T(id),dn=st.d;
+  var opts=shuffled(d.opts,id);
+  return '<div class="opts" role="group">'+opts.map(function(o){var on=st.c.indexOf(o.id)>=0,cls="",tag="";
+    if(dn){if(on&&o.ok){cls="good";tag="õige";}else if(on){cls="wrong";tag="ei kuulu";}else if(o.ok){cls="missed";tag="puudu";}}
+    return '<label class="opt '+cls+'"><input type="checkbox" data-multi="'+id+'" value="'+o.id+'" '+(on?"checked":"")+' '+(dn?"disabled":"")+'><span>'+esc(o.t)+(tag?'<span class="tag">'+tag+'</span>':'')+(dn&&(on||o.ok)?'<span class="why">'+esc(o.why)+'</span>':'')+'</span></label>';}).join("")+'</div>'+
+   (dn?'':'<div class="row-actions"><button type="button" class="btn" data-submit="'+id+'">Kinnita</button>'+(MSG[id]?'<span class="tries" style="color:var(--bad)">Vali vähemalt üks vastus.</span>':'')+'</div>');}
+function singleOpts(id){var d=TASK[id];return d.dyn?d.dyn():d.opts;}
+function singleHTML(id){var d=TASK[id],st=T(id),dn=st.d,opts=singleOpts(id);
+  var h=(d.sub?'<p>'+esc(d.sub)+'</p>':'')+'<div class="opts" role="radiogroup">'+(d.dyn?opts:shuffled(opts,id)).map(function(o){var on=st.c===o.id,cls=dn&&on?(o.good?"good":"wrong"):(dn&&o.good?"missed":"");
+    return '<label class="opt '+cls+'"><input type="radio" name="r-'+id+'" data-single="'+id+'" value="'+o.id+'" '+(on?"checked":"")+' '+(dn?"disabled":"")+'><span>'+esc(o.t)+'</span></label>';}).join("")+'</div>';
+  if(dn){var o=opts.find(function(x){return x.id===st.c;});if(o)h+='<div class="consequence'+(o.good?" good":"")+'"><b>'+(o.good?"Õige.":"Mis edasi juhtus:")+'</b> '+esc(o.res)+'</div>';}
+  else h+='<div class="row-actions"><button type="button" class="btn" data-submit="'+id+'">Kinnita</button>'+(MSG[id]?'<span class="tries" style="color:var(--bad)">Vali üks vastus.</span>':'')+'</div>';
+  return h;}
+
+/* --- kirja koostamine --- */
+function items(id){var d=TASK[id];return d.dynItems?d.dynItems():d.items;}
+function sentence(id,it,forEmail){var st=T(id),dn=st.d;
+  if(!it.input)return esc(it.t);
+  var p=it.t.split("{INPUT}");
+  if(!forEmail)return esc(p[0])+"___"+esc(p[1]);
+  return esc(p[0])+'<span class="field inline-in"><input id="ci-'+id+'" data-cinput="'+id+'" inputmode="decimal" aria-label="Summa" value="'+esc(st.x)+'" '+(dn?"disabled":"")+'></span>'+esc(p[1]);}
+function composeHTML(id){var d=TASK[id],st=T(id),dn=st.d,B=items(id);
+  var bank=[B[0]].concat(shuffled(B.slice(1),id));
+  var h='<p>'+esc(d.intro)+'</p><div class="composer"><div class="bank"><div class="k">Lausepank</div><ul>'+bank.map(function(it){var on=st.c.indexOf(it.id)>=0;
+    return '<li><button type="button" class="chip" aria-pressed="'+on+'" data-chip="'+id+'|'+it.id+'" '+(dn?"disabled":"")+'>'+sentence(id,it,false)+'</button></li>';}).join("")+'</ul></div>'+
+   '<div class="email"><div class="k">Uus kiri</div><div class="email-meta"><div><span>Kellele:</span> '+esc(d.to)+'</div><div><span>Teema:</span> '+esc(d.subj)+'</div></div><div class="email-body">'+
+   (st.c.length?st.c.map(function(cid){var it=B.find(function(x){return x.id===cid;});return it?'<div>'+sentence(id,it,true)+'</div>':"";}).join(""):'<span class="empty">Klõpsa lausepangas lausel, et see kirja lisada.</span>')+
+   '<div class="sig">Lugupidamisega<br>'+(TASK[id]===TASK.p1paring?"Logistik, Margus OÜ":"Veokorraldaja, Karu Transport OÜ")+'</div></div></div></div>';
+  if(!dn)return h+'<div class="row-actions"><button type="button" class="btn" data-submit="'+id+'">Saada kiri</button>'+(MSG[id]?'<span class="tries" style="color:var(--bad)">Lisa kirja vähemalt üks lause.</span>':'')+'</div>';
+  var inOk=inputOk(id);
+  h+='<div class="opts">'+B.filter(function(it){return it.role!=="neutral";}).map(function(it){var on=st.c.indexOf(it.id)>=0,cls,tag,why=it.why;
+    if(it.role==="req"&&on){var ok=!it.input||inOk;cls=ok?"good":"wrong";tag=ok?"õige":"summa ei klapi";if(!ok)why="Kirjas on "+esc(st.x||"tühi")+", sinu arvutuse järgi peaks olema "+eur(d.inputExpect())+".";}
+    else if(it.role==="req"){cls="missed";tag="puudu";}
+    else if(on){cls="wrong";tag="ei kuulu";}
+    else return "";
+    return '<div class="opt '+cls+'"><span>'+esc(it.t.replace("{INPUT}",st.x||"___"))+'<span class="tag">'+tag+'</span><span class="why">'+why+'</span></span></div>';}).join("")+'</div>';
+  return h;}
+function inputOk(id){var d=TASK[id],st=T(id);if(!d.inputExpect)return true;var v=parse(st.x);return v!==null&&Math.abs(v-d.inputExpect())<=d.inputTol;}
+
+/* --- vorm --- */
+function formHTML(id){var d=TASK[id],st=T(id),dn=st.d;
+  var h=(d.intro?'<p>'+esc(d.intro)+'</p>':'')+'<div class="doc '+(d.cls||"")+'"><div class="doc-title"><span>'+esc(d.title)+'</span><small>'+esc(d.note||"")+'</small></div><div class="fgrid">';
+  d.fields.forEach(function(f){var v=st.f[f.id]==null?"":st.f[f.id],cls="",why="";
+    if(dn){var ok=fieldOk(f,v);cls=ok?"good":"wrong";if(!ok){var dg=f.diag&&parse(v)!==null?f.diag(parse(v)):null;why=(dg?dg+" ":"")+(f.num?"Õige: "+fmt(f.expect(),f.expect()%1?2:0):"Õige: "+esc(f.opts[f.ok]));}}
+    h+='<div class="fcell '+cls+'"><label for="ff-'+id+'-'+f.id+'">'+f.label+'</label>';
+    if(f.num)h+='<input id="ff-'+id+'-'+f.id+'" inputmode="decimal" data-form="'+id+'|'+f.id+'" value="'+esc(v)+'" '+(dn?"disabled":"")+'>';
+    else{var idx=f.opts.map(function(_,i){return i;});if(!d.noShuffle)idx=shuffled(idx,id+f.id);
+      h+='<select id="ff-'+id+'-'+f.id+'" data-form="'+id+'|'+f.id+'" '+(dn?"disabled":"")+'><option value="">— vali —</option>'+idx.map(function(i){return '<option value="'+i+'" '+(String(v)===String(i)?"selected":"")+'>'+esc(f.opts[i])+'</option>';}).join("")+'</select>';}
+    if(why)h+='<span class="why">'+why+'</span>';
+    h+='</div>';});
+  h+='</div></div>';
+  if(dn){if(d.after)h+='<div class="consequence good"><b>Selgitus:</b> '+esc(d.after)+'</div>';}
+  else{var ready=d.fields.every(function(f){return st.f[f.id]!=null&&st.f[f.id]!=="";});
+    h+='<div class="row-actions"><button type="button" class="btn" data-submit="'+id+'">'+(d.cls==="cmr"?"Allkirjasta ja salvesta":"Kinnita")+'</button>'+(MSG[id]&&!ready?'<span class="tries" style="color:var(--bad)">Täida enne kinnitamist kõik väljad.</span>':'')+'</div>';}
+  return h;}
+function fieldOk(f,v){if(f.num){var x=parse(v);return x!==null&&Math.abs(x-f.expect())<=(f.tol||0)+1e-9;}return String(v)===String(f.ok);}
+
+/* --- tagasikoormad --- */
+function loadRules(rows){
+  var L=rows.filter(function(x){return x.a||x.b||x.l||x.w||x.ac||x.bc||x.tt;});
+  var sumL=r2(L.reduce(function(s,x){return s+(parse(x.l)||0);},0)), sumW=r2(L.reduce(function(s,x){return s+(parse(x.w)||0);},0));
+  var R=[
+   {ok:L.length>=2&&L.length<=6,t:"Koormaid on 2–6 (praegu "+L.length+")"},
+   {ok:L.length>0&&L.every(function(x){return x.a&&x.b&&x.ac&&x.bc&&x.tt&&parse(x.l)>0&&parse(x.w)>0;}),t:"Igal koormal on lähtekoht, sihtkoht, riigid, haagise tüüp, laadimismeetrid ja kaal"},
+   {ok:L.length>0&&L.every(function(x){return TRAILER_OK.indexOf(x.tt)>=0;}),t:"Koorem sobib meie kardinpoolhaagisesse (Kardintreiler või Eurotreiler)"},
+   {ok:L.length>0&&L.every(function(x){return ROUTE_C.indexOf(x.ac)>=0;}),t:"Laadimine on teel Kölnist Eestisse (GER, POL, LIT, LAT)"},
+   {ok:L.length>0&&L.every(function(x){return x.bc==="EST";}),t:"Mahalaadimine on Eestis"},
+   {ok:sumL<=LDM+1e-9,t:"Laadimismeetrid kokku "+fmt(sumL,1)+" / "+fmt(LDM,1)+" ldm"},
+   {ok:sumW<=PAY+1e-9,t:"Kaal kokku "+fmt(sumW,1)+" / "+PAY+" t"}];
+  return {R:R,ok:R.every(function(r){return r.ok;}),sumL:sumL,sumW:sumW};
+}
+function loadsHTML(id){var st=T(id),dn=st.d,res=loadRules(st.r);
+  var h='<p>Ava transpordiportaal, vali koormad ja sisesta need tabelisse täpselt nii, nagu need portaalis on. Koorma väljumine peab olema {R} või {L}. Kontroll võrdleb tabelit portaali andmetega ja reeglitega. Iga ebaõnnestunud kontroll vähendab punkte.</p>'+
+   (dn?'':'<p><a class="linkbtn" href="'+PORTAL+'" target="_blank" rel="noopener">Ava transpordiportaal ↗</a></p>')+
+   '<div class="tablewrap"><table class="loads"><thead><tr><th>#</th><th>Lähtekoht</th><th>Lähteriik</th><th>Sihtkoht</th><th>Sihtriik</th><th>Haagis</th><th>ldm</th><th>t</th><th>Portaal</th></tr></thead><tbody>'+
+   st.r.map(function(x,i){function sel(k){return '<select data-load="'+i+'|'+k+'" aria-label="'+(k==="ac"?"Lähteriik":"Sihtriik")+' '+(i+1)+'" '+(dn?"disabled":"")+'>'+COUNTRIES.map(function(c){return '<option value="'+c[0]+'" '+(x[k]===c[0]?"selected":"")+'>'+c[1]+'</option>';}).join("")+'</select>';}
+     function inp(k,cls,lab){return '<input class="'+cls+'" data-load="'+i+'|'+k+'" aria-label="'+lab+' '+(i+1)+'" value="'+esc(x[k])+'" '+(cls==="n"?'inputmode="decimal"':"")+' '+(dn?"disabled":"")+'>';}
+     return '<tr><td class="idx">'+(i+1)+'</td><td>'+inp("a","","Lähtekoht")+'</td><td>'+sel("ac")+'</td><td>'+inp("b","","Sihtkoht")+'</td><td>'+sel("bc")+'</td><td><select data-load="'+i+'|tt" aria-label="Haagise tüüp '+(i+1)+'" '+(dn?"disabled":"")+'><option value="">—</option>'+TRAILERS.map(function(tp){return '<option '+(x.tt===tp?"selected":"")+'>'+tp+'</option>';}).join("")+'</select></td><td>'+inp("l","n","ldm")+'</td><td>'+inp("w","n","Kaal")+'</td><td class="pm">'+pmCell(id,i,dn)+'</td></tr>';}).join("")+
+   '</tbody><tfoot><tr><td></td><td colspan="5">Kokku</td><td class="num" id="sumL">'+fmt(res.sumL,1)+'</td><td class="num" id="sumW">'+fmt(res.sumW,1)+'</td><td></td></tr></tfoot></table></div>';
+  var M=MSG[id]||{};
+  if(!dn)h+='<div class="row-actions">'+(st.r.length<6?'<button type="button" class="btn ghost small" data-addload="1">+ Lisa rida</button>':'')+'<button type="button" class="btn" data-submit="'+id+'" '+(M.busy?"disabled":"")+'>'+(M.busy?"Kontrollin portaalist…":"Kontrolli valikut")+'</button>'+(st.n?'<span class="tries">Ebaõnnestunud kontrolle: '+st.n+'</span>':'')+'</div>';
+  if((M.pm&&!M.busy)||dn){var pmOk=dn?true:M.pm.ok;
+    h+='<ul class="rules-check">'+res.R.map(function(r){return '<li class="'+(r.ok?"":"no")+'">'+r.t+'</li>';}).join("")+'<li class="'+(pmOk?"":"no")+'">Koormad on transpordiportaalis olemas ja väljuvad {R} või {L}</li></ul>';
+    if(!dn&&M.pm){h+='<ul class="rules-check pmlist">'+Object.keys(M.pm.rows).map(function(k){var r=M.pm.rows[k];return '<li class="'+(r.ok?"":"no")+'"><b>Rida '+(+k+1)+'</b> ('+esc(st.r[k].a||"?")+' → '+esc(st.r[k].b||"?")+'): '+esc(r.t)+'</li>';}).join("")+'</ul>';}
+    var src=dn?st.src:M.src;h+='<p class="tries">'+(src==="koopia"?"Portaali ei saanud praegu lugeda — võrreldi ülesande koopiaga (portaali seis 23.10.2025).":"Võrreldi transpordiportaali praeguste andmetega.")+'</p>';
+    if(dn){var fill=res.sumL/LDM;h+='<div class="consequence'+(fill>=0.7?" good":"")+'"><b>Ruumiline täiteaste '+fmt(fill*100,0)+' %.</b> '+(fill>=0.7?"Hea valik — auto sõidab koju peaaegu täis.":"Auto sõidab koju pooltühjalt; sellest läks 6 punkti maha.")+'</div>';}}
+  return h;}
+
+function pmCell(id,i,dn){if(dn)return '<span class="pmok">✓</span>';var M=MSG[id]||{};if(!M.pm||M.busy||!M.pm.rows[i])return "";var r=M.pm.rows[i];return '<span class="'+(r.ok?"pmok":"pmno")+'" title="'+esc(r.t)+'">'+(r.ok?"✓":"✗")+'</span>';}
+function loadTotals(){var res=loadRules(T("p3loads").r),a=$("sumL"),b=$("sumW");if(a)a.textContent=fmt(res.sumL,1);if(b)b.textContent=fmt(res.sumW,1);}
+/* --- read (iga klient) --- */
+function rowsHTML(id){var d=TASK[id],st=T(id),rows=d.rows();
+  var h=(d.sub?'<p>'+esc(d.sub)+'</p>':'')+'<div class="calc">';
+  rows.forEach(function(r,i){var s=st.s[i]||"o",dn=s!=="o",m=(MSG[id]||{})[i];
+    if(!m&&s==="k")m={k:"ok",t:"Õige."};if(!m&&s==="r")m={k:"bad",t:"Õige väärtus on <b class='num'>"+eur(r.e)+" "+esc(d.unit)+"</b>."};
+    var val=s==="r"?eur(r.e):(st.v[i]||"");
+    h+='<div class="crow '+(s==="k"?"ok":s==="r"?"revealed":"")+'"><label for="rw-'+id+'-'+i+'">'+r.label+'<small>'+esc(r.sub||"")+'</small></label>'+
+     '<div class="field"><input id="rw-'+id+'-'+i+'" inputmode="decimal" data-row="'+id+'|'+i+'" value="'+esc(val)+'" '+(dn?"disabled":"")+'><span>'+esc(d.unit)+'</span></div>'+
+     '<span class="tries">'+(dn?"✓":"")+'</span>'+(m?'<div class="fb '+m.k+'">'+m.t+'</div>':'')+'</div>';});
+  h+='</div>';
+  if(!done(id))h+='<div class="row-actions"><button type="button" class="btn" data-submit="'+id+'">Kontrolli</button></div>';
+  return h;}
+function checkRows(id){var d=TASK[id],st=T(id),rows=d.rows(),share=d.pts/rows.length;MSG[id]=MSG[id]||{};
+  rows.forEach(function(r,i){var s=st.s[i]||"o";if(s!=="o")return;
+    var el=$("rw-"+id+"-"+i);if(el)st.v[i]=el.value;var v=parse(st.v[i]);st.n[i]=st.n[i]||0;
+    if(v===null){MSG[id][i]={k:"hint",t:"Sisesta arv."};return;}
+    if(Math.abs(v-r.e)<=d.tol+1e-9){st.s[i]="k";MSG[id][i]={k:"ok",t:st.n[i]?"Õige teisel katsel.":"Õige."};st.p=(st.p||0)+(st.n[i]?share/2:share);logInt(id+"_"+i,"numeric",v,true);}
+    else{st.n[i]++;logInt(id+"_"+i+"_k"+st.n[i],"numeric",v,false);
+      if(st.n[i]>=2){st.s[i]="r";MSG[id][i]={k:"bad",t:"Ka see ei klapi. Õige väärtus on <b class='num'>"+eur(r.e)+" "+esc(d.unit)+"</b>."};}
+      else MSG[id][i]={k:"hint",t:"Ei klapi. "+(r.diag?r.diag(v):"")+" <span class='tries'>Üks katse veel.</span>"};}
+  });
+  st.p=r2(st.p||0);save();render();}
+
+/* --- esitamine --- */
+function submit(id){var d=TASK[id],st=T(id);
+  if((d.type==="multi"&&!st.c.length)||(d.type==="single"&&!st.c)||(d.type==="compose"&&!st.c.length)){MSG[id]=1;render();return;}
+  if(d.type==="multi"){var need=d.opts.filter(function(o){return o.ok;}).length,g=0,b=0;
+    st.c.forEach(function(c){var o=d.opts.find(function(x){return x.id===c;});if(o.ok)g++;else b++;});
+    st.p=Math.max(0,Math.round((g-b)/need*d.pts));st.d=true;logInt(id,"choice",st.c.join(","),st.p===d.pts);}
+  if(d.type==="single"){var o=singleOpts(id).find(function(x){return x.id===st.c;});st.p=o.pts;st.d=true;logInt(id,"choice",st.c,!!o.good);}
+  if(d.type==="compose"){var el=$("ci-"+id);if(el)st.x=el.value;var B=items(id),need2=B.filter(function(x){return x.role==="req";}).length,g2=0,b2=0;
+    st.c.forEach(function(c){var it=B.find(function(x){return x.id===c;});if(!it)return;if(it.role==="req"){if(!it.input||inputOk(id))g2++;else b2++;}if(it.role==="wrong")b2++;});
+    st.p=Math.max(0,Math.round((g2-b2)/need2*d.pts));st.d=true;logInt(id,"choice",st.c.join(",")+(st.x?"|"+st.x:""),st.p===d.pts);}
+  if(d.type==="form"){d.fields.forEach(function(f){var el=$("ff-"+id+"-"+f.id);if(el)st.f[f.id]=el.value;});
+    if(!d.fields.every(function(f){return st.f[f.id]!=null&&st.f[f.id]!=="";})){MSG[id]=1;render();return;}
+    var ok=0;d.fields.forEach(function(f){if(fieldOk(f,st.f[f.id]))ok++;});st.p=Math.round(ok/d.fields.length*d.pts);st.d=true;
+    logInt(id,"choice",d.fields.map(function(f){return st.f[f.id];}).join(","),ok===d.fields.length);}
+  if(d.type==="loads"){MSG[id]={busy:true};render();
+    fetchPortal(5000).then(function(rows){var src="live";if(rows){PORTALDATA.rows=rows;PORTALDATA.src="live";}else{rows=snapRows();src="koopia";}
+      var res=loadRules(st.r),pm=portalMatch(st.r,rows);MSG[id]={pm:pm,src:src};
+      if(!res.ok||!pm.ok){st.n++;logInt(id+"_k"+st.n,"fill-in",st.r.filter(function(x){return x.a||x.b;}).map(function(x){return x.a+">"+x.b+" "+x.l+"/"+x.w+" "+x.tt;}).join(";").slice(0,240),false);}
+      else{st.r=st.r.filter(function(x){return x.a||x.b||x.l||x.w||x.tt;});st.src=src;var fill=res.sumL/LDM;st.p=Math.max(0,Math.max(8,d.pts-4*st.n)-(fill<0.7?6:0));st.d=true;
+        logInt(id,"fill-in",st.r.map(function(x){return x.a+">"+x.b+" "+x.l+"/"+x.w+" "+x.tt;}).join(";").slice(0,240),true);}
+      save();render();});
+    return;}
+  if(d.type==="rows"){checkRows(id);return;}
+  save();render();
+}
+
+/* --- kokkuvõte --- */
+function summaryBody(){var t=totalPct(),pass=t>=50;
+  var h='<p>Tere!</p><p>Veoring on tehtud. Siin on sinu töö kokkuvõte.</p><p class="result '+(pass?"pass":"fail")+'"><span class="num">'+t+'</span> % · '+(pass?"sooritatud":"alla lävendi")+'</p>'+
+   '<div class="tablewrap"><table class="data"><tbody>';
+  for(var p=1;p<=4;p++)h+='<tr><th>Osa '+p+' · '+PARTS[p].name+'</th><td class="r num">'+ptsTxt(partGot(p))+' / '+partMax(p)+' p</td></tr>';
+  try{h+='<tr><th>Ekspordi kate</th><td class="r num">'+eur(V.kateE())+' €</td></tr><tr><th>Impordi kate</th><td class="r num">'+eur(V.kateI())+' €</td></tr><tr><th>Vahendustasu kokku</th><td class="r num"><b>'+eur(V.kateE()+V.kateI())+' €</b></td></tr>';}catch(e){}
+  return h+'</tbody></table></div><p>'+(pass?"Hea töö!":"Vaata üle punaselt ja kriipsjoonega märgitud vastused.")+'</p><p>Toomas</p>';}
+
+/* --- eelvaade: hüppa osa juurde --- */
+function solve(id){var d=TASK[id],st=T(id);if(done(id))return;
+  if(d.type==="ack")st.d=true;
+  if(d.type==="num"){if(d.kind==="range"){var f=d.ref?d.ref():(id==="p3kmI"?REF.kmI:REF.kmIDE);st.f=f;st.v=String(f);st.s="k";st.p=d.pts;}else{var e=d.expect();st.f=e;st.v=fmt(e,d.dec===0?0:2);st.s="k";st.p=d.pts;}}
+  if(d.type==="multi"){st.c=d.opts.filter(function(o){return o.ok;}).map(function(o){return o.id;});st.p=d.pts;st.d=true;}
+  if(d.type==="single"){var o=singleOpts(id).find(function(x){return x.good;});st.c=o.id;st.p=o.pts;st.d=true;}
+  if(d.type==="compose"){st.c=items(id).filter(function(x){return x.role!=="wrong";}).map(function(x){return x.id;});if(d.inputExpect)st.x=fmt(d.inputExpect());st.p=d.pts;st.d=true;}
+  if(d.type==="form"){d.fields.forEach(function(f){st.f[f.id]=f.num?fmt(f.expect(),f.expect()%1?2:0):String(f.ok);});st.p=d.pts;st.d=true;}
+  if(d.type==="loads"){st.r=sampleLoads();st.src=PORTALDATA.src||"koopia";st.p=d.pts;st.d=true;}
+  if(d.type==="rows"){d.rows().forEach(function(r,i){st.s[i]="k";st.v[i]=eur(r.e);});st.p=d.pts;}
+}
+function solveBefore(mid){for(var i=0;i<MAILS.length;i++){if(MAILS[i].id===mid)break;MAILS[i].tasks.forEach(solve);}}
+function clearFrom(mid){var on=false;MAILS.forEach(function(m){if(m.id===mid)on=true;if(on)m.tasks.forEach(function(id){delete S.t[id];delete MSG[id];});});S.fin=false;}
+function jumpTo(p){for(var i=0;i<MAILS.length;i++){var m=MAILS[i];if(m.part>=p)break;m.tasks.forEach(solve);}
+  var first=MAILS.find(function(m){return m.part===p;});S.open=first.id;save();render();window.scrollTo(0,0);}
+
+/* ================= sündmused ================= */
+document.addEventListener("click",function(e){
+  var t=e.target.closest("[data-fillmail],[data-clearmail],[data-open],[data-check],[data-chip],[data-submit],[data-ack],[data-part],[data-addload]");if(!t||t.disabled)return;
+  if(t.dataset.open){solveBefore(t.dataset.open);S.open=t.dataset.open;save();render();var mn=document.querySelector(".main");window.scrollTo({top:Math.max(0,mn.offsetTop-10),behavior:"smooth"});return;}
+  if(t.dataset.fillmail){mailById(t.dataset.fillmail).tasks.forEach(solve);save();render();return;}
+  if(t.dataset.clearmail){clearFrom(t.dataset.clearmail);save();render();return;}
+  if(t.dataset.check){checkNum(t.dataset.check);return;}
+  if(t.dataset.ack){T(t.dataset.ack).d=true;save();render();return;}
+  if(t.dataset.chip){var pr=t.dataset.chip.split("|"),st=T(pr[0]),el=$("ci-"+pr[0]);if(el)st.x=el.value;var k=st.c.indexOf(pr[1]);if(k>=0)st.c.splice(k,1);else st.c.push(pr[1]);render();return;}
+  if(t.dataset.submit){submit(t.dataset.submit);return;}
+  if(t.dataset.addload){var s2=T("p3loads");if(s2.r.length<6)s2.r.push(blankLoad());render();return;}
+  if(t.dataset.part){var p=+t.dataset.part,uc=unlockedCount(),mx=MAILS[uc-1].part;
+    if(p<=mx){var ms=MAILS.filter(function(m){return m.part===p;});S.open=(ms.find(function(m){return !mailDone(m);})||ms[0]).id;save();render();}
+    else if(PREVIEW)jumpTo(p);}
+});
+document.addEventListener("change",function(e){var t=e.target,ds=t.dataset||{};
+  if(ds.multi){var st=T(ds.multi),i=st.c.indexOf(t.value);if(t.checked&&i<0)st.c.push(t.value);if(!t.checked&&i>=0)st.c.splice(i,1);}
+  if(ds.single){T(ds.single).c=t.value;}
+  if(ds.form){var p=ds.form.split("|");T(p[0]).f[p[1]]=t.value;}
+  if(ds.load){var q=ds.load.split("|");T("p3loads").r[+q[0]][q[1]]=t.value;loadTotals();}
+});
+document.addEventListener("input",function(e){var t=e.target,ds=t.dataset||{};
+  if(ds.num)T(ds.num).v=t.value;
+  if(ds.cinput)T(ds.cinput).x=t.value;
+  if(ds.form){var p=ds.form.split("|");T(p[0]).f[p[1]]=t.value;}
+  if(ds.load){var q=ds.load.split("|");T("p3loads").r[+q[0]][q[1]]=t.value;if(q[1]==="l"||q[1]==="w")loadTotals();}
+  if(ds.row){var r=ds.row.split("|"),st=T(r[0]);st.v[+r[1]]=t.value;}
+});
+document.addEventListener("keydown",function(e){var ds=e.target.dataset||{};
+  if(e.key==="Enter"&&ds.num){e.preventDefault();checkNum(ds.num);}
+  if(e.key==="Enter"&&ds.row){e.preventDefault();submit(ds.row.split("|")[0]);}
+});
+
+/* ================= käivitus ================= */
+S=fresh();
+var SEEDN=Math.floor(Math.random()*1e9);
+if(scorm){
+  try{var sd=sget("cmi.suspend_data");if(sd){var rs=JSON.parse(sd);if(rs&&rs.v===3&&rs.t){S=rs;S.read={};var uc0=unlockedCount();MAILS.slice(0,uc0).forEach(function(m){S.read[m.id]=1;});}}}catch(e){}
+  SEEDN=hash("karu|"+(sget("cmi.core.student_id")||"anon"));
+  if(!S.fin&&sget("cmi.core.lesson_status")!=="completed"){sset("cmi.core.lesson_status","incomplete");scommit();}
+  window.addEventListener("pagehide",function(){save();try{API.LMSFinish("");}catch(e){}});
+}else{
+  $("previewBar").hidden=false;
+  try{var ls=localStorage.getItem(NAIDIS_KEY);if(ls){var rl=JSON.parse(ls);if(rl&&rl.v===3&&rl.t&&mailById(rl.open)){S=rl;S.read=S.read||{};}}}catch(e){}
+  $("resetBtn").addEventListener("click",function(){var F=S.F,src=S.Fsrc;S=fresh();S.F=F;S.Fsrc=src;MSG={};save();render();window.scrollTo(0,0);});
+  $("portalJump").addEventListener("click",function(){var pm=MAILS.find(function(m){return m.tasks.indexOf("p3loads")>=0;});solveBefore(pm.id);pm.tasks.slice(0,pm.tasks.indexOf("p3loads")).forEach(solve);S.open=pm.id;save();render();
+    var el=document.querySelector("[data-addload],[data-load]");if(el)el.scrollIntoView({block:"center",behavior:"smooth"});});
+  $("portalTest").addEventListener("click",function(){var out=$("portalTestOut"),t0=Date.now();out.textContent="Loen portaali andmeid…";
+    fetchPortal(5000).then(function(rows){var d=new Date(),hm=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
+      if(rows){PORTALDATA.rows=rows;PORTALDATA.src="live";out.textContent="Ühendus töötab: kell "+hm+" loeti transpordiportaalist "+rows.length+" koormat ("+((Date.now()-t0)/1000).toFixed(1).replace(".",",")+" s). Koormate kontroll kasutab portaali praeguseid andmeid.";}
+      else{PORTALDATA.rows=snapRows();PORTALDATA.src="koopia";out.textContent="Portaali ei saanud kell "+hm+" lugeda (5 sekundi jooksul vastust ei tulnud). Koormate kontroll kasutab paketis olevat koopiat ("+snapRows().length+" koormat).";}
+      afterPortal();});});
+}
+function chooseWeek(rows,src){var c=goodFridays(rows);if(!c.length&&src!=="koopia"){c=goodFridays(snapRows());src="koopia";}
+  S.F=c.length?c[SEEDN%c.length]:FIX_FRIDAY;S.Fsrc=c.length?src:"vaikimisi";}
+function afterPortal(){var pb=$("portalInfo");if(pb)pb.textContent=PORTALDATA.src==="live"?"loetud portaalist":"paketi koopia (portaali ei saanud lugeda)";}
+if(S.F){render();fetchPortal(5000).then(function(rows){if(rows){PORTALDATA.rows=rows;PORTALDATA.src="live";}else{PORTALDATA.rows=snapRows();PORTALDATA.src="koopia";}afterPortal();});}
+else{$("read").innerHTML='<div class="msg-body"><p>Postkast laadib…</p></div>';
+  fetchPortal(4000).then(function(rows){if(rows){PORTALDATA.rows=rows;PORTALDATA.src="live";}else{PORTALDATA.rows=snapRows();PORTALDATA.src="koopia";}
+    chooseWeek(PORTALDATA.rows,PORTALDATA.src);save();render();afterPortal();});}
+window.__karu={S:function(){return S;},V:V,jumpTo:jumpTo,solve:solve,TASK:TASK,MAILS:MAILS,totalPct:totalPct,sampleLoads:sampleLoads,portal:function(){return PORTALDATA;},DT:DT};
+})();
+
+</script>
+</body></html>

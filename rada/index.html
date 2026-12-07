@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Näidis · Rada OÜ ladu on täis — kompleksülesanne</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f2efe9; --ink:#1d2528; --muted:#5d6a6e; --teal:#0f5a5e; --teal-soft:#e2eeee;
+    --line:#ddd8cf; --card:#ffffff; --warn:#a4442f; --warn-soft:#f7e7e2; --ok:#2f6f4f; --ok-soft:#e6f0ea;
+    --amber:#8a6a1a; --amber-soft:#f6efdc;
+    --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{font-family:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--paper);-webkit-text-size-adjust:100%;line-height:1.5}
+  .wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;max-width:1180px;margin:0 auto;padding:18px 16px 40px}
+  @media (max-width:860px){ .wrap{grid-template-columns:minmax(0,1fr)} aside{order:2;position:static;top:auto} }
+
+  header{border-bottom:1px solid var(--line);background:var(--card)}
+  .hin{max-width:1180px;margin:0 auto;padding:12px 16px;display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+  .hin h1{font-size:16px;margin:0;letter-spacing:.01em}
+  .hin .sub{font-size:13px;color:var(--muted)}
+  .hin .clock{margin-left:auto;font:500 12.5px/1 var(--mono);color:var(--teal);background:var(--teal-soft);padding:6px 9px;border-radius:4px}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:5px;padding:18px 20px;margin-bottom:16px}
+  .card h2{font-size:17px;margin:0 0 4px}
+  .card .lead{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+  .step{font:600 11px/1 "Source Sans 3",sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--teal);margin:0 0 8px}
+  .card p{font-size:14.5px}
+  .mail{background:var(--paper);border-left:3px solid var(--teal);padding:12px 14px;border-radius:0 4px 4px 0;margin:0 0 16px}
+  .mail .from{font-size:12px;color:var(--muted);margin-bottom:5px}
+  .mail p{margin:0;font-size:14.5px}
+  .mail p + p{margin-top:6px}
+  .blokk{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
+  .blokk h3{font-size:15px;margin:0 0 4px}
+  .blokk .lead{margin-bottom:10px}
+  .note-box{background:var(--teal-soft);border:1px solid #c3dcdc;border-radius:4px;padding:10px 14px;margin:10px 0 14px;font-size:13.5px}
+
+  table.t{width:100%;border-collapse:collapse;font-size:13.5px;margin:0 0 14px}
+  table.t th,table.t td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:middle}
+  table.t th{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  table.t td.n,table.t th.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+  .tblscroll{overflow-x:auto}
+
+  .fields{display:grid;grid-template-columns:1fr;gap:10px;margin:8px 0 6px}
+  .f{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:#fcfbf8}
+  .f .lbl{font-size:14px}
+  .f .lbl small{display:block;color:var(--muted);font-size:12px}
+  .f input[type=text],.pn input[type=text]{font:500 14px var(--mono);padding:9px 10px;border:1px solid #b9b2a6;border-radius:4px;width:100%;min-height:42px;background:#fff;color:var(--ink)}
+  .f input:focus,.pn input:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal)}
+  .f.ok{background:var(--ok-soft);border-color:#bcd5c6}
+  .f.ok input{border-color:#bcd5c6;background:#f5faf7}
+  .f.bad{background:var(--warn-soft);border-color:#e0bcb1}
+  .f.half{background:var(--amber-soft);border-color:#e3d3a3}
+  .f .msg{grid-column:1 / -1;font-size:12.5px;color:var(--muted);margin-top:-2px}
+  .f .msg.bad{color:var(--warn)}
+  .f .msg.ok{color:var(--ok)}
+  @media (max-width:560px){ .f{grid-template-columns:1fr} }
+  td .f{padding:0;border:0;background:transparent;display:block;min-width:150px}
+  td .f .lbl{display:none}
+  td .f input[type=text]{min-height:36px;padding:6px 8px}
+
+  .opts{display:flex;flex-direction:column;gap:8px}
+  button.opt{display:block;width:100%;text-align:left;font:inherit;font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:11px 13px;cursor:pointer;color:var(--ink);min-height:44px}
+  button.opt:hover:not([disabled]){border-color:var(--teal);background:var(--teal-soft)}
+  button.opt[disabled]{opacity:.55;cursor:default}
+  button.opt.sel{border-color:var(--teal);background:var(--teal-soft);opacity:1}
+  button.opt.right{background:var(--ok-soft);border-color:#bcd5c6;opacity:1}
+  button.opt.wrong{background:var(--warn-soft);border-color:#e0bcb1;opacity:1}
+  button.opt.half{background:var(--amber-soft);border-color:#e3d3a3;opacity:1}
+  button.opt .d{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+  .vers{display:flex;gap:8px;flex-wrap:wrap}
+  .vers button.opt{width:auto;min-width:64px;text-align:center;font-weight:600;font-family:var(--mono)}
+
+  /* andmete valik */
+  .dsel{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  @media (max-width:640px){ .dsel{grid-template-columns:1fr} }
+  button.ds{font:inherit;font-size:13.5px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:9px 12px;cursor:pointer;color:var(--ink);min-height:42px}
+  button.ds.sel{border-color:var(--teal);background:var(--teal-soft)}
+  button.ds[disabled]{cursor:default;opacity:.6}
+  button.ds.sel[disabled]{opacity:1}
+  button.ds.need{background:var(--ok-soft);border-color:#bcd5c6}
+  button.ds.miss{background:var(--warn-soft);border-color:#e0bcb1;opacity:1}
+
+  /* järjestamine */
+  ol.sort{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+  ol.sort li{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:8px 10px;font-size:14px;touch-action:none;user-select:none;-webkit-user-select:none}
+  ol.sort li .nr{font:500 12px var(--mono);color:var(--muted);min-width:22px}
+  ol.sort li .grip{font-size:18px;color:#b9b2a6;cursor:grab;padding:0 4px}
+  ol.sort li .txt{flex:1}
+  ol.sort li .mv{display:flex;gap:4px}
+  ol.sort li .mv button{font:600 12px/1 "Source Sans 3",sans-serif;border:1px solid var(--line);background:var(--card);border-radius:3px;padding:6px 7px;cursor:pointer;min-width:30px}
+  ol.sort li.dragging{opacity:.5;border-style:dashed}
+  ol.sort li.okpos{background:var(--ok-soft);border-color:#bcd5c6}
+  ol.sort li.badpos{background:var(--warn-soft);border-color:#e0bcb1}
+  ol.sort.locked li .grip,ol.sort.locked li .mv{visibility:hidden}
+
+  .act{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  button.go{font:600 14px/1 "Source Sans 3",sans-serif;background:var(--teal);color:#fff;border:1px solid var(--teal);border-radius:4px;padding:12px 18px;cursor:pointer;min-height:44px}
+  button.go.ghost{background:var(--card);color:var(--ink);border-color:var(--line)}
+  button.go[disabled]{opacity:.45;cursor:default}
+  button.go:hover:not([disabled]){filter:brightness(1.08)}
+  .act .note{font-size:12.5px;color:var(--muted)}
+
+  .fb{border-radius:4px;padding:13px 15px;margin:14px 0 0;font-size:14px}
+  .fb.good{background:var(--ok-soft);border:1px solid #bcd5c6}
+  .fb.bad{background:var(--warn-soft);border:1px solid #e0bcb1}
+  .fb.neutral{background:var(--teal-soft);border:1px solid #c3dcdc}
+  .fb b{display:block;margin-bottom:3px}
+
+  textarea{font:inherit;font-size:14px;width:100%;min-height:96px;padding:10px;border:1px solid #b9b2a6;border-radius:4px;resize:vertical}
+  textarea:focus{outline:2px solid var(--teal);outline-offset:1px}
+  .pn{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+  .pn label{font-size:12.5px;color:var(--muted);display:block;margin-bottom:4px}
+  @media (max-width:560px){ .pn{grid-template-columns:1fr} }
+
+  aside{align-self:start;position:sticky;top:14px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:5px;padding:14px 16px;margin-bottom:12px}
+  .panel h3{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+  .panel .row{border-bottom:1px dashed var(--line);padding:6px 0}
+  .panel .row:last-child{border-bottom:0}
+  .panel dt{font-size:12px;color:var(--muted)}
+  .panel dd{margin:2px 0 0;font:500 13px/1.4 var(--mono)}
+  .panel dd.unk{color:var(--muted);font-family:"Source Sans 3",sans-serif;font-style:italic;font-weight:400}
+  .panel .sc{margin-top:10px;border-top:1px solid var(--line);padding-top:10px;font-size:13px;display:flex;justify-content:space-between}
+  .panel .sc b{font-family:var(--mono)}
+  .parts{display:flex;flex-direction:column;gap:5px;font-size:13px}
+  .parts .pr{display:flex;justify-content:space-between;gap:8px}
+  .parts .pr.cur{font-weight:600;color:var(--teal)}
+  .parts .pr span:last-child{font-family:var(--mono);font-size:12px;color:var(--muted)}
+
+  .endbox h2{font-size:20px}
+  .endbox .big{font:600 34px/1 var(--mono);color:var(--teal);margin:6px 0 2px}
+  .endbox .verdict{font-size:13px;color:var(--muted);margin-bottom:16px}
+  .endbox ul{margin:0 0 4px;padding-left:18px;font-size:14px}
+  .endbox li{margin-bottom:7px}
+  .endbox li .pts{font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+  .saved{font-size:12.5px;color:var(--ok);margin-top:12px}
+  .small{font-size:12.5px;color:var(--muted)}
+  table.ylev td{font-size:13px;vertical-align:top}
+  table.ylev td.n{white-space:normal;text-align:left}
+  table.ylev tr.r-ok td:first-child{border-left:3px solid var(--ok)}
+  table.ylev tr.r-half td:first-child{border-left:3px solid var(--amber)}
+  table.ylev tr.r-bad td:first-child{border-left:3px solid var(--warn)}
+  table.ylev tr.selg td{font-size:12.5px;color:var(--muted);background:var(--paper);border-bottom:1px solid var(--line)}
+  .nnav{max-width:1180px;margin:8px auto 0;padding:0 18px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .nnav button{font:inherit;font-size:13px;min-height:34px;padding:6px 11px;border:1px solid var(--line);border-radius:6px;background:#fff;color:inherit;cursor:pointer}
+  .nnav button:hover:not([disabled]){border-color:var(--teal);background:var(--teal-soft)}
+  .nnav button.cur{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+  .nnav button.cur:hover:not([disabled]){background:var(--teal);border-color:var(--teal)}
+  .nnav button[disabled]{opacity:.4;cursor:default}
+  .nnav .sp{flex:1 1 12px}
+  .nnote{max-width:1180px;margin:6px auto 0;padding:0 18px 8px;font-size:12.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header><div class="hin">
+  <h1>Rada OÜ ladu on täis</h1>
+  <span class="sub">kompleksülesanne · ÕV2 · näidisversioon koolituseks</span>
+  <span class="clock" id="clock">Osa 0 / 5</span>
+  <button class="go ghost" id="reset" style="display:none;min-height:30px;padding:6px 10px;font-size:12.5px" title="Tühjendab kõik vastused ja alustab otsast">Alusta otsast</button>
+</div>
+<nav class="nnav" id="nnav" aria-label="Liikumine osade vahel"></nav>
+<p class="nnote">Näidisversioon: osade vahel saab vabalt edasi ja tagasi liikuda, ka ilma vastamata. Tulemust ei hinnata ega saadeta Moodle'isse.</p>
+</header>
+
+<div class="wrap">
+  <main id="main"></main>
+  <aside>
+    <div class="panel">
+      <h3>Punktid</h3>
+      <div id="edenemine"></div>
+    </div>
+  </aside>
+</div>
+
+<script src="generaator.js"></script>
+<script>
+// ——————————————————————————————————————————————————————————
+//  SCORM 1.2 kiht (sama mis paketis veovahendi-valik-scorm-v2_1, kontrollitud Moodle'is)
+// ——————————————————————————————————————————————————————————
+window.SCORM = (function () {
+  let api = null, on = false, nInter = 0;
+  function find(win, d) {
+    try { while (win && d < 10) { if (win.API) return win.API; win = win.parent === win ? null : win.parent; d++; } }
+    catch (e) { }
+    return null;
+  }
+  // NÄIDISVERSIOON: Moodle'iga ühendust ei looda, tulemust ei saadeta ega hinnata.
+  api = null;
+  try {
+    if (api && api.LMSInitialize('') !== 'false') {
+      on = true;
+      const st = api.LMSGetValue('cmi.core.lesson_status');
+      if (!st || st === 'not attempted' || st === 'browsed') api.LMSSetValue('cmi.core.lesson_status', 'incomplete');
+      try { nInter = parseInt(api.LMSGetValue('cmi.interactions._count') || '0', 10) || 0; } catch (e) { nInter = 0; }
+      api.LMSCommit('');
+      window.addEventListener('unload', () => { try { api.LMSFinish(''); } catch (e) {} });
+    }
+  } catch (e) { on = false; }
+  const get = k => { try { return on ? api.LMSGetValue(k) : ''; } catch (e) { return ''; } };
+  const set = (k, v) => { try { if (on) api.LMSSetValue(k, String(v)); } catch (e) {} };
+  return {
+    aktiivne: on,
+    nimi() { return get('cmi.core.student_name'); },
+    id() { return get('cmi.core.student_id'); },
+    loeSeis() { return get('cmi.suspend_data'); },
+    salvestaSeis(s) { if (!on) return; set('cmi.suspend_data', s); set('cmi.core.lesson_location', '1'); try { api.LMSCommit(''); } catch (e) {} },
+    vahetulemus(skoor) { if (!on) return; set('cmi.core.score.raw', skoor); set('cmi.core.score.min', 0); set('cmi.core.score.max', 100); try { api.LMSCommit(''); } catch (e) {} },
+    interaktsioon(id, tyyp, vastus, tulemus) {
+      if (!on) return;
+      const i = nInter++;
+      set(`cmi.interactions.${i}.id`, id);
+      set(`cmi.interactions.${i}.type`, tyyp);
+      set(`cmi.interactions.${i}.student_response`, String(vastus).slice(0, 250));
+      if (tulemus) set(`cmi.interactions.${i}.result`, tulemus);
+    },
+    tulemus(ok, skoor) {
+      if (!on) return;
+      set('cmi.core.score.raw', skoor); set('cmi.core.score.min', 0); set('cmi.core.score.max', 100);
+      set('cmi.core.lesson_status', ok ? 'passed' : 'failed');
+      try { api.LMSCommit(''); } catch (e) {}
+    },
+  };
+})();
+</script>
+
+<script>
+// ——————————————————————————————————————————————————————————
+//  SISU JA SEADED
+// ——————————————————————————————————————————————————————————
+const LÄVEND = 50;
+const HINNE = s => s >= 85 ? 5 : s >= 65 ? 4 : s >= LÄVEND ? 3 : 2;
+const KUUD = ['aprill', 'mai', 'juuni', 'juuli', 'august', 'september'];
+const OSAD = ['Laojuhi kiri', 'Kus ruum kinni on', 'Põhjus ja tarnija kiri', 'Lahendus', 'Seisev kaup ja juhatuse kiri'];
+const EELARVE = 6;
+
+const fmt = (x, d = 0) => {
+  if (x === null || x === undefined || isNaN(x)) return '';
+  const s = Math.abs(x).toFixed(d); let [i, f] = s.split('.');
+  if (i.length > 3) i = i.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  return (x < 0 ? '−' : '') + i + (f ? ',' + f : '');
+};
+const eur = x => fmt(x, 2) + ' €';
+const parseNum = s => {
+  if (s === null || s === undefined) return NaN;
+  const t = String(s).replace(/ /g, '').replace(/\s/g, '').replace(',', '.').replace('%', '').replace('€', '');
+  if (!/^-?\d*\.?\d+$/.test(t)) return NaN;
+  return parseFloat(t);
+};
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const art = n => A.artiklid.find(x => x.nimi === n);
+
+// ——————————————————————————————————————————————————————————
+//  SEIS. Hindeline töö: töö ajal tagasisidet ei anta, iga osa esitatakse üks kord.
+//  NÄITA_TAGASISIDE — kas tulemusleht näitab pärast esitamist õigeid vastuseid ja selgitusi.
+// ——————————————————————————————————————————————————————————
+const NÄITA_TAGASISIDE = true;
+const S = { v: null, osa: 0, f: {}, mc: {}, j: {}, ds: null, memo: '', valmis: false };
+let A = null;
+const VÕTI = 'kompleks-OV2-rada-naidis-v1';
+const NÄIDIS = true;
+
+function salvesta() {
+  // suspend_data piir on 4096 B — sõnumeid ei salvestata, need tehakse taastamisel uuesti
+  const strip = o => { const r = {}; for (const k in o) { const t = { ...o[k] }; delete t.msg; delete t.msgK; r[k] = t; } return r; };
+  const ds = S.ds ? { ...S.ds } : null; if (ds) delete ds.msg;
+  let s = JSON.stringify({ ...S, f: strip(S.f), mc: strip(S.mc), j: strip(S.j), ds });
+  if (s.length >= 4000) s = JSON.stringify({ ...S, f: strip(S.f), mc: strip(S.mc), j: strip(S.j), ds, memo: S.memo.slice(0, 150) });
+  if (window.SCORM.aktiivne) window.SCORM.salvestaSeis(s);
+  else { try { localStorage.setItem(VÕTI, s); } catch (e) {} }
+}
+function taasta() {
+  let s = '';
+  if (window.SCORM.aktiivne) { try { s = window.SCORM.loeSeis(); } catch (e) {} }
+  else { try { s = localStorage.getItem(VÕTI) || ''; } catch (e) {} }
+  if (!s) return false;
+  try { const o = JSON.parse(s); if (o && o.v) { Object.assign(S, o); A = GEN.genereeri(S.v); taastaSõnumid(); return true; } } catch (e) {}
+  return false;
+}
+function taastaSõnumid() {
+  const sõnum = (st, p, nimi) => {
+    if (st.lukus) { if (st.pts >= p) { st.msg = (st.katse === 1 ? 'Õige. +' : 'Õige teisel katsel. +') + fp(st.pts) + ' p'; st.msgK = 'ok'; }
+      else if (st.pts > 0) { st.msg = 'Osaliselt õige. +' + fp(st.pts) + ' p'; st.msgK = 'ok'; } else { st.msg = 'Ei ole õige. 0 p'; st.msgK = 'bad'; } }
+    else if (st.katse) { st.msg = 'Ei ole õige — üks katse veel (pooled punktid).'; st.msgK = 'bad'; }
+  };
+  for (let osa = 1; osa <= 5; osa++) {
+    väljad(osa).forEach(f => { const st = S.f[f.id]; if (st) sõnum(st, f.p); });
+    mcKüsimused(osa).forEach(q => { const st = S.mc[q.id]; if (st) sõnum(st, q.p); });
+    järjestused(osa).forEach(q => { const st = S.j[q.id]; if (st) sõnum(st, q.p); });
+  }
+  if (S.ds && S.ds.lukus) S.ds.msg = 'Päring saadetud. +' + fp(S.ds.pts) + ' p';
+}
+
+// ——————————————————————————————————————————————————————————
+//  ARVUTUSVÄLJAD osade kaupa  {id, silt, abi, vastus, tol, dec, p, alt?}
+//  alt(x) — alternatiivne õige vastus õpilase ENDA varasema vastuse põhjal (ahelviga ei karista kaks korda)
+// ——————————————————————————————————————————————————————————
+const omaVastus = id => { const st = S.f[id]; return st && st.v !== undefined ? parseNum(st.v) : NaN; };
+function väljad(osa) {
+  const a = A; if (!a) return [];
+  if (osa === 2) {
+    const f = a.artiklid.map((x, i) => ({ id: 'kest' + i, silt: x.nimi, abi: 'päeva', vastus: x.kest, tol: 1.01, dec: 0, p: 1 }));
+    f.push({ id: 'osak', silt: 'Kui suure osa kasutusel olevatest alusekohtadest võtavad aeglaselt liikuvad artiklid (varu kestus üle 150 päeva)?', abi: '%, 1 koht; iga artikli alusekohad = saldo ÷ tooteid alusel, ümarda üles (pool alust on ikka üks koht); liida kõigi artiklite kohad kokku ja vaata, kui suure osa neist annavad üle 150 päeva seisjad', vastus: a.osak, tol: 0.6, dec: 1, p: 7 });
+    return f;
+  }
+  if (osa === 3) return [
+    { id: 'saast', silt: 'Allahindluse sääst aastas', abi: '€, 2 kohta', vastus: a.saast, tol: 0.6, dec: 2, p: 3 },
+    { id: 'lisahoiu', silt: 'Lisavaru säilituskulu aastas', abi: '€, 2 kohta; varu väheneb ühtlaselt, seega loeb keskmine lisavaru', vastus: a.lisahoiu, tol: 0.6, dec: 2, p: 4 },
+    { id: 'lisakohad', silt: 'Lisa-alusekohad keskmiselt', abi: 'kohta, ümarda üles', vastus: a.lisakohad, tol: 0.51, dec: 0, p: 3 },
+  ];
+  if (osa === 4) {
+    const X = art(a.X);
+    return [
+      { id: 'eoq', silt: 'Optimaalne ostukogus (EOQ) ehk uus tellimiskogus', abi: 'tk, täisarv', vastus: a.eoq, tol: 1.01, dec: 0, p: 3 },
+      { id: 'ss', silt: 'Reservvaru (SS)', abi: 'tk, täisarv', vastus: a.SS, tol: 1.01, dec: 0, p: 3.5 },
+      { id: 'rop', silt: 'Tellimuspunkt (ROP)', abi: 'tk, täisarv', vastus: a.ROP, tol: 2.01, dec: 0, p: 3.5, alt: () => a.kas + omaVastus('ss') },
+      { id: 'uus', silt: 'Uus keskmine laovaru EOQ-ga', abi: 'tk, täisarv', vastus: a.uus, tol: 2.01, dec: 0, p: 3, alt: () => omaVastus('eoq') / 2 + omaVastus('ss') },
+      { id: 'kohad_enne', silt: 'Alusekohad praegu (keskmine laovaru)', abi: `kohta, üles ümardatud; praegune keskmine laovaru on pool partiist (${fmt(a.Q)} tk) + praegune reservvaru ${fmt(a.R)} tk`, vastus: a.kohad_enne, tol: 0.51, dec: 0, p: 2 },
+      { id: 'kohad_par', silt: 'Alusekohad pärast (uus keskmine laovaru)', abi: 'kohta, üles ümardatud', vastus: a.kohad_par, tol: 0.51, dec: 0, p: 2, alt: () => Math.ceil(omaVastus('uus') / X.tkAl - 1e-9) },
+      { id: 'vabaneb', silt: 'Vabanevad alusekohad', abi: 'kohta', vastus: a.vabaneb, tol: 0.51, dec: 0, p: 2, alt: () => omaVastus('kohad_enne') - omaVastus('kohad_par') },
+      { id: 'ring_enne', silt: 'Ringlussagedus praegu', abi: 'korda aastas, 1 koht', vastus: a.ring_enne, tol: 0.15, dec: 1, p: 3 },
+      { id: 'ring_par', silt: 'Ringlussagedus pärast', abi: 'korda aastas, 1 koht', vastus: a.ring_par, tol: 0.15, dec: 1, p: 3, alt: () => a.D / omaVastus('uus') },
+    ];
+  }
+  if (osa === 5) return [
+    { id: 'k_ah', silt: `Kahju, kui müüme ${fmt(a.ah * 100)} % allahindlusega`, abi: '€, 2 kohta; kahju = soetusväärtus − saadav tulu', vastus: a.k_ah, tol: 1.01, dec: 2, p: 3 },
+    { id: 'k_tag', silt: 'Kahju, kui tagastame tarnijale', abi: '€, 2 kohta', vastus: a.k_tag, tol: 1.01, dec: 2, p: 3 },
+    { id: 'k_maha', silt: 'Kahju, kui kanname maha', abi: '€, 2 kohta', vastus: a.k_maha, tol: 1.01, dec: 2, p: 3 },
+    { id: 'vab_kokku', silt: 'Alusekohti vabaneb kokku (sinu osa 4 vabanevad kohad + seisva kauba alusekohad)', abi: 'kohta', vastus: a.vabaneb_kokku, tol: 0.51, dec: 0, p: 2, alt: () => omaVastus('vabaneb') + a.kohadZ },
+  ];
+  return [];
+}
+
+// ——————————————————————————————————————————————————————————
+//  VALIKKÜSIMUSED  {id, p, k, valikud:[{t, pts, fb}]}  — fb näidatakse ainult tulemuslehel
+// ——————————————————————————————————————————————————————————
+function mcKüsimused(osa) {
+  const a = A; if (!a) return [];
+  if (osa === 1) return [{
+    id: 'k1', p: 5, k: 'Mida sa laojuhile vastad?',
+    valikud: [
+      { t: 'Tellime kohe lisariiulid — kolm riiulirida mahub vist veel ära.', pts: 0, fb: 'Riiulid lahendavad sümptomi, mitte põhjust: kui kaup seisab, täituvad ka uued riiulid.' },
+      { t: 'Peatan kõik tellimused kaheks nädalaks, las ladu tühjeneb.', pts: 0, fb: 'Nii lõpeb otsa just kiiresti liikuv kaup, mida kliendid ootavad. Seisev kaup jääb seisma ka tellimuste peatamisel.' },
+      { t: 'Saada mulle laoprogrammist andmed — vaatan nädala jooksul, kus ruum kinni on ja miks, ja tulen ettepanekuga.', pts: 5, fb: 'Enne meedet diagnoos: ruumipuudusel on alati konkreetsed artiklid ja konkreetne põhjus.' },
+      { t: 'Rendime kõrvalhalli, sellega on mure murtud.', pts: 0, fb: 'Rent on kõige kallim lahendus ja lahendab sama vähe kui riiulid: täis laost saab kaks täis ladu.' },
+    ],
+  }];
+  if (osa === 3) {
+    const partii = a.pohjus === 'partii';
+    return [
+      { id: 'p3', p: 5, k: `Mis on põhjus, miks ${a.X} ladu täidab?`,
+        valikud: [
+          { t: `Tellimiskogus on müügiga võrreldes liiga suur — ${fmt(a.Q)} tk partii on ${fmt(a.Q / a.d)} päeva müüki.`, pts: partii ? 5 : 0, fb: partii ? 'Müük on stabiilne, aga partii katab ligi poole aasta müügi — ladu on täis enne, kui eelmine partii otsa saab.' : 'Partii on suur, aga müük kuude kaupa on poole aastaga ligi poole võrra langenud — partii oli kunagi mõistlik, nüüd mitte enam. Põhjus on nõudluse langus, millele tellimine ei ole reageerinud.' },
+          { t: 'Tellitakse liiga tihti — iga tellimus toob lattu uue koguse.', pts: 0, fb: 'Tihe tellimine hoiab varu väiksena, mitte suurena. Suur varu tekib harvadest ja suurtest tellimustest.' },
+          { t: 'Nõudlus on langenud, aga tellimiskogus on jäänud endiseks.', pts: partii ? 0 : 5, fb: partii ? 'Kuude müük on püsinud ühtlane — põhjus ei ole nõudluses, vaid partii suuruses.' : 'Kuude müük on langenud ligi poole võrra, aga tellitakse endiselt vana koguse järgi.' },
+          { t: 'Reservvaru on põhjendamatult suur.', pts: 1, fb: `Reservvaru (${fmt(a.R)} tk) on suurevõitu, aga see ei seleta ${fmt(a.Q)}-tükiseid partiisid. Peamine põhjus on mujal.` },
+        ] },
+      { id: 'k3', p: 5, k: 'Mida sa tarnijale vastad?',
+        valikud: [
+          { t: 'Võtame pakkumise vastu nagu pakutud — kahekordne partii, allahindlus.', pts: a.tasub ? 2 : 0, fb: a.tasub ? 'Sääst katab küll säilituskulu, aga ladu on täis — kahekordne partii tähendab veel paarkümmend alusekohta. Hinna võib vastu võtta, kauba korraga koju toomise mitte.' : 'Sääst on väiksem kui lisavaru säilituskulu — allahindlus maksab peale. Ja ruumi ei ole.' },
+          { t: 'Võtame allahindluse vastu, aga palume tarnida kahes osas — kogus aastas on sama, laos on korraga pool.', pts: a.tasub ? 5 : 0, fb: a.tasub ? 'Allahindlus põhineb aasta kogusel, mitte sellel, mitu alust korraga laos seisab. Osatarnetega saab hinna kätte ilma ruumi kulutamata.' : 'Osatarned ei muuda arvutust: ka kahes osas tarnitud kahekordne partii tähendab suuremat keskmist laovaru, mille säilituskulu on säästust suurem.' },
+          { t: 'Keeldume — lisavaru säilituskulu on allahindluse säästust suurem.', pts: a.tasub ? 0 : 5, fb: a.tasub ? 'Sääst on säilituskulust suurem — keeldudes jääb raha lauale; küsimus on ainult, kuidas kaup lattu tuua.' : 'Allahindlus kõlab hästi, aga keskmise varu kasv maksab rohkem, kui hind sisse toob.' },
+          { t: 'Võtame vastu, kui tarnija annab 15 %.', pts: 0, fb: 'Enne tuleb teada, millise allahindluse juures tehing tasub — see tuleb arvutusest, mitte kauplemisest.' },
+        ] },
+    ];
+  }
+  if (osa === 5) {
+    const od = a.odavaim;
+    return [
+      { id: 'k5', p: 3, k: 'Mida sa müügijuhile vastad?',
+        valikud: [
+          { t: `Müüme ${fmt(a.ah * 100)} % allahindlusega välja — see on kõige väiksem kahju.`, pts: od === 'allahindlus' ? 3 : 0, fb: od === 'allahindlus' ? 'Allahindlusega müük toob osa raha tagasi ja vabastab kohad; seisma jättes kahju ainult kasvab.' : 'Kulude võrdluses ei ole allahindlusega müük sinu arvude juures odavaim võimalus.' },
+          { t: 'Tagastame tarnijale — see on kõige väiksem kahju.', pts: od === 'tagastus' ? 3 : 0, fb: od === 'tagastus' ? 'Tarnija hüvitab suure osa soetushinnast; tagasivedu on väike kulu selle kõrval, mida seisev kaup laos maksab.' : 'Kulude võrdluses ei ole tagastus sinu arvude juures odavaim võimalus.' },
+          { t: 'Kanname maha — vähemalt saab ruumi.', pts: 0, fb: 'Ruumi saab küll, aga see on kõige kallim viis. Enne mahakandmist on alati kaks odavamat võimalust.' },
+          { t: 'Jätame seisma, nagu müügijuht palub — äkki klient küsib.', pts: 0, fb: 'Seisev kaup ei ole tasuta: see võtab alusekohti, mida on puudu, ja iga aasta laos kahandab selle väärtust.' },
+        ] },
+      { id: 'r5', p: 3, k: `Mida sa juhatusele vastad kõrvalhalli kohta (${fmt(a.rent)} € kuus)?`,
+        valikud: [
+          { t: 'Ei võta: tellimiskoguse ja seisva kauba korrastamisega vabaneb rohkem kohti, kui puudu on — ka uue tootegrupi jaoks jätkub.', pts: a.rent_vaja ? 0 : 3, fb: a.rent_vaja ? 'Vabanevaid kohti on vähem kui puudujääk pluss uue tootegrupi vajadus. Korrastamine on vajalik, aga sellest üksi ei piisa.' : 'Rent oleks kulu probleemile, mis laheneb oma lao korrastamisega.' },
+          { t: 'Võtame: ka pärast korrastamist jääb kohti puudu, kui uus tootegrupp lisandub — aga läheme läbirääkimistesse väiksema pinna või lühema lepinguga.', pts: a.rent_vaja ? 3 : 0, fb: a.rent_vaja ? 'Korrastamine katab osa vajadusest, ülejäänu tuleb kuskilt võtta — aga mitte rohkem kui vaja.' : 'Vabanevaid kohti on rohkem kui vajadus — rent ei ole vajalik.' },
+          { t: 'Võtame kohe täies mahus — ruumi ei ole kunagi liiga palju.', pts: 0, fb: `Ruumi on alati „liiga palju", kui see maksab ${fmt(a.rent)} € kuus. Laopind on kulu, mitte vara.` },
+          { t: 'Ei võta ja jätame kõik nii, nagu on — küll mahub.', pts: 0, fb: 'Kolm nädalat järjest ei mahtunud. Midagi peab muutuma — kas tellimine või pind.' },
+        ] },
+    ];
+  }
+  return [];
+}
+
+// ——————————————————————————————————————————————————————————
+//  JÄRJESTAMISED  {id, p, pealkiri, lead, items:[{k, t}], oige:[k...]}
+// ——————————————————————————————————————————————————————————
+function järjestused(osa) {
+  const a = A; if (!a) return [];
+  if (osa === 1) return [{ id: 'j1', p: 5, pealkiri: 'Mis järjekorras sa ruumipuuduse lahendad?', lead: 'Need on viis sammu, mille sa selles ülesandes läbi teed — igaüks vastab ühele küsimusele: mis andmed? kus on probleem? miks? mida teha? kas see toimib? Lohista read (või kasuta nooli ▲▼) õigesse järjekorda: 1. rida = see, mida teed kõige esimesena, 5. rida = see, millega lõpetad.',
+    items: SAMMUD_OIGE.map((t, i) => ({ k: 's' + i, t })), oige: SAMMUD_OIGE.map((t, i) => 's' + i) }];
+  if (osa === 2) return [{ id: 'j2', p: 5, pealkiri: 'Järjesta artiklid laoväärtuse järgi', lead: 'Laojuht kurtis, et ladu on raha täis. Arvuta iga artikli laoväärtus (saldo × ostuhind) ja lohista read nii, et kõige rohkem raha siduv artikkel on ülal.',
+    items: a.artiklid.map(x => ({ k: x.nimi, t: x.nimi })), oige: a.jarj_raha }];
+  if (osa === 5) {
+    const silt = { allahindlus: `Müük ${fmt(a.ah * 100)} % allahindlusega`, tagastus: 'Tagastus tarnijale', mahakandmine: 'Mahakandmine' };
+    return [{ id: 'j5', p: 3, pealkiri: 'Järjesta võimalused kahju järgi', lead: 'Kõige väiksem kahju ülal.', items: ['allahindlus', 'tagastus', 'mahakandmine'].map(k => ({ k, t: silt[k] })), oige: a.kj }];
+  }
+  return [];
+}
+
+// ——————————————————————————————————————————————————————————
+//  PUNKTID
+// ——————————————————————————————————————————————————————————
+function osaMax(osa) {
+  let m = väljad(osa).reduce((s, f) => s + f.p, 0) + mcKüsimused(osa).reduce((s, q) => s + q.p, 0) + järjestused(osa).reduce((s, q) => s + q.p, 0);
+  if (osa === 1) m += 5;
+  return m;
+}
+function osaPunktid(osa) {
+  let s = väljad(osa).reduce((t, f) => t + ((S.f[f.id] && S.f[f.id].pts) || 0), 0);
+  mcKüsimused(osa).forEach(q => { if (S.mc[q.id]) s += S.mc[q.id].pts || 0; });
+  järjestused(osa).forEach(q => { if (S.j[q.id]) s += S.j[q.id].pts || 0; });
+  if (osa === 1 && S.ds) s += S.ds.pts || 0;
+  return Math.round(s * 100) / 100;
+}
+function skoor() { let s = 0; for (let o = 1; o <= 5; o++) s += osaPunktid(o); return Math.round(s * 10) / 10; }
+const fp = x => fmt(x, Number.isInteger(x) ? 0 : (Math.round(x * 10) === x * 10 ? 1 : 2));
+
+// ——————————————————————————————————————————————————————————
+//  UI ABILISED
+// ——————————————————————————————————————————————————————————
+const main = document.getElementById('main');
+const el = h => { const d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstElementChild; };
+
+const osaKatse = osa => (väljad(osa).some(f => S.f[f.id] && S.f[f.id].katse) || mcKüsimused(osa).some(q => S.mc[q.id] && S.mc[q.id].katse) || järjestused(osa).some(q => S.j[q.id] && S.j[q.id].katse) || (osa === 1 && S.ds && S.ds.lukus)) ? 1 : 0;
+function paneel() {
+  const box = document.getElementById('edenemine');
+  box.innerHTML = (A ? `<div class="row"><dt>Andmestik</dt><dd>ID ${esc(S.v)}</dd></div>` : '') +
+    `<div class="parts" style="margin-top:8px">${OSAD.map((n, i) => { const o = i + 1; const max = A ? osaMax(o) : [15, 20, 20, 25, 20][i];
+      const tehtud = A && osaLukus(o); const alanud = A && (tehtud || osaKatse(o) > 0);
+      return `<div class="pr${S.osa === o ? ' cur' : ''}"><span>${o}. ${n}${tehtud ? ' ✓' : ''}</span><span>${alanud ? fp(osaPunktid(o)) + ' / ' + fp(max) : '– / ' + fp(max)}</span></div>`; }).join('')}</div>
+    <div class="sc"><span>Kokku</span><b>${fp(A ? skoor() : 0)} / 100</b></div>`;
+  document.getElementById('clock').textContent = S.osa >= 6 ? 'Tulemus' : (S.osa === 0 ? 'Olukord' : 'Osa ' + S.osa + ' / 5');
+  navRiba();
+}
+const NAV = ['Olukord', '1 · Laojuhi kiri', '2 · Kus ruum kinni on', '3 · Põhjus ja tarnija kiri', '4 · Lahendus', '5 · Seisev kaup', 'Tulemus ja õiged vastused'];
+function navRiba() {
+  const nav = document.getElementById('nnav'); if (!nav) return;
+  const k = S.osa;
+  nav.innerHTML = `<button type="button" data-n="${k - 1}" ${k <= 0 ? 'disabled' : ''}>← Eelmine</button>` +
+    NAV.map((n, i) => `<button type="button" data-n="${i}" class="${i === k ? 'cur' : ''}" ${i === k ? 'aria-current="step"' : ''}>${n}</button>`).join('') +
+    `<span class="sp"></span><button type="button" data-n="${k + 1}" ${k >= 6 ? 'disabled' : ''}>Järgmine →</button>`;
+  nav.querySelectorAll('button').forEach(b => b.onclick = () => mine(+b.dataset.n));
+}
+// vaba liikumine: pooleli sisestused jäävad meelde, vastamata osa võib vahele jätta
+function mine(n) {
+  n = Math.max(0, Math.min(6, n));
+  if (S.osa >= 1 && S.osa <= 5 && A) { try { loeVäljadVaikselt(S.osa); } catch (e) {} }
+  if (n > 0 && !A) {
+    const sv = document.getElementById('seed'); const seed = (sv && sv.value.trim()) || S.v || String(Math.floor(Math.random() * 900) + 100);
+    S.v = seed; A = GEN.genereeri(S.v);
+  }
+  S.osa = n; salvesta(); ekraan(n);
+}
+function näita(html) { main.innerHTML = ''; main.appendChild(el(html)); paneel(); window.scrollTo(0, 0); }
+
+// —— arvutusväljad: 2 katset; vale vastus märgitakse punaseks (vihjet ega õiget väärtust ei näidata) ——
+function väliHTML(f) {
+  const st = S.f[f.id] || {};
+  return `<div class="f ${klass(st)}" id="f-${f.id}">
+    <div class="lbl">${esc(f.silt)}${f.abi ? `<small>${esc(f.abi)}</small>` : ''}</div>
+    <div><input type="text" inputmode="decimal" autocomplete="off" data-id="${f.id}" value="${st.v !== undefined ? esc(st.v) : ''}" ${st.lukus ? 'disabled' : ''}></div>
+    <div class="msg ${st.msgK || ''}" id="m-${f.id}">${st.msg || ''}</div>
+  </div>`;
+}
+function klass(st) { if (!st.lukus) return st.katse ? 'bad' : ''; return st.pts >= st.max ? 'ok' : (st.pts > 0 ? 'half' : 'bad'); }
+function uuendaVäli(f) {
+  const st = S.f[f.id] || {}; const box = document.getElementById('f-' + f.id); if (!box) return;
+  box.className = 'f ' + klass(st); box.querySelector('input').disabled = !!st.lukus;
+  const m = document.getElementById('m-' + f.id); m.className = 'msg ' + (st.msgK || ''); m.innerHTML = st.msg || '';
+}
+function loeVäljadVaikselt(osa) {
+  väljad(osa).forEach(f => { const st = S.f[f.id] || (S.f[f.id] = { pts: 0, max: f.p, katse: 0, lukus: false }); if (st.lukus) return; const box = document.getElementById('f-' + f.id); if (box) st.v = box.querySelector('input').value.trim(); });
+}
+function hindaVäljad(osa) {
+  väljad(osa).forEach(f => {
+    const st = S.f[f.id]; if (st.lukus) return;
+    const x = parseNum(st.v); st.katse++;
+    let õige = Math.abs(x - f.vastus) <= f.tol; st.alt = false;
+    if (!õige && f.alt) { const alt = f.alt(); if (!isNaN(alt) && Math.abs(x - alt) <= f.tol) { õige = true; st.alt = true; } }
+    window.SCORM.interaktsioon(`o${osa}_${f.id}`, 'numeric', fmt(x, f.dec), õige ? 'correct' : 'wrong');
+    if (õige) { st.pts = st.katse === 1 ? f.p : f.p / 2; st.lukus = true; st.ok = true; st.msg = st.katse === 1 ? `Õige. +${fp(f.p)} p` : `Õige teisel katsel. +${fp(f.p / 2)} p`; st.msgK = 'ok'; }
+    else if (st.katse >= 2) { st.pts = 0; st.lukus = true; st.ok = false; st.msg = 'Ei ole õige. 0 p'; st.msgK = 'bad'; }
+    else { st.msg = 'Ei ole õige — üks katse veel (pooled punktid).'; st.msgK = 'bad'; }
+    uuendaVäli(f);
+  });
+}
+
+// —— valikküsimus: 2 katset; vale valik lukustub punaselt, teisel katsel pooled punktid ——
+function mcHTML(mc) {
+  const st = S.mc[mc.id] || {};
+  const proovitud = st.proovitud || [];
+  return `<div class="blokk" id="mc-${mc.id}"><p class="step">Vastus · ${fp(mc.p)} p</p><h3>${esc(mc.k)}</h3>
+    <div class="opts">${mc.valikud.map((o, i) => `<button class="opt ${st.lukus ? (st.v === i ? (st.pts >= mc.p ? 'right' : (st.pts > 0 ? 'half' : 'wrong')) : (proovitud.includes(i) ? 'wrong' : '')) : (st.v === i ? 'sel' : (proovitud.includes(i) ? 'wrong' : ''))}" data-i="${i}" ${st.lukus || proovitud.includes(i) ? 'disabled' : ''}>${esc(o.t)}</button>`).join('')}</div>
+    <div class="msg ${st.msgK || ''}" id="mcm-${mc.id}" style="font-size:12.5px">${st.msg || ''}</div></div>`;
+}
+function mcSeo(mc) {
+  const box = document.getElementById('mc-' + mc.id); if (!box) return;
+  const st = S.mc[mc.id] || (S.mc[mc.id] = { v: null, pts: 0, max: mc.p, katse: 0, lukus: false, proovitud: [] });
+  box.querySelectorAll('button.opt').forEach(b => b.onclick = () => {
+    if (st.lukus) return;
+    st.v = +b.dataset.i; box.querySelectorAll('button.opt').forEach(x => { if (!st.proovitud.includes(+x.dataset.i)) x.classList.toggle('sel', +x.dataset.i === st.v); });
+    salvesta(); uuendaEsita();
+  });
+}
+function hindaMc(osa) {
+  mcKüsimused(osa).forEach(mc => {
+    const st = S.mc[mc.id]; if (st.lukus) return;
+    const o = mc.valikud[st.v]; st.katse++;
+    window.SCORM.interaktsioon(`o${osa}_${mc.id}`, 'choice', String(st.v + 1), o.pts >= mc.p ? 'correct' : 'wrong');
+    const m = document.getElementById('mcm-' + mc.id); const btn = document.querySelector(`#mc-${mc.id} button.opt[data-i="${st.v}"]`);
+    if (o.pts >= mc.p) { st.pts = st.katse === 1 ? mc.p : mc.p / 2; st.lukus = true; st.ok = true; st.msg = st.katse === 1 ? `Õige. +${fp(mc.p)} p` : `Õige teisel katsel. +${fp(mc.p / 2)} p`; st.msgK = 'ok'; btn.classList.remove('sel'); btn.classList.add('right'); }
+    else if (o.pts > 0) { st.pts = st.katse === 1 ? o.pts : o.pts / 2; st.lukus = true; st.ok = false; st.msg = `Osaliselt õige. +${fp(st.pts)} p`; st.msgK = 'ok'; btn.classList.remove('sel'); btn.classList.add('half'); }
+    else if (st.katse >= 2) { st.pts = 0; st.lukus = true; st.ok = false; st.msg = 'Ei ole õige. 0 p'; st.msgK = 'bad'; btn.classList.remove('sel'); btn.classList.add('wrong'); }
+    else { st.proovitud.push(st.v); st.v = null; st.msg = 'Ei ole õige — üks katse veel (pooled punktid).'; st.msgK = 'bad'; btn.classList.remove('sel'); btn.classList.add('wrong'); btn.disabled = true; }
+    if (st.lukus) document.querySelectorAll(`#mc-${mc.id} button.opt`).forEach(x => x.disabled = true);
+    m.className = 'msg ' + st.msgK; m.textContent = st.msg;
+  });
+}
+
+// —— andmete valik (osa 1): valid EELARVE andmestikku, üks katse ——
+function dsHTML() {
+  const sel = S.ds ? S.ds.sel : [];
+  return `<div class="blokk" id="ds"><p class="step">Andmete päring · 5 p</p><h3>Millised andmed sa laojuhilt küsid?</h3>
+    <p class="lead">Laojuhil on aega saata <b>kuus</b> andmestikku kaheteistkümnest. Vali need, mida on ruumipuuduse põhjuse leidmiseks ja lahenduse arvutamiseks päriselt vaja. (Üks katse.)</p>
+    <div class="dsel">${ANDMESTIKUD.map((x, i) => `<button class="ds ${sel.includes(i) ? 'sel' : ''}" data-i="${i}" ${S.ds && S.ds.lukus ? 'disabled' : ''}>${esc(x[0])}</button>`).join('')}</div>
+    <div class="act"><span class="note" id="dsnote">${S.ds && S.ds.lukus ? S.ds.msg : 'valitud ' + sel.length + ' / ' + EELARVE}</span></div></div>`;
+}
+function dsSeo() {
+  const box = document.getElementById('ds'); if (!box) return;
+  if (!S.ds) S.ds = { sel: [], pts: 0, max: 5, lukus: false };
+  const btns = [...box.querySelectorAll('button.ds')]; const note = document.getElementById('dsnote');
+  btns.forEach(b => b.onclick = () => {
+    if (S.ds.lukus) return;
+    const i = +b.dataset.i;
+    if (S.ds.sel.includes(i)) S.ds.sel = S.ds.sel.filter(x => x !== i);
+    else if (S.ds.sel.length < EELARVE) S.ds.sel.push(i);
+    btns.forEach(x => x.classList.toggle('sel', S.ds.sel.includes(+x.dataset.i)));
+    note.textContent = `valitud ${S.ds.sel.length} / ${EELARVE}`; salvesta(); uuendaEsita();
+  });
+}
+function hindaDs() {
+  if (S.ds.lukus) return;
+  const õigeid = S.ds.sel.filter(i => ANDMESTIKUD[i][1]).length;
+  S.ds.pts = Math.round(5 * õigeid / EELARVE * 100) / 100; S.ds.ok = õigeid === EELARVE; S.ds.lukus = true;
+  S.ds.msg = `Päring saadetud. +${fp(S.ds.pts)} p`;
+  window.SCORM.interaktsioon('o1_andmed', 'choice', S.ds.sel.map(i => i + 1).join(','), S.ds.ok ? 'correct' : 'wrong');
+  document.querySelectorAll('#ds button.ds').forEach(b => b.disabled = true); document.getElementById('dsnote').textContent = S.ds.msg;
+}
+
+// —— järjestamine: lohistamine (pointer events) + nooled; 2 katset, valed positsioonid punaseks ——
+function segatud(items, seed) {
+  const arr = items.slice(); let s = seed;
+  for (let i = arr.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; const j = Math.floor(s / 233280 * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+  return arr;
+}
+function jHTML(q) {
+  const st = S.j[q.id] || {};
+  const seed = (GEN.hash(S.v) % 100000 + q.id.charCodeAt(1) * 31) % 1000 + 7;
+  let ord = st.ord || segatud(q.items.map(x => x.k), seed);
+  if (!st.ord && ord.join('|') === q.oige.join('|')) ord = ord.slice(1).concat(ord[0]);
+  const byK = Object.fromEntries(q.items.map(x => [x.k, x.t]));
+  return `<div class="blokk" id="j-${q.id}"><p class="step">Järjestamine · ${fp(q.p)} p</p><h3>${esc(q.pealkiri)}</h3><p class="lead">${esc(q.lead)}</p>
+    <ol class="sort ${st.lukus ? 'locked' : ''}" id="jl-${q.id}">${ord.map((k, i) => `<li data-k="${esc(k)}" class="${st.katse && !st.lukus ? (k === q.oige[i] ? 'okpos' : 'badpos') : (st.lukus ? (st.pts > 0 ? 'okpos' : (k === q.oige[i] ? 'okpos' : 'badpos')) : '')}"><span class="nr"></span><span class="grip" title="Lohista">⠿</span><span class="txt">${esc(byK[k])}</span><span class="mv"><button type="button" data-d="-1" aria-label="üles">▲</button><button type="button" data-d="1" aria-label="alla">▼</button></span></li>`).join('')}</ol>
+    <div class="msg ${st.msgK || ''}" id="jm-${q.id}" style="font-size:12.5px">${st.msg || ''}</div></div>`;
+}
+function jSeo(q) {
+  const ol = document.getElementById('jl-' + q.id); if (!ol) return;
+  const st = S.j[q.id] || (S.j[q.id] = { ord: null, pts: 0, max: q.p, katse: 0, lukus: false });
+  const nummerda = () => [...ol.children].forEach((li, i) => li.querySelector('.nr').textContent = (i + 1) + '.');
+  const salvestaOrd = () => { st.ord = [...ol.children].map(li => li.dataset.k); salvesta(); };
+  nummerda(); salvestaOrd();
+  ol.querySelectorAll('.mv button').forEach(b => b.onclick = () => {
+    if (st.lukus) return;
+    const li = b.closest('li'); const d = +b.dataset.d;
+    if (d < 0 && li.previousElementSibling) ol.insertBefore(li, li.previousElementSibling);
+    if (d > 0 && li.nextElementSibling) ol.insertBefore(li.nextElementSibling, li);
+    nummerda(); salvestaOrd();
+  });
+  let drag = null;
+  const liigu = e => {
+    if (!drag) return;
+    const y = e.clientY;
+    for (const other of ol.children) {
+      if (other === drag) continue;
+      const r = other.getBoundingClientRect();
+      if (y > r.top && y < r.bottom) {
+        const before = y < r.top + r.height / 2;
+        if (before && other.previousElementSibling !== drag) ol.insertBefore(drag, other);
+        else if (!before && other.nextElementSibling !== drag) ol.insertBefore(drag, other.nextElementSibling);
+        nummerda(); break;
+      }
+    }
+    e.preventDefault();
+  };
+  const lõpeta = () => { if (!drag) return; drag.classList.remove('dragging'); drag = null; salvestaOrd();
+    document.removeEventListener('pointermove', liigu); document.removeEventListener('pointerup', lõpeta); document.removeEventListener('pointercancel', lõpeta); };
+  ol.querySelectorAll('li').forEach(li => li.addEventListener('pointerdown', e => {
+    if (st.lukus || e.target.closest('.mv') || e.button > 0) return;
+    drag = li; li.classList.add('dragging'); e.preventDefault();
+    document.addEventListener('pointermove', liigu, { passive: false }); document.addEventListener('pointerup', lõpeta); document.addEventListener('pointercancel', lõpeta);
+  }));
+}
+function hindaJ(osa) {
+  järjestused(osa).forEach(q => {
+    const st = S.j[q.id]; if (st.lukus) return;
+    const ol = document.getElementById('jl-' + q.id); const ord = st.ord; st.katse++;
+    const õige = ord.join('|') === q.oige.join('|');
+    window.SCORM.interaktsioon(`o${osa}_${q.id}`, 'sequencing', ord.join(','), õige ? 'correct' : 'wrong');
+    [...ol.children].forEach((li, i) => { li.classList.remove('okpos', 'badpos'); li.classList.add(ord[i] === q.oige[i] ? 'okpos' : 'badpos'); });
+    if (õige) { st.pts = st.katse === 1 ? q.p : q.p / 2; st.lukus = true; st.ok = true; st.msg = st.katse === 1 ? `Õige järjestus. +${fp(q.p)} p` : `Õige teisel katsel. +${fp(q.p / 2)} p`; st.msgK = 'ok'; }
+    else if (st.katse >= 2) { st.pts = 0; st.lukus = true; st.ok = false; st.msg = 'Ei ole õige. 0 p'; st.msgK = 'bad'; }
+    else { const n = ord.filter((k, i) => k !== q.oige[i]).length; st.msg = `Ei ole õige — vales kohas on ${n} rida (punased). Üks katse veel (pooled punktid).`; st.msgK = 'bad'; }
+    if (st.lukus) ol.classList.add('locked');
+    const m = document.getElementById('jm-' + q.id); m.className = 'msg ' + st.msgK; m.textContent = st.msg;
+  });
+}
+
+function kiriHTML(kellelt, aeg, read) {
+  return `<div class="mail"><div class="from">${esc(kellelt)} · ${esc(aeg)}</div>${read.map(r => `<p>${r}</p>`).join('')}</div>`;
+}
+function osaPäis(osa, pealkiri, lead) { return `<p class="step">Osa ${osa} / 5 · ${fp(osaMax(osa))} p</p><h2>${pealkiri}</h2><p class="lead">${lead}</p>`; }
+function esitaRiba(nupp) {
+  return `<div class="act"><button class="go" id="esita">${nupp} →</button><button class="go ghost" id="tyhista" style="display:none">Tühista</button><span class="note" id="esitanote"></span></div>`;
+}
+function osaLukus(osa) {
+  return väljad(osa).every(f => S.f[f.id] && S.f[f.id].lukus) && mcKüsimused(osa).every(q => S.mc[q.id] && S.mc[q.id].lukus)
+    && järjestused(osa).every(q => S.j[q.id] && S.j[q.id].lukus) && (osa !== 1 || (S.ds && S.ds.lukus));
+}
+function puudu(osa) {
+  const p = [];
+  väljad(osa).forEach(f => { const st = S.f[f.id]; if (st && st.lukus) return; if (!st || st.v === undefined || st.v === '' || isNaN(parseNum(st.v))) p.push('väli „' + f.silt + '"'); });
+  mcKüsimused(osa).forEach(q => { const st = S.mc[q.id]; if (st && st.lukus) return; if (!st || st.v === null || st.v === undefined) p.push('vastus „' + q.k + '"'); });
+  if (osa === 1 && !(S.ds && S.ds.lukus) && (!S.ds || S.ds.sel.length < EELARVE)) p.push('andmete päring (' + EELARVE + ' andmestikku)');
+  if (osa === 5 && S.memo.trim().length < 20) p.push('memo juhatusele');
+  return p;
+}
+function uuendaEsita() {
+  const n = document.getElementById('esita'); const note = document.getElementById('esitanote'); if (!n) return;
+  const osa = S.osa; loeVäljadVaikselt(osa);
+  const p = puudu(osa); n.disabled = p.length > 0;
+  const teine = väljad(osa).some(f => S.f[f.id] && S.f[f.id].katse) || mcKüsimused(osa).some(q => S.mc[q.id] && S.mc[q.id].katse) || järjestused(osa).some(q => S.j[q.id] && S.j[q.id].katse);
+  note.textContent = p.length ? 'Puudu: ' + p.slice(0, 3).join('; ') + (p.length > 3 ? ' …' : '') : (teine ? 'Paranda punased vastused ja esita uuesti — teisel katsel pooled punktid.' : 'Kõik täidetud. Esitamisel kontrollitakse vastused: õiged lukustuvad, valesid saab veel ühe korra parandada.');
+}
+function seo(osa, järgmine) {
+  mcKüsimused(osa).forEach(q => mcSeo(q));
+  järjestused(osa).forEach(q => jSeo(q));
+  if (osa === 1) dsSeo();
+  const inputs = Array.from(main.querySelectorAll('.f input[type=text]'));
+  inputs.forEach((inp, i) => {
+    inp.addEventListener('input', () => uuendaEsita());
+    inp.addEventListener('change', () => { loeVäljadVaikselt(osa); salvesta(); });
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const nxt = inputs.slice(i + 1).find(x => !x.disabled); if (nxt) nxt.focus(); } });
+  });
+  const eb = document.getElementById('esita'), tb = document.getElementById('tyhista'), note = document.getElementById('esitanote');
+  let kinnita = false; const nuppTekst = eb.textContent;
+  tb.onclick = () => { kinnita = false; eb.textContent = nuppTekst; tb.style.display = 'none'; uuendaEsita(); };
+  eb.onclick = () => {
+    loeVäljadVaikselt(osa);
+    if (puudu(osa).length) { uuendaEsita(); return; }
+    if (!kinnita) { kinnita = true; eb.textContent = 'Jah, esitan'; tb.style.display = 'inline-block'; note.textContent = 'Vastused kontrollitakse: õiged lukustuvad, valed saavad veel ühe katse. Vajuta kinnituseks uuesti.'; return; }
+    kinnita = false; eb.textContent = nuppTekst; tb.style.display = 'none';
+    hindaVäljad(osa); hindaMc(osa); hindaJ(osa); if (osa === 1) hindaDs();
+    salvesta(); paneel(); window.SCORM.vahetulemus(skoor());
+    if (osaLukus(osa)) { S.osa = osa + 1; salvesta(); järgmine(); }
+    else { uuendaEsita(); const esimene = main.querySelector('.f.bad input:not([disabled]), li.badpos, button.opt.wrong'); if (esimene) esimene.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  };
+  if (osaLukus(osa)) { eb.textContent = osa < 5 ? 'Osa on esitatud · järgmine osa →' : 'Töö on esitatud · vaata tulemust →'; eb.disabled = false; note.textContent = 'Selle osa vastused on kontrollitud ja lukus. „Alusta otsast“ tühjendab kõik vastused.'; eb.onclick = () => mine(osa + 1); return; }
+  uuendaEsita();
+}
+function ekraan(osa) { return [ekraan0, ekraan1, ekraan2, ekraan3, ekraan4, ekraan5, lõpp][osa](); }
+
+// ——————————————————————————————————————————————————————————
+//  EKRAANID
+// ——————————————————————————————————————————————————————————
+function ekraan0() {
+  const nimi = window.SCORM.nimi();
+  // Moodle'is on andmestiku seeme kasutaja ID (cmi.core.student_id); kui seda pole, siis nimi
+  const moodleId = window.SCORM.aktiivne ? (String(window.SCORM.id() || '').trim() || String(nimi || '').trim()) : '';
+  näita(`
+  <div class="card">
+    <p class="step">Olukord</p>
+    <h2>Rada OÜ — matkatarvete hulgimüüja Tartus</h2>
+    <p class="lead">Rada OÜ varustab matkatarvetega poode Eestis, Lätis ja Leedus. Sa oled ostuspetsialist. Töö on individuaalne — arvutad, põhjendad ja vastad kirjadele ise.</p>
+    <p>Ladu on olnud nädalaid täis, aga tähtsat kaupa tuleb ikka puudu. Viie osa jooksul tulevad sulle kirjad laojuhilt, tarnijalt, müügijuhilt ja juhatuselt. Igaüks ootab vastust — ja vastus peab tuginema arvutusele, mitte tundele.</p>
+    <p class="small">See on <b>hindeline töö</b>: kokku 100 punkti, lävend ${LÄVEND}; hinne 85–100 → 5 · 65–84 → 4 · ${LÄVEND}–64 → 3. Igal vastusel on <b>kaks katset</b>: osa esitamisel kontrollitakse vastused — õiged lukustuvad (täispunktid), valed märgitakse punaseks ja neid saab veel korra parandada (pooled punktid). Vihjeid ega õigeid vastuseid töö ajal ei näidata; need tulevad tulemuslehel pärast viimase osa esitamist. Päris töös pärast osa lõplikku esitamist selle juurde tagasi ei saa; <b>selles näidisversioonis saab osade vahel vabalt liikuda</b> ülemise riba nuppudega. Kõik õppematerjalid, kalkulaator ja Excel on lubatud. Seis salvestub — võid akna sulgeda ja hiljem jätkata.</p>
+    <div class="pn">
+      <div><label>Sinu nimi</label><input type="text" id="oma" value="${esc(nimi || '')}" ${nimi ? 'disabled' : ''} placeholder="Ees- ja perekonnanimi"></div>
+      ${moodleId ? `<div><label>Sinu andmestik</label><input type="text" id="seed" value="ID ${esc(moodleId)}" disabled></div>`
+                 : `<div><label>Proovi-ID (näidises vabalt valitav — Moodle'is tuleb see õpilase kontolt)</label><input type="text" id="seed" value="${esc(S.v || String(Math.floor(Math.random() * 900) + 100))}"></div>`}
+    </div>
+    <p class="small">Proovi: kirjuta teine proovi-ID ja vajuta „Alustan“ — arvud muutuvad ja senised vastused tühjenevad. Iga õpilane saab oma arvud: andmestik arvutatakse sinu Moodle'i konto ID põhjal ja on ainult sinu oma. Lahenduskäik on kõigil sama, arvud mitte.</p>
+    <div class="act"><button class="go" id="alga">Alustan →</button><span class="note" id="alganote"></span></div>
+  </div>`);
+  document.getElementById('alga').onclick = () => {
+    const note = document.getElementById('alganote');
+    const seed = moodleId || document.getElementById('seed').value.trim();
+    if (!seed) { note.textContent = 'Kirjuta proovi-ID.'; return; }
+    if (seed !== S.v) { S.f = {}; S.mc = {}; S.j = {}; S.ds = null; S.memo = ''; }
+    S.v = seed; A = GEN.genereeri(S.v); S.osa = 1;
+    salvesta(); ekraan(1);
+  };
+}
+
+// —— Osa 1 ——
+function ekraan1() {
+  const mc = mcKüsimused(1)[0]; const j = järjestused(1)[0];
+  näita(`<div><div class="card">
+    ${osaPäis(1, 'Laojuhi kiri', 'Esmaspäeva hommik. Esimene kiri on postkastis.')}
+    ${kiriHTML('Laojuht Margus', 'esmaspäev 7.52', ['„Kolmas nädal järjest ei mahu saabuv kaup ära. Täna seisis Leedu auto kaks tundi õues, kuni me vahekäiku kohta tegime. Samas helistas Pärnu pood, et veefiltrit pole kolmandat nädalat. Teeme midagi?"'])}
+    ${mcHTML(mc)}
+    ${jHTML(j)}
+    ${dsHTML()}
+    ${esitaRiba('Esita osa 1')}
+  </div></div>`);
+  seo(1, () => ekraan(2));
+}
+
+// —— Osa 2 ——
+function ekraan2() {
+  const fs = väljad(2); const j = järjestused(2)[0];
+  const read = A.artiklid.map((x, i) => `<tr><td>${esc(x.nimi)}</td><td class="n">${fmt(x.saldo)}</td><td class="n">${fmt(x.d, 1)}</td><td class="n">${fmt(x.hind, 2)} €</td><td class="n">${fmt(x.tkAl)}</td><td>${väliHTML(fs[i])}</td></tr>`).join('');
+  näita(`<div><div class="card">
+    ${osaPäis(2, 'Kus ruum kinni on?', `Laojuhi andmed on käes. Laos on <b>${fmt(A.kohti)} alusekohta</b>. Vaata sortimenti kolmest küljest: kui kaua kaup seisab, kui palju raha ta seob ja kui palju ruumi ta võtab.`)}
+    ${kiriHTML('Laojuht Margus', 'teisipäev 9.10', ['„Siin on laoprogrammi väljavõte. Päevamüük on viimase kolme kuu keskmine. Iga artikkel seisab oma alustel — pool alust võtab ikka terve koha."'])}
+    <div class="tblscroll"><table class="t"><tr><th>Artikkel</th><th class="n">Laosaldo (tk)</th><th class="n">Päevamüük (tk/päev)</th><th class="n">Ostuhind</th><th class="n">Tooteid alusel</th><th>Varu kestus (päeva, täisarv)</th></tr>${read}</table></div>
+    <div class="note-box">Varu kestus näitab, mitmeks päevaks praegusest saldost praeguse müügitempo juures jätkub — see ütleb, kui aeglaselt kaup liigub, mitte kui palju ruumi ta võtab. Arvuta kestus iga artikli kohta ja sisesta tabelisse (1 p rida).</div>
+    ${jHTML(j)}
+    <div class="blokk"><h3>Ruum: kes hoiab alusekohti kinni?</h3><p class="lead">Kestus ütleb, kui kaua kaup seisab; ruumi võtavad alusekohad. Laojuhi küsimusele vastab nende kombinatsioon: kui suure osa kohtadest hoiab kinni kaup, mis liigub aeglaselt (varu kestus üle 150 päeva ehk ligi pool aastat)?</p>
+    <div class="fields">${väliHTML(fs[8])}</div></div>
+    ${esitaRiba('Esita osa 2')}
+  </div></div>`);
+  seo(2, () => ekraan(3));
+}
+
+// —— Osa 3 ——
+function ekraan3() {
+  const X = art(A.X); const [p3, k3] = mcKüsimused(3); const fs = väljad(3);
+  näita(`<div><div class="card">
+    ${osaPäis(3, 'Miks see kaup seisab?', `Sinu analüüs osas 2 näitas, et kõige rohkem alusekohti hoiab kinni <b>${esc(A.X)}</b> — ${fmt(X.saldo)} tk laos, ${fmt(X.kohad)} alusekohta. Küsisid laojuhilt selle artikli tellimisajaloo ja müügi kuude kaupa — siin need on.`)}
+    <div class="tblscroll"><table class="t">
+      <tr><th>Näitaja</th><th class="n">Väärtus</th></tr>
+      <tr><td>Tellimiskogus (ühes partiis)</td><td class="n">${fmt(A.Q)} tk</td></tr>
+      <tr><td>Reservvaru, mida praegu hoitakse</td><td class="n">${fmt(A.R)} tk</td></tr>
+      <tr><td>Päevamüük praegu</td><td class="n">${fmt(A.d, 1)} tk/päev</td></tr>
+      <tr><td>Ostuhind</td><td class="n">${eur(A.hind)}</td></tr>
+      <tr><td>Tooteid alusel</td><td class="n">${fmt(X.tkAl)}</td></tr>
+    </table></div>
+    <div class="tblscroll"><table class="t"><tr><th>Müük kuude kaupa</th>${KUUD.map(k => `<th class="n">${k}</th>`).join('')}</tr><tr><td>tk</td>${A.kuud.map(k => `<td class="n">${fmt(k)}</td>`).join('')}</tr></table></div>
+    ${mcHTML(p3)}
+    <div class="blokk">
+      ${kiriHTML('Tarnija · Nordkamp AS, müügiesindaja', 'kolmapäev 11.30', [`„Tere! Teie tellimused on olnud meile tähtsad. Kui tellite edaspidi kahekordse partii (${fmt(A.Q * 2)} tk korraga), anname kogu aasta kogusele ${fmt(A.disc * 100)} % allahindlust. Kas sobib?"`])}
+      <p class="lead">Enne vastamist arvuta. Aastane ostukogus on praegune nõudlus: <b>${fmt(A.D)} tk</b>. Ühe toote hoidmine laos maksab <b>${eur(A.H)} aastas</b>.</p>
+      <div class="fields">${fs.map(väliHTML).join('')}</div>
+    </div>
+    ${mcHTML(k3)}
+    ${esitaRiba('Esita osa 3')}
+  </div></div>`);
+  seo(3, () => ekraan(4));
+}
+
+// —— Osa 4 ——
+function ekraan4() {
+  const X = art(A.X); const fs = väljad(4);
+  näita(`<div><div class="card">
+    ${osaPäis(4, 'Kui palju ja millal tellida?', `Arvuta, milline tellimiskogus ja tellimuspunkt sobivad artiklile <b>${esc(A.X)}</b> praeguse nõudluse juures — ja mida see laoruumile teeb.`)}
+    <div class="tblscroll"><table class="t">
+      <tr><th>Näitaja</th><th class="n">Väärtus</th></tr>
+      <tr><td>Aastanõudlus</td><td class="n">${fmt(A.D)} tk</td></tr>
+      <tr><td>Päevamüük (nõudlus päevas)</td><td class="n">${fmt(A.d, 1)} tk/päev</td></tr>
+      <tr><td>Tellimiskulu ühe tellimuse kohta</td><td class="n">${eur(A.S)}</td></tr>
+      <tr><td>Säilituskulu ühe toote kohta</td><td class="n">${eur(A.H)} aastas</td></tr>
+      <tr><td>Tellimustsükli aeg (tellimusest kauba saabumiseni)</td><td class="n">${fmt(A.LT)} päeva</td></tr>
+      <tr><td>Päevase nõudluse keskmine absoluutne hälve (MAD)</td><td class="n">${fmt(A.MAD)} tk</td></tr>
+      <tr><td>Teenindustase, mida Rada OÜ sellel artiklil hoiab</td><td class="n">${A.tase}</td></tr>
+      <tr><td>Tooteid alusel</td><td class="n">${fmt(X.tkAl)}</td></tr>
+    </table></div>
+    <div class="tblscroll"><table class="t" style="max-width:460px"><tr><th>Teenindustase</th>${CSF_TABEL.map(t => `<th class="n">${t[0]}</th>`).join('')}</tr><tr><td>Teenindustegur MAD-iga</td>${CSF_TABEL.map(t => `<td class="n">${fmt(t[1], 2)}</td>`).join('')}</tr></table></div>
+    <div class="fields">${fs.slice(0, 4).map(väliHTML).join('')}</div>
+    <div class="blokk"><h3>Mida see laoruumile ja käibele teeb?</h3><p class="lead">Praegune partii on ${fmt(A.Q)} tk; keskmiselt on laos pool sellest pluss reservvaru ${fmt(A.R)} tk. Võrdle seda uue keskmise laovaruga.</p><div class="note-box">Keskmine laovaru ei ole sama mis laosaldo osas 2: saldo oli teisipäeva hetkeseis, keskmine laovaru näitab, kui palju seda artiklit on laos tavaliselt — tellimuste saabumise ja müügi vahel kõigub kogus reservvaru ja täis partii vahel.</div>
+    <div class="fields">${fs.slice(4).map(väliHTML).join('')}</div></div>
+    ${esitaRiba('Esita osa 4')}
+  </div></div>`);
+  seo(4, () => ekraan(5));
+}
+
+// —— Osa 5 ——
+function ekraan5() {
+  const Z = art(A.Z); const fs = väljad(5); const [k5, r5] = mcKüsimused(5); const j = järjestused(5)[0];
+  näita(`<div><div class="card">
+    ${osaPäis(5, 'Seisev kaup ja juhatuse kiri', `Teine aeglaselt liikuja sinu analüüsist on <b>${esc(A.Z)}</b> — ${fmt(Z.saldo)} tk, ${fmt(Z.kest)} päeva varu, ${fmt(Z.kohad)} alusekohta. Sa mainisid koosolekul, et selle artikli varust tuleks vabaneda, ja müügijuht on sellest kuulnud.`)}
+    ${kiriHTML('Müügijuht Kaire', 'neljapäev 8.15', [`„Kuulsin, et plaanite artikli „${esc(A.Z)}“ laovarust vabaneda. Palun ärge maha kandke — Läti klient võib kunagi suurema koguse küsida. Las seisab, ruumi ta ju palju ei võta."`])}
+    <div class="tblscroll"><table class="t">
+      <tr><th>Näitaja</th><th class="n">Väärtus</th></tr>
+      <tr><td>Laosaldo</td><td class="n">${fmt(A.N)} tk</td></tr>
+      <tr><td>Soetushind</td><td class="n">${eur(A.c)}</td></tr>
+      <tr><td>Tavaline müügihind</td><td class="n">${eur(A.m)}</td></tr>
+      <tr><td>Võimalus 1: müük allahindlusega</td><td class="n">${fmt(A.ah * 100)} % müügihinnast maha</td></tr>
+      <tr><td>Võimalus 2: tagastus tarnijale</td><td class="n">tarnija hüvitab ${fmt(A.tagasi * 100)} % soetushinnast, tagasivedu ${eur(A.vedu)}</td></tr>
+      <tr><td>Võimalus 3: mahakandmine</td><td class="n">utiliseerimine ${eur(A.util)} tk kohta</td></tr>
+    </table></div>
+    <div class="fields">${fs.slice(0, 3).map(väliHTML).join('')}</div>
+    ${jHTML(j)}
+    ${mcHTML(k5)}
+    <div class="blokk">
+      ${kiriHTML('Juhatus · finantsjuht Tiit', 'reede 9.00', [`„Kinnisvarafirma pakub kõrvalhalli, ${fmt(A.rent)} € kuus, umbes ${fmt(A.lisa + A.puudu + 10)} alusekohta. Kevadel tahame sortimenti lisada tootegrupi, mis vajab umbes ${fmt(A.lisa)} alusekohta. Praegu on puudu ${fmt(A.puudu)}. Kas võtame halli?"`])}
+      <p class="lead">Vajadus kokku on seega ${fmt(A.puudu)} + ${fmt(A.lisa)} = <b>${fmt(A.puudu + A.lisa)} alusekohta</b>. Mitu kohta sinu ettepanekutega vabaneb?</p>
+      <div class="fields">${väliHTML(fs[3])}</div>
+    </div>
+    ${mcHTML(r5)}
+    <div class="blokk"><h3>Memo juhatusele</h3><p class="lead">Kirjuta 2–3 lauset: mida teeme, mitu alusekohta vabaneb, mis jääb riskiks. Seda loeb õpetaja, punkte see ei anna.</p>
+    <textarea id="memo" placeholder="Soovitame …">${esc(S.memo || '')}</textarea></div>
+    ${esitaRiba('Esita töö')}
+  </div></div>`);
+  const ta = document.getElementById('memo');
+  ta.addEventListener('input', () => { S.memo = ta.value; uuendaEsita(); });
+  ta.addEventListener('change', () => salvesta());
+  seo(5, () => { S.osa = 6; salvesta(); lõpp(); });
+}
+
+// —— Lõpp: tulemus + (soovi korral) tagasiside iga küsimuse kohta ——
+const VASTAMATA = '<i>vastamata</i>';
+function ülevaade(osa) {
+  const rida = (silt, oma, õige, pts, max, ok, selg) => `<tr class="${ok ? 'r-ok' : (pts > 0 ? 'r-half' : 'r-bad')}"><td>${silt}</td><td class="n">${oma}</td><td class="n">${õige}</td><td class="n">${fp(pts)} / ${fp(max)}</td></tr>${selg ? `<tr class="selg"><td colspan="4">${selg}</td></tr>` : ''}`;
+  let h = '';
+  if (osa === 1) {
+    const DS = (S.ds && S.ds.lukus) ? S.ds : { sel: [], pts: 0, ok: false };
+    const vaj = ANDMESTIKUD.map((x, i) => x[1] ? i : -1).filter(i => i >= 0);
+    h += rida('Andmete päring', DS.sel.length ? DS.sel.map(i => ANDMESTIKUD[i][0].split(':')[0].split(' (')[0]).join('; ') : VASTAMATA, vaj.map(i => ANDMESTIKUD[i][0].split(':')[0].split(' (')[0]).join('; '), DS.pts, 5, DS.ok, '');
+  }
+  mcKüsimused(osa).forEach(q => { const st = S.mc[q.id] || {}; const o = (st.lukus && st.v !== null && st.v !== undefined) ? q.valikud[st.v] : null; const parim = q.valikud.find(x => x.pts >= q.p);
+    h += rida(esc(q.k), o ? esc(o.t) : VASTAMATA, esc(parim.t), st.pts || 0, q.p, !!st.ok, o ? esc(o.fb) : ''); });
+  järjestused(osa).forEach(q => { const st = S.j[q.id] || {}; const byK = Object.fromEntries(q.items.map(x => [x.k, x.t]));
+    h += rida(esc(q.pealkiri), (st.lukus && st.ord) ? st.ord.map(k => esc(byK[k])).join(' → ') : VASTAMATA, q.oige.map(k => esc(byK[k])).join(' → '), st.pts || 0, q.p, !!st.ok, ''); });
+  väljad(osa).forEach(f => { const st = S.f[f.id] || {}; h += rida(esc(f.silt), (st.lukus && st.v !== undefined && st.v !== '') ? esc(st.v) : VASTAMATA, fmt(f.vastus, f.dec), st.pts || 0, f.p, !!st.ok, st.alt ? 'Arvestatud õigeks: kooskõlas teie enda eelmise vastusega (viga oli varasemas sammus ja seda ei karistata kaks korda).' : ''); });
+  return h;
+}
+function lõpp() {
+  const s = skoor(), ok = s >= LÄVEND, h = HINNE(s);
+  const read = OSAD.map((n, i) => `<li>${i + 1}. ${n} <span class="pts">${fp(osaPunktid(i + 1))} / ${fp(osaMax(i + 1))}</span></li>`).join('');
+  const tagasiside = NÄITA_TAGASISIDE ? OSAD.map((n, i) => `<div class="blokk"><h3>Osa ${i + 1} · ${n} — ${fp(osaPunktid(i + 1))} / ${fp(osaMax(i + 1))} p</h3>
+      <div class="tblscroll"><table class="t ylev"><tr><th>Küsimus</th><th class="n">Teie vastus</th><th class="n">Õige</th><th class="n">Punktid</th></tr>${ülevaade(i + 1)}</table></div></div>`).join('') : '';
+  näita(`
+  <div class="card endbox">
+    <p class="step">Tulemus · näidis · andmestik ID ${esc(S.v)}</p>
+    <h2>${ok ? (h === 5 ? 'Laojuht saab reedel auto kohe maha laadida' : 'Ladu hakkab korda saama') : 'Juhatus tahab numbrid üle vaadata'}</h2>
+    <div class="big">${fp(s)} / 100</div>
+    <p class="small">Näidises on tulemusleht alati avatud. Tabelites on kõigi küsimuste õiged vastused, ka nende, millele sa ei vastanud. Päris töös näeb õpilane seda lehte alles pärast viimase osa esitamist.</p>
+    <div class="verdict">${ok ? 'Hinne ' + h + ' — lävend ' + LÄVEND + ' punkti on ületatud.' : 'Lävend on ' + LÄVEND + ' punkti.'}</div>
+    <ul>${read}</ul>
+    <div class="saved" id="saved"></div>
+    <p class="small" style="margin-top:14px">Teie memo juhatusele: <i>${esc(S.memo) || '—'}</i></p>
+    ${tagasiside}
+  </div>`);
+  window.SCORM.tulemus(ok, s);
+  document.getElementById('saved').textContent = window.SCORM.aktiivne ? 'Tulemus on Moodle’isse salvestatud.' : '';
+}
+
+// ——————————————————————————————————————————————————————————
+//  KÄIVITUS
+// ——————————————————————————————————————————————————————————
+if (!window.SCORM.aktiivne) {
+  const rb = document.getElementById('reset'); rb.style.display = 'inline-block';
+  let rk = false;
+  rb.onclick = () => { if (!rk) { rk = true; rb.textContent = 'Kinnita: kustuta seis ja alusta otsast'; setTimeout(() => { rk = false; rb.textContent = 'Alusta otsast'; }, 4000); return; } try { localStorage.removeItem(VÕTI); } catch (e) {} location.reload(); };
+}
+S.valmis = false;
+if (taasta() && S.v) { S.valmis = false; ekraan(Math.max(0, Math.min(6, S.osa || 0))); }
+else ekraan0();
+</script>
+</body>
+</html>
