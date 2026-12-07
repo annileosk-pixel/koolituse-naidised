@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ühe protsendi mäng</title>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--dark:#0F2E2E;--deep:#124F4F;--accent:#177373;--head:#15302F;--text:#2C3736;--soft:#4A5453;--muted:#9AA5A4;
+--tblHead:#EEF4F3;--tblAlt:#FAFBFB;--bd:#CDD8D7;--bdL:#D7DEDD;--concept:#F4FAF9;--conceptBd:#CFE0DE;--neutral:#FBFBF8;--neutralBd:#E3E3DC;
+--note:#FAF5E9;--noteBd:#ECDFC4;--noteText:#5A5232;--noteBold:#6B5B34;--inputBg:#F3F8F7;--inputFocus:#E2F0EE;--bad:#9A4A3A;--badBg:#FBEFEC}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--text);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:24px 16px 48px}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
+h1{font:700 32px/1.2 Spectral,serif;color:var(--dark);margin:0 0 6px}
+h2{font:600 21px/1.3 Spectral,serif;color:var(--head);margin:28px 0 10px}
+.lead{color:var(--soft);margin:0 0 14px;max-width:760px}
+.rule{height:2px;background:var(--deep);margin:10px 0 18px}
+.box{border:1px solid var(--conceptBd);border-left:6px solid var(--accent);background:var(--concept);padding:12px 16px;border-radius:2px;margin:0 0 16px}
+.box .lbl{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.box p{margin:2px 0}.formula{font-family:Spectral,serif;color:#173A38;font-size:16px}
+.note{border:1px solid var(--noteBd);border-left:6px solid #C9A85E;background:var(--note);color:var(--noteText);padding:12px 16px;font-style:italic;margin:16px 0}
+.note b{color:var(--noteBold)}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+@media(max-width:700px){.pick,.grid{grid-template-columns:1fr!important}}
+.pick button{text-align:left;font:inherit;border:1px solid var(--bd);border-radius:4px;background:#fff;padding:12px 14px;cursor:pointer;color:var(--text)}
+.pick button b{display:block;font:600 18px Spectral,serif;color:var(--head)}
+.pick .ok{font:600 14px "IBM Plex Sans",sans-serif;color:var(--accent)}
+.pick button.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset;background:var(--concept)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.card{border:1px solid var(--bd);border-radius:4px;padding:14px 16px;background:#fff}
+.ctl{margin:10px 0}.ctl label{display:flex;justify-content:space-between;font-size:14px;color:var(--soft)}
+.ctl label b{color:var(--dark);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+td{padding:5px 6px;border-top:1px solid var(--bdL)}td.v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.total td{border-top:2px solid var(--deep);font-weight:700;color:var(--dark);font-size:16px}
+.big{font:700 40px/1.1 Spectral,serif;color:var(--dark);font-variant-numeric:tabular-nums}
+.chg{font-weight:700;font-size:18px}.up{color:var(--accent)}.down{color:var(--bad)}
+.barrow{display:grid;grid-template-columns:150px minmax(0,1fr) 110px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.track{height:24px;background:var(--tblAlt);border:1px solid var(--bdL)}.fill{height:100%;background:var(--accent);transition:width .25s}
+.fill.s{background:#6FA9A4}.fill.g{background:#C9DEDB}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+.btn{font:600 14px "IBM Plex Sans",sans-serif;background:var(--deep);color:#fff;border:0;padding:8px 14px;border-radius:3px;cursor:pointer;min-height:40px}
+.btn.ghost{background:#fff;color:var(--deep);border:1px solid var(--deep)}
+.btn:focus-visible,.pick button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tasks{display:grid;gap:12px}
+.task{border:1px solid var(--bd);border-radius:4px;padding:12px 16px;background:var(--neutral)}
+.task .n{font:700 15px Spectral,serif;color:var(--deep)}
+.task input[type=text]{font:inherit;font-size:16px;width:120px;padding:5px 8px;border:1px solid var(--bd);background:var(--inputBg);border-radius:3px}
+.task textarea{font:inherit;font-size:16px;width:100%;min-height:70px;padding:6px 8px;border:1px solid var(--bd);background:var(--inputBg);border-radius:3px}
+input:focus,textarea:focus{outline:2px solid var(--accent);background:var(--inputFocus)}
+.fb{margin-top:6px;font-size:14px;padding:6px 10px;border-radius:3px;display:none}
+.fb.ok{display:block;background:var(--tblHead);color:var(--dark)}.fb.no{display:block;background:var(--badBg);color:var(--bad)}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}
+@media(max-width:700px){.plans{grid-template-columns:1fr}}
+.plans button{font:inherit;text-align:left;border:1px solid var(--bd);border-radius:4px;background:#fff;padding:10px 12px;cursor:pointer}
+.plans button b{display:block;color:var(--head)}.plans button.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.plans button:disabled{cursor:default;color:var(--text);opacity:.75}.plans button.on:disabled{opacity:1}
+.later{border:1px solid var(--deep);border-radius:4px;padding:12px 16px;margin-top:10px;background:#fff}
+.later h3{font:600 18px Spectral,serif;margin:0 0 6px;color:var(--dark)}
+details{border:1px solid var(--bd);border-radius:4px;padding:8px 14px;margin-top:22px;background:var(--tblAlt)}
+summary{cursor:pointer;font-weight:600;color:var(--deep)}
+.src{font-size:12px;font-style:italic;color:var(--muted);margin-top:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="kicker">Teema 1 · Ostutegevus ettevõttes · ÕV1</p>
+<h1>Ühe protsendi mäng</h1>
+<p class="lead">Kumb tõstab kasumit rohkem: odavam sisseost või suurem müük? Tee kõik ülesanded läbi mõlema ettevõttega: kõigepealt üks, siis teine. Paarilised alustavad eri ettevõttest ja võrdlevad lõpus tulemusi. Kui ettevõttega on kõik tehtud, saab selle nupp linnukese.</p>
+<div class="rule"></div>
+
+<div class="pick" id="pick">
+  <button data-v="A"><b>A · Toidupood Kask</b>Käive 2 000 000 € · ostud 75 % käibest · kasum 3 % käibest</button>
+  <button data-v="B"><b>B · Mööblitöökoda Saar</b>Käive 800 000 € · ostud 50 % käibest · kasum 8 % käibest</button>
+</div>
+
+<div class="box"><div class="lbl">Kuidas arvutame</div>
+<p class="formula">Kasum = kasum enne + ostude sääst + lisamüügi kasum</p>
+<p style="font-size:13px;color:var(--soft)">Ostude sääst = ostud × sääst %. Lisamüügist jääb kasumiks ainult kasumi osa (nt 3 senti iga lisaeuro kohta). Ostus säästetud euro läheb aga tervenisti kasumisse. Lihtsustus: kõik kulud kasvavad koos müügiga.</p></div>
+
+<div class="grid">
+  <div class="card">
+    <div class="ctl"><label for="rS">Ostuhinna sääst <b id="vS">0 %</b></label><input type="range" id="rS" min="0" max="5" step="0.1" value="0"></div>
+    <div class="ctl"><label for="rG">Müügi kasv <b id="vG">0 %</b></label><input type="range" id="rG" min="0" max="30" step="0.25" value="0"></div>
+    <table id="tbl"></table>
+    <p><button class="btn ghost" id="zero">Nulli liugurid</button></p>
+  </div>
+  <div class="card">
+    <div style="font-size:13px;color:var(--soft)">Kasum aastas</div>
+    <div class="big" id="pNow">0 €</div><div class="chg" id="pChg"></div>
+    <div id="bars" style="margin-top:12px"></div>
+  </div>
+</div>
+
+<h2>1. Leia liuguritega</h2>
+<div class="tasks">
+  <div class="task"><span class="n">1.</span> Pane ostuhinna säästuks <b>1 %</b> ja müügi kasv nulli. Seejärel nulli sääst ja otsi müügi kasv, mis annab <b>sama suure</b> kasumi. Mitu protsenti peab müük kasvama?
+    <div style="margin-top:6px"><input type="text" inputmode="decimal" id="q1"> % <button class="btn" data-q="1">Kontrolli</button></div><div class="fb" id="fb1"></div></div>
+  <div class="task"><span class="n">2.</span> Pööra ümber: müük kasvab <b>10 %</b>. Kui suur ostuhinna sääst annab sama kasumi? (0,1 % täpsusega)
+    <div style="margin-top:6px"><input type="text" inputmode="decimal" id="q2"> % <button class="btn" data-q="2">Kontrolli</button></div><div class="fb" id="fb2"></div></div>
+</div>
+
+<h2>2. Vali plaan järgmiseks aastaks</h2>
+<p class="lead">Juht küsib sinult, kuidas kasumit tõsta. Vali üks plaan. Valikut muuta ei saa — vaata, mis aasta pärast juhtub.</p>
+<div class="plans" id="plans">
+  <button data-p="1"><b>Müügikampaania</b><span id="p1t"></span></button>
+  <button data-p="2"><b>Läbirääkimised praeguse tarnijaga</b>Ostuhind 1,5 % odavam. Tarnija jääb samaks.</button>
+  <button data-p="3"><b>Odavaim uus tarnija</b>Ostuhind 4 % odavam. Tarnijat ei ole varem proovitud.</button>
+</div>
+<div id="later"></div>
+
+<h2>3. Võrdle ja kirjuta üks lause</h2>
+<div class="task"><span class="n">3.</span> Kui mõlemad ettevõtted on tehtud: miks on toidupoes ostusäästu mõju palju suurem kui töökojas? Kirjuta oma sõnadega üks lause ja kasuta mõlema ettevõtte arve. Vihje: vaata kasumi osa käibest.
+  <textarea id="q3"></textarea><button class="btn" data-q="3" style="margin-top:6px">Võrdle</button><div class="fb" id="fb3"></div></div>
+
+
+<p class="src">Põhimõte: Tulvi, A. (2023). Hanke- ja ostujuhtimine, ptk 2.1 (mõneprotsendine ostusääst mõjub kasumile sama palju kui ca 10 % suurem läbimüük). Ettevõtted ja arvud on näidisandmed. Interaktiiv: Hanke- ja ostujuhtimine, kursus 432, VOCO, 2026.</p>
+</div>
+
+<script>
+{
+const V={A:{nimi:'Toidupood Kask',K:2000000,o:.75,m:.03,kamp:[0.04,10000],extra:40000},
+         B:{nimi:'Mööblitöökoda Saar',K:800000,o:.50,m:.08,kamp:[0.08,4000],extra:16000}};
+const KEY='tvhk-1PM-';
+const LS={get(k,d){try{const v=localStorage.getItem(KEY+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(KEY+k,JSON.stringify(v))}catch(e){}}};
+let st={v:LS.get('v','A'),plan:LS.get('plan',{}),done:LS.get('done',{A:{},B:{}})};
+const $=id=>document.getElementById(id);
+const eur=x=>(x<0?'−':'')+String(Math.round(Math.abs(x))).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' €';
+const pc=(x,k=1)=>x.toFixed(k).replace('.',',').replace(/(,\d*?)0+$/,'$1').replace(/,$/,'')+' %';
+function base(){const v=V[st.v];return {v,P:v.m*v.K,O:v.o*v.K}}
+function draw(){
+  const {v,P,O}=base();const s=+$('rS').value/100,g=+$('rG').value/100;
+  const save=s*O*(1+g),add=v.m*v.K*g,Pn=P+save+add;
+  $('vS').textContent=pc(s*100);$('vG').textContent=pc(g*100,2);
+  $('tbl').innerHTML=[['Käive',eur(v.K*(1+g))],['Ostud',eur(O*(1+g)*(1-s))],['Kasum enne',eur(P)],['Ostude sääst',eur(save)],['Lisamüügi kasum',eur(add)],['Kasum nüüd',eur(Pn)]]
+    .map((r,i)=>'<tr class="'+(i===5?'total':'')+'"><td>'+r[0]+'</td><td class="v">'+r[1]+'</td></tr>').join('');
+  $('pNow').textContent=eur(Pn);const d=Pn-P;$('pChg').className='chg '+(d>0?'up':d<0?'down':'');
+  $('pChg').textContent=d===0?'Muutust ei ole':(d>0?'+':'')+eur(d)+' ('+(d>0?'+':'')+pc(d/P*100,2)+')';
+  const mx=P*1.6,w=x=>Math.min(100,Math.max(0,x/mx*100));
+  $('bars').innerHTML='<div class="barrow"><span>Kasum enne</span><div class="track"><div class="fill g" style="width:'+w(P)+'%"></div></div><b>'+eur(P)+'</b></div>'+
+   '<div class="barrow"><span>+ ostude sääst</span><div class="track"><div class="fill" style="width:'+w(save)+'%"></div></div><b>'+eur(save)+'</b></div>'+
+   '<div class="barrow"><span>+ lisamüügi kasum</span><div class="track"><div class="fill s" style="width:'+w(add)+'%"></div></div><b>'+eur(add)+'</b></div>';
+}
+function marks(){document.querySelectorAll('#pick button').forEach(b=>{const k=b.dataset.v,d=st.done[k]||{},ok=d[1]&&d[2]&&st.plan[k];b.classList.toggle('on',k===st.v);let m=b.querySelector('.ok');if(!m){m=document.createElement('span');m.className='ok';b.querySelector('b').append(m)}m.textContent=ok?'  ✓ tehtud':''})}
+function pick(){marks();$('q1').value='';$('q2').value='';
+  const v=V[st.v];$('p1t').textContent='Müük kasvab '+pc(v.kamp[0]*100)+'. Kampaania maksab '+eur(v.kamp[1])+'.';
+  $('rS').value=0;$('rG').value=0;['fb1','fb2','fb3'].forEach(i=>$(i).className='fb');drawPlan();draw()}
+function result(p){const {v,P,O}=base();
+  if(p==1){const n=v.m*v.K*(1+v.kamp[0])-v.kamp[1];return {n,txt:'Müük kasvas '+pc(v.kamp[0]*100)+', aga lisamüügist jäi kasumiks ainult '+pc(v.m*100)+' iga euro kohta. Kampaania kulu '+eur(v.kamp[1])+' tuli sellest maha.'}}
+  if(p==2){const n=P+0.015*O;return {n,txt:'Tarnija andis 1,5 % allahindlust. Tarned tulid nagu varem, kliendid ei märganud midagi. Kogu sääst läks kasumisse.'}}
+  const plan=P+0.04*O,K3=v.K*0.92,n=v.m*K3+0.04*v.o*K3-v.extra;
+  return {n,plan,txt:'Paberil oleks kasum olnud '+eur(plan)+'. Aga uus tarnija hilines korduvalt: 8 % müüki jäi tegemata ja lisaveod ning reklamatsioonid maksid '+eur(v.extra)+'.'}}
+function drawPlan(){const p=st.plan[st.v];document.querySelectorAll('#plans button').forEach(b=>{b.classList.toggle('on',+b.dataset.p===p);b.disabled=!!p});
+  if(!p){$('later').innerHTML='';return}const {P}=base(),r=result(p),d=r.n-P;
+  const best=[1,2,3].map(i=>[i,result(i).n]).sort((a,b)=>b[1]-a[1])[0][0];
+  $('later').innerHTML='<div class="later"><h3>Aasta hiljem</h3><p>'+r.txt+'</p><p><b>Kasum: '+eur(r.n)+'</b> <span class="chg '+(d>=0?'up':'down')+'">('+(d>=0?'+':'')+eur(d)+')</span></p>'+
+   (p===best?'<p>See oli sinu ettevõttele parim plaan.</p>':'<p>Mõtle: kas mõni teine plaan oleks andnud rohkem? Arvuta liuguritega järele.</p>')+
+   '<p><button class="btn ghost" id="again">Proovi uuesti</button></p></div>';
+  $('again').onclick=()=>{delete st.plan[st.v];LS.set('plan',st.plan);drawPlan()}}
+$('pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.v=b.dataset.v;LS.set('v',st.v);pick()};
+$('plans').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;st.plan[st.v]=+b.dataset.p;LS.set('plan',st.plan);drawPlan();marks()};
+$('rS').oninput=draw;$('rG').oninput=draw;$('zero').onclick=()=>{$('rS').value=0;$('rG').value=0;draw()};
+const ANS={A:{1:25,2:0.4},B:{1:6.25,2:1.6}};
+const FB={
+ 1:v=>{const a=ANS[st.v][1];return Math.abs(v-a)<=0.25?[1,'Õige. Sinu ettevõttes annab 1 % odavam sisseost sama palju kasumit kui '+pc(a,2)+' suurem müük.']:[0,'Veel mitte. Pane kõigepealt sääst 1 % ja jäta kasumi muutus meelde. Siis nulli sääst ja liiguta müügi liugurit, kuni kasumi muutus on sama.']},
+ 2:v=>{const a=ANS[st.v][2];return Math.abs(v-a)<=0.05?[1,'Õige. '+pc(a)+' ostusäästu teeb sama, mis 10 % rohkem müüki. Mõtle, kumba on lihtsam saavutada.']:[0,'Veel mitte. Pane müügi kasv 10 % ja jäta kasumi muutus meelde. Siis nulli müük ja otsi säästu liuguriga sama muutus.']},
+ 3:()=>[1,'Võrdle: kas su lauses on arv (nt mitu protsenti müüki asendab 1 % säästu) ja põhjus (säästetud euro läheb tervenisti kasumisse, lisamüügist jääb kasumiks ainult väike osa)?']
+};
+document.querySelectorAll('button[data-q]').forEach(b=>b.onclick=()=>{const q=b.dataset.q,el=$('q'+q),fb=$('fb'+q);
+  if(q==='3'){if(el.value.trim().length<15){fb.className='fb no';fb.textContent='Kirjuta enne lause lahtrisse.';return}}
+  const v=parseFloat(String(el.value).replace(',','.'));if(q!=='3'&&isNaN(v)){fb.className='fb no';fb.textContent='Kirjuta enne arv lahtrisse.';return}
+  const [ok,t]=FB[q](v);fb.className='fb '+(ok?'ok':'no');fb.textContent=t;LS.set('q'+q,el.value);if(q!=='3'){st.done[st.v]=st.done[st.v]||{};st.done[st.v][q]=ok?1:0;LS.set('done',st.done);marks()}});
+['q3'].forEach(id=>{const v=LS.get(id,'');if(v)$(id).value=v;$(id).addEventListener('input',()=>LS.set(id,$(id).value))});
+pick();
+window.__t={V,result,st};
+}
+</script>
+</body>
+</html>
