@@ -254,10 +254,12 @@ button.part:disabled{cursor:not-allowed;opacity:.5}
 </header>
 <div class="preview" id="previewBar" hidden>
   <span><b>Näidisversioon koolituseks.</b> Osade ja kirjade vahel saab vabalt edasi ja tagasi liikuda. Kui hüppad ettepoole, täidetakse vahele jäänud ülesanded näidisvastustega, sest hilisemad arvutused kasutavad varasemaid tulemusi. Tulemust ei hinnata ega saadeta Moodle'isse. Portaali andmed: <span id="portalInfo">…</span>.</span>
+  <a class="linkbtn" id="portalLink" href="https://transpordiportaal.github.io/transpordiportaal/rahvusvahelised_maanteeveaosed.html" target="_blank" rel="noopener">Ava transpordiportaal ↗</a>
   <button type="button" id="portalJump">Ava portaali ülesanne</button>
   <button type="button" id="portalTest">Kontrolli ühendust portaaliga</button>
   <button type="button" id="resetBtn">Alusta otsast</button>
   <span id="portalTestOut" role="status" style="flex-basis:100%"></span>
+  <span style="flex-basis:100%">Võrdlemiseks: ava transpordiportaal uues aknas, vali sealt koorem ja sisesta see koormate tabelisse täpselt samade andmetega. Kontroll näitab iga rea kohta, kas selline koorem on portaalis olemas.</span>
 </div>
 <div class="main">
   <aside class="panel inbox" aria-label="Postkast">
@@ -945,7 +947,7 @@ function loadRules(rows){
 }
 function loadsHTML(id){var st=T(id),dn=st.d,res=loadRules(st.r);
   var h='<p>Ava transpordiportaal, vali koormad ja sisesta need tabelisse täpselt nii, nagu need portaalis on. Koorma väljumine peab olema {R} või {L}. Kontroll võrdleb tabelit portaali andmetega ja reeglitega. Iga ebaõnnestunud kontroll vähendab punkte.</p>'+
-   (dn?'':'<p><a class="linkbtn" href="'+PORTAL+'" target="_blank" rel="noopener">Ava transpordiportaal ↗</a></p>')+
+   '<p><a class="linkbtn" href="'+PORTAL+'" target="_blank" rel="noopener">Ava transpordiportaal ↗</a></p>'+
    '<div class="tablewrap"><table class="loads"><thead><tr><th>#</th><th>Lähtekoht</th><th>Lähteriik</th><th>Sihtkoht</th><th>Sihtriik</th><th>Haagis</th><th>ldm</th><th>t</th><th>Portaal</th></tr></thead><tbody>'+
    st.r.map(function(x,i){function sel(k){return '<select data-load="'+i+'|'+k+'" aria-label="'+(k==="ac"?"Lähteriik":"Sihtriik")+' '+(i+1)+'" '+(dn?"disabled":"")+'>'+COUNTRIES.map(function(c){return '<option value="'+c[0]+'" '+(x[k]===c[0]?"selected":"")+'>'+c[1]+'</option>';}).join("")+'</select>';}
      function inp(k,cls,lab){return '<input class="'+cls+'" data-load="'+i+'|'+k+'" aria-label="'+lab+' '+(i+1)+'" value="'+esc(x[k])+'" '+(cls==="n"?'inputmode="decimal"':"")+' '+(dn?"disabled":"")+'>';}
