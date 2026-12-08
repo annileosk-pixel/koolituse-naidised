@@ -86,6 +86,18 @@ tr:last-child td{border-bottom:0}
 .term{border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:12px;padding:8px 12px 9px;background:var(--bg)}
 .term dt{font-weight:780;font-size:.98rem;line-height:1.25;color:var(--blue)}
 .term dd{margin:2px 0 0;font-size:.86rem;line-height:1.38}
+.morebox{margin-top:10px;padding:14px 16px 16px}
+.morebox h2{font-size:1.15rem;margin:0 0 4px}
+.morebox .lead2{margin:0 0 10px;color:var(--muted);font-size:.92rem}
+.deckrow{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 13px;margin-bottom:10px}
+.deckrow h3{font-size:.74rem;text-transform:uppercase;letter-spacing:.09em;margin:0 0 2px;color:var(--blue)}
+.deckrow p{margin:0;font-size:.9rem}
+.deckrow .links{margin-top:7px}
+.acc{border:1px solid var(--line);border-radius:12px;background:var(--bg);margin-bottom:8px}
+.acc>summary{cursor:pointer;font-weight:750;padding:10px 13px;font-size:1rem}
+.acc>summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:12px}
+.acc[open]>summary{border-bottom:1px solid var(--line)}
+.acc .detail{padding:10px 13px 12px}
 .sb.more{border-color:var(--teal);color:var(--teal)}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 .detail{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg);font-size:.92rem}
@@ -112,6 +124,7 @@ tr:last-child td{border-bottom:0}
     <div class="flow" id="flow" role="group" aria-label="Koolituse teemad"></div>
   </div>
   <div class="card panel" id="panel" aria-live="polite"></div>
+  <div class="card morebox" id="morebox" hidden></div>
 </main>
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Suurem pilt" hidden>
   <img id="lbImg" alt="">
@@ -214,11 +227,11 @@ const M5=[
 
 const steps=[
  {title:"Enne kui alustame: mõisted",short:"Mõisted",summary:"Neid sõnu kuuled koolitusel mitu korda. Tehnikat ei pea oskama, piisab, kui tead, millest jutt käib.",kind:"terms",tight:1,note:"HTML-ülesanne üksi Moodle'isse midagi ei saada: õpilane näeb oma tulemust, aga hinnet ei teki."},
- {title:"Claude'i keskkond",short:"Claude",summary:"Mis on Claude ja kuidas temaga töötada: vestlus, failide lisamine, projektid, Skillid, mälu ja ühendused.",see:"Esitlus Claude'i keskkonnast ja sellest, kuidas talle oma materjale anda.",seeLinks:[["Ava esitlus","https://claude.ai/artifact/X6A9mu6zmG9ZMETotS9FBA"]],try_:"Kaks lihtsat töötavat näidet: liuguritega „Ühe protsendi mäng“ (kumb tõstab kasumit rohkem, odavam sisseost või suurem müük?) ja varude viktoriin.",tryLinks:[["Ühe protsendi mäng","https://annileosk-pixel.github.io/koolituse-naidised/yhe-protsendi-mang/"],["Kaubavarud: kontrolli end","https://annileosk-pixel.github.io/koolituse-naidised/viktoriin/"]],shots:[{img:"mang",name:"Ühe protsendi mäng",cap:"Liugureid nihutades näeb õpilane kohe, kuidas kasum muutub.",href:"https://annileosk-pixel.github.io/koolituse-naidised/yhe-protsendi-mang/"},{img:"vikt",name:"Varude viktoriin",cap:"Viis küsimust; iga õige vastus paneb riiulile ühe kasti.",href:"https://annileosk-pixel.github.io/koolituse-naidised/viktoriin/"}],take:"Kooli juhend „Kuidas kirjutada head viipa?“ (Anne Krull). Avaneb kooli kontoga.",takeLinks:[["Viiba juhend","https://sites.google.com/voco.ee/ti-vastutustundlik-kasutamine/viip-prompt"]],note:"Mida täpsemad materjalid Claude'ile annad, seda paremini vastab tulemus sinu kursusele."},
- {title:"Tunnikava loomine",short:"Tunnikava",summary:"Kontaktpäeva tunnikava ühtses kujunduses. Kava on seotud rakenduskava ja õpiväljunditega ning kõik materjalid on kavas linkidena.",see:"Päriselt kasutatud kontaktpäeva tunnikava.",try_:"Kopeeritav juhis, mille kleebid Claude'i vestlusesse koos oma rakenduskavaga.",take:"Tunnikava juhis tekstifailina, mille annad oma tehisarule koos oma andmetega. Kaust avaneb VOCO kontoga.",takeLinks:[["Kaasavõetavad failid","https://drive.google.com/drive/folders/167wHx8Ht2HS6dEXCj3vPhsGQpFto6pg8"]],note:"Kava saab olla ainult nii täpne, kui täpne on rakenduskava ja materjalide info, mille ette annad."},
+ {title:"Claude'i keskkond",short:"Claude",deck:[["Kuidas Claude'iga rääkida",4],["Projektid",6],["Skillid",7],["Ühendused",8],["Mälu",9],["Mida pead teadma",12],["Kolm esimest sammu",13]],summary:"Mis on Claude ja kuidas temaga töötada: vestlus, failide lisamine, projektid, Skillid, mälu ja ühendused.",see:"Esitlus Claude'i keskkonnast ja sellest, kuidas talle oma materjale anda.",seeLinks:[["Ava esitlus","https://claude.ai/artifact/X6A9mu6zmG9ZMETotS9FBA"]],try_:"Kaks lihtsat töötavat näidet: liuguritega „Ühe protsendi mäng“ (kumb tõstab kasumit rohkem, odavam sisseost või suurem müük?) ja varude viktoriin.",tryLinks:[["Ühe protsendi mäng","https://annileosk-pixel.github.io/koolituse-naidised/yhe-protsendi-mang/"],["Kaubavarud: kontrolli end","https://annileosk-pixel.github.io/koolituse-naidised/viktoriin/"]],shots:[{img:"mang",name:"Ühe protsendi mäng",cap:"Liugureid nihutades näeb õpilane kohe, kuidas kasum muutub.",href:"https://annileosk-pixel.github.io/koolituse-naidised/yhe-protsendi-mang/"},{img:"vikt",name:"Varude viktoriin",cap:"Viis küsimust; iga õige vastus paneb riiulile ühe kasti.",href:"https://annileosk-pixel.github.io/koolituse-naidised/viktoriin/"}],take:"Kooli juhend „Kuidas kirjutada head viipa?“ (Anne Krull). Avaneb kooli kontoga.",takeLinks:[["Viiba juhend","https://sites.google.com/voco.ee/ti-vastutustundlik-kasutamine/viip-prompt"]],note:"Mida täpsemad materjalid Claude'ile annad, seda paremini vastab tulemus sinu kursusele."},
+ {title:"Tunnikava loomine",short:"Tunnikava",deck:[["Üldkava ja päevakava",15],["Mida Claude enne loeb",16],["Kava kolm osa",17],["Päeva kaart",18],["Üks osa näitena",19],["Kuus reeglit",20],["Kuidas kava paluda",21],["Päris näide",23]],summary:"Kontaktpäeva tunnikava ühtses kujunduses. Kava on seotud rakenduskava ja õpiväljunditega ning kõik materjalid on kavas linkidena.",see:"Päriselt kasutatud kontaktpäeva tunnikava.",try_:"Kopeeritav juhis, mille kleebid Claude'i vestlusesse koos oma rakenduskavaga.",take:"Tunnikava juhis tekstifailina, mille annad oma tehisarule koos oma andmetega. Kaust avaneb VOCO kontoga.",takeLinks:[["Kaasavõetavad failid","https://drive.google.com/drive/folders/167wHx8Ht2HS6dEXCj3vPhsGQpFto6pg8"]],note:"Kava saab olla ainult nii täpne, kui täpne on rakenduskava ja materjalide info, mille ette annad."},
  {title:"SCORM-paketid ja HTML-ülesanded",short:"SCORM ja HTML",summary:"Kuidas olemasolevast töölehe ülesandest saab interaktiivne ülesanne ja millal on vaja SCORM-paketti, et hinne jõuaks Moodle'i hinnetelehele.",see:"Kaks kompleksülesannet: „Rada OÜ ladu on täis“ (iga õpilane saab oma andmed) ja „Karu Transpordi postkast“ (loeb koormaid transpordiportaalist).",seeLinks:[["Transpordiportaal","https://transpordiportaal.github.io/transpordiportaal/rahvusvahelised_maanteeveaosed.html"]],try_:"Mõlemad avanevad brauseris näidisversioonina: osade vahel saab vabalt edasi ja tagasi liikuda. Moodle'it ei ole vaja.",tryLinks:[["Rada OÜ ladu on täis","https://annileosk-pixel.github.io/koolituse-naidised/rada/"],["Karu Transpordi postkast","https://annileosk-pixel.github.io/koolituse-naidised/karu/"]],shots:[{img:"rada",name:"Rada OÜ ladu on täis",cap:"Õpilane arvutab laoprogrammi väljavõtte põhjal, kus ruum kinni on.",href:"https://annileosk-pixel.github.io/koolituse-naidised/rada/"},{img:"karu1",name:"Karu Transpordi postkast",cap:"Ülesanded tulevad kirjadena: õpilane on ekspediitor ja vastab kliendile.",href:"https://annileosk-pixel.github.io/koolituse-naidised/karu/"},{img:"karu2",name:"Karu postkast: tagasikoormad",cap:"Õpilane sisestab koormad ja pakett võrdleb neid transpordiportaali andmetega.",href:"https://annileosk-pixel.github.io/koolituse-naidised/karu/"}],take:"Näidisfailid malliks, tellimistekst ja SCORM-paketi juhis. Kaust avaneb VOCO kontoga.",takeLinks:[["Kaasavõetavad failid","https://drive.google.com/drive/folders/167wHx8Ht2HS6dEXCj3vPhsGQpFto6pg8"]],more:M3,note:"„Avaneb“ ei ole veel test. Proovi ülesanne enne Moodle'isse panekut ise algusest lõpuni läbi."},
  {title:"3D-ülesanded",short:"3D",summary:"Brauseris avanev ruumiline ülesanne, kus õpilane tegutseb ise, näiteks paigutab kaupu kaubaalusele.",see:"Kaubaaluse 3D-harjutus: kaks vooru, harjutamine ja kontroll.",try_:"Harjutus avaneb lingiga. Näidisversioonis saab 2. vooru minna igal ajal.",tryLinks:[["Kaubaaluse komplekteerimine","https://annileosk-pixel.github.io/koolituse-naidised/kaubaalus/"]],shots:[{img:"alus1",name:"Kaubaalus: algus",cap:"Kaup on riiulil ja õpilane tõstab selle ükshaaval alusele.",href:"https://annileosk-pixel.github.io/koolituse-naidised/kaubaalus/"},{img:"alus2",name:"Kaubaalus: valmis koorem",cap:"Õigesti laotud koorem kiletatakse ja saab transpordietiketi.",href:"https://annileosk-pixel.github.io/koolituse-naidised/kaubaalus/"}],take:"Kirjelduse, kuidas ülesanne tehti ja mida Claude'ile ette anda, leiad nupu „Lähemalt“ alt.",more:M4,note:"Tasuta kontoga 3D-ülesannet teha ei saa. Vaja on vähemalt Claude'i väikseimat tasulist paketti (Pro). Valmis ülesande lahendamiseks ei ole õpilasel kontot vaja."},
- {title:"Töölauarakendus, Drive ja Chrome",short:"Ühendused",summary:"Mis vahe on Claude'i veebilehel ja töölauarakendusel ning mida annab Claude'i ühendamine Google Drive'i ja Chrome'iga.",see:"Tunnikava koostamine Drive'i faili põhjal ja Moodle'i kursuse kontroll Chrome'is.",try_:"Vaata üle, millised ühendused on sinu kontol saadaval.",take:"Ülevaate „Mida mis konto võimaldab“ ja paigaldusjuhised leiad nupu „Lähemalt“ alt.",more:M5,note:"Ühendused lubad ise ja saad need igal ajal eemaldada. Kas töölauarakendust ja Chrome'i laiendust tohib kooli tööarvutisse paigaldada, on veel kinnitamata."},
+ {title:"Töölauarakendus, Drive ja Chrome",short:"Ühendused",deck:[["Ühendused",8]],summary:"Mis vahe on Claude'i veebilehel ja töölauarakendusel ning mida annab Claude'i ühendamine Google Drive'i ja Chrome'iga.",see:"Tunnikava koostamine Drive'i faili põhjal ja Moodle'i kursuse kontroll Chrome'is.",try_:"Vaata üle, millised ühendused on sinu kontol saadaval.",take:"Ülevaate „Mida mis konto võimaldab“ ja paigaldusjuhised leiad nupu „Lähemalt“ alt.",more:M5,note:"Ühendused lubad ise ja saad need igal ajal eemaldada. Kas töölauarakendust ja Chrome'i laiendust tohib kooli tööarvutisse paigaldada, on veel kinnitamata."},
  {title:"Kokkuvõte: millal mida kasutada",short:"Millal mida",summary:"Neli viisi ülesande tegemiseks kõrvuti. Kui Moodle'i test või H5P sobib, kasuta seda. SCORM-pakett tasub teha siis, kui ülesanne on keerulisem, kui valmis mallid lubavad.",kind:"cmp",note:"H5P-s valid valmis ülesandetüübi ja täidad vormi: see on kiire, aga ülesehitust muuta ei saa. SCORM-pakett tehakse sinu ülesande järgi algusest peale: teha saab peaaegu kõike, aga see võtab rohkem aega ja tuleb ise läbi proovida."}
 ];
 const terms=[
@@ -238,13 +251,13 @@ const cmp=[
  ["Õpetaja näeb vastuseid","Jah","Osaliselt","Ei","Jah"],
  ["Sobib","Teadmiste kontroll","Kiire harjutus","Iseseisev harjutus, enesekontroll","Kompleksülesanne, simulatsioon, igal õpilasel oma andmed"]
 ];
-let active=0,view='teemad',sub=0,shot=0;const done=new Set();
+let active=0,view='teemad',sub=0,shot=0,open=false;const done=new Set();
 const flow=document.getElementById('flow'),panel=document.getElementById('panel');
 function save(){try{localStorage.setItem('koolitusTeejuhtDone',JSON.stringify([...done]))}catch(e){}}
 try{JSON.parse(localStorage.getItem('koolitusTeejuhtDone')||'[]').forEach(x=>{if(Number.isInteger(x)&&x>=0&&x<steps.length)done.add(x)})}catch(e){}
 function renderFlow(){
  flow.innerHTML=steps.map((s,i)=>`<button class="flow-btn ${done.has(i)?'is-done':''}" data-step="${i}" aria-label="Teema ${i}: ${s.title}${done.has(i)?', läbitud':''}" ${(view==='teemad'||view==='more')&&i===active?'aria-current="step"':''}><span class="num">${done.has(i)?'✓':i}</span><span class="flow-name">${s.short}</span></button>`).join('');
- flow.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>{view='teemad';sub=0;active=Number(b.dataset.step);shot=0;render()}));
+ flow.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>{view='teemad';sub=0;open=false;active=Number(b.dataset.step);shot=0;render()}));
 }
 const links=l=>l&&l.length?`<p class="links">${l.map(x=>`<a class="lk" href="${x[1]}" target="_blank" rel="noopener">${x[0]} ↗</a>`).join("")}</p>`:"";
 function gal(g){
@@ -264,23 +277,23 @@ function mid(s){
 }
 function renderPanel(){
  const s=steps[active],last=active===steps.length-1,g=s.shots||[];if(shot>=g.length)shot=0;
- if(view==='more'&&s.more){
-  const m=s.more,end=sub===m.length-1;
-  panel.innerHTML=`<div class="head"><span class="step-number">${active}</span><h2>${s.title}: lähemalt</h2><div class="btns"><button class="sb" id="back">↑ Ülevaade</button><button class="sb" id="mprev" ${sub===0?'disabled':''}>← Eelmine</button><button class="sb primary" id="mnext">${end?'Ülevaade':'Järgmine'} →</button></div></div><div class="tabs" role="group" aria-label="Alateemad">${m.map((x,i)=>`<button class="pill" data-sub="${i}" aria-pressed="${i===sub}">${x.t}</button>`).join('')}</div><div class="detail">${m[sub].h}</div>`;
-  panel.querySelectorAll('[data-sub]').forEach(b=>b.addEventListener('click',()=>{sub=Number(b.dataset.sub);render()}));
-  document.getElementById('back').addEventListener('click',()=>{view='teemad';render()});
-  document.getElementById('mprev').addEventListener('click',()=>{sub=Math.max(0,sub-1);render()});
-  document.getElementById('mnext').addEventListener('click',()=>{if(end){view='teemad'}else{sub++}render()});
-  return}
- panel.innerHTML=`<div class="head"><span class="step-number">${active}</span><h2>${s.title}</h2><div class="btns">${s.more?'<button class="sb more" id="more">Lähemalt</button>':''}<button class="sb" id="prev" ${active===0?'disabled':''}>← Eelmine</button><button class="sb primary" id="next">${last?'Algusesse':'Järgmine'} →</button></div></div><div class="body ${g.length?'has-gal':''}"><div><p class="summary"${s.tight?' style="margin:6px 0 8px"':''}>${s.summary}</p>${mid(s)}<div class="foot"><div class="note"><strong>Hea teada.</strong> ${s.note}</div><label class="check"><input type="checkbox" id="doneToggle" ${done.has(active)?'checked':''}><span>Teema läbitud (${done.size} / ${steps.length})</span></label></div></div>${gal(g)}</div>`;
+ panel.innerHTML=`<div class="head"><span class="step-number">${active}</span><h2>${s.title}</h2><div class="btns">${(s.more||s.deck)?`<button class="sb more" id="more" aria-expanded="${open}" aria-controls="morebox">Lähemalt ${open?'▴':'▾'}</button>`:''}<button class="sb" id="prev" ${active===0?'disabled':''}>← Eelmine</button><button class="sb primary" id="next">${last?'Algusesse':'Järgmine'} →</button></div></div><div class="body ${g.length?'has-gal':''}"><div><p class="summary"${s.tight?' style="margin:6px 0 8px"':''}>${s.summary}</p>${mid(s)}<div class="foot"><div class="note"><strong>Hea teada.</strong> ${s.note}</div><label class="check"><input type="checkbox" id="doneToggle" ${done.has(active)?'checked':''}><span>Teema läbitud (${done.size} / ${steps.length})</span></label></div></div>${gal(g)}</div>`;
  if(g.length){document.getElementById('shotBtn').addEventListener('click',()=>openLb(g[shot]));
   panel.querySelectorAll('[data-shot]').forEach(b=>b.addEventListener('click',()=>{shot=Number(b.dataset.shot);renderPanel()}))}
  document.getElementById('doneToggle').addEventListener('change',e=>{e.target.checked?done.add(active):done.delete(active);save();render()});
- if(s.more)document.getElementById('more').addEventListener('click',()=>{view='more';sub=0;render()});
- document.getElementById('prev').addEventListener('click',()=>{active=Math.max(0,active-1);shot=0;render()});
- document.getElementById('next').addEventListener('click',()=>{active=last?0:active+1;shot=0;render()});
+ if(s.more||s.deck)document.getElementById('more').addEventListener('click',()=>{open=!open;render();if(open)document.getElementById('morebox').scrollIntoView({behavior:'smooth',block:'start'})});
+ document.getElementById('prev').addEventListener('click',()=>{active=Math.max(0,active-1);shot=0;open=false;render()});
+ document.getElementById('next').addEventListener('click',()=>{active=last?0:active+1;shot=0;open=false;render()});
 }
-function render(){renderFlow();renderPanel()}
+function renderMore(){
+ const box=document.getElementById('morebox'),s=steps[active];
+ if(!open||!(s.more||s.deck)){box.hidden=true;box.innerHTML='';return}
+ const d=s.deck?`<section class="deckrow"><h3>Esitluses</h3><p>See osa on lahti räägitud esitluses. Nupp avab õige slaidi.</p><p class="links">${s.deck.map(x=>`<a class="lk" href="https://claude.ai/artifact/X6A9mu6zmG9ZMETotS9FBA#slide-${x[1]}" target="_blank" rel="noopener">${x[0]} ↗</a>`).join('')}</p></section>`:'';
+ const m=s.more?s.more.map((x,i)=>`<details class="acc" ${i===0?'open':''}><summary>${x.t}</summary><div class="detail">${x.h}</div></details>`).join(''):'';
+ box.hidden=false;
+ box.innerHTML=`<h2>${s.title}: lähemalt</h2><p class="lead2">${s.more?'Klõpsa pealkirjal, et osa avada või sulgeda.':'Selle teema selgitused on esitluses.'}</p>${d}${m}`;
+}
+function render(){renderFlow();renderPanel();renderMore()}
 render();
 </script>
 </body>
