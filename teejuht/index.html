@@ -187,19 +187,19 @@ const M4=[
 </tbody></table></div>`}
 ];
 const M5=[
- {t:"Mida mis konto võimaldab",h:`<div class="scroll"><table><thead><tr><th>Võimalus</th><th>Tasuta konto</th><th>Tasuline konto (alates Pro)</th><th>Mida on vaja paigaldada</th></tr></thead><tbody>
+ {t:"Mida mis konto võimaldab",h:`<div class="scroll"><table><thead><tr><th>Võimalus</th><th>Tasuta konto</th><th>Tasuline konto (alates Pro)</th><th>Mida on vaja enne teha</th></tr></thead><tbody>
 <tr><td>Claude brauseris (claude.ai)</td><td>Jah</td><td>Jah</td><td>Mitte midagi</td></tr>
-<tr><td>Google Drive'i ühendus: Claude loeb sinu Drive'i faile</td><td>Jah</td><td>Jah</td><td>Mitte midagi</td></tr>
-<tr><td>Vestlus töölauarakenduses</td><td>Jah</td><td>Jah</td><td>Töölauarakendus</td></tr>
-<tr><td>Claude töötab arvuti kaustades olevate failidega</td><td>Ei</td><td>Jah</td><td>Töölauarakendus</td></tr>
-<tr><td>Claude loeb Moodle'it sinu Chrome'is</td><td>Ei</td><td>Jah</td><td>Chrome'i laiendus</td></tr>
+<tr><td>Google Drive'i ühendus: Claude loeb sinu Drive'i faile</td><td>Jah</td><td>Jah</td><td>Lisa ühendus Claude'i seadetes (üks kord)</td></tr>
+<tr><td>Vestlus töölauarakenduses</td><td>Jah</td><td>Jah</td><td>Paigalda töölauarakendus</td></tr>
+<tr><td>Claude töötab arvuti kaustades olevate failidega</td><td>Ei</td><td>Jah</td><td>Paigalda töölauarakendus ja luba kaust</td></tr>
+<tr><td>Claude loeb Moodle'it sinu Chrome'is</td><td>Ei</td><td>Jah</td><td>Paigalda Chrome'i laiendus (ka töölauarakenduse kõrvale)</td></tr>
 </tbody></table></div><p class="src">Allikas: support.claude.com, seisuga 7.12.2026. Tingimused võivad muutuda.</p>`},
  {t:"Google Drive",h:`<div class="split"><div><h3>Mida see annab</h3><p>Claude loeb faile otse sinu Drive'ist: rakenduskava, töölehti, varasemaid teste. Faile ei pea alla laadima ega vestlusesse lohistama.</p><p>Claude näeb ainult neid faile, millele sul endal on ligipääs. Ühenduse saad igal ajal eemaldada. Soovi korral lubad ainult failide lugemise ning keelad failide loomise ja muutmise.</p><p><b>Näidiskäsk:</b> „Võta Drive'ist kaubavarude rakenduskava ja tee selle järgi tunnikava.“</p></div><div><h3>Kuidas ühendada</h3><ol>
 <li>Ava brauseris claude.ai ja logi sisse.</li>
 <li>Vali „Customize“ → „Connectors“ ja vajuta nuppu „+“.</li>
 <li>Vali loendist Google Drive ja ühenda see.</li>
 <li>Logi sisse oma Google'i kontoga ja anna Claude'ile luba.</li>
-</ol><p>Paigaldada ei ole vaja midagi. Ühendus töötab ka tasuta kontoga.</p></div></div>`},
+</ol><p>Ühendus tuleb lisada üks kord. Pärast seda töötab see nii brauseris kui ka töölauarakenduses. Paigaldada ei ole vaja midagi ja ühendus töötab ka tasuta kontoga.</p></div></div>`},
  {t:"Chrome'i laiendus",h:`<div class="split"><div><h3>Mida see annab</h3><p>Claude töötab sinu Chrome'is, kus oled Moodle'isse juba sisse loginud. Ta vaatab kursuse läbi ja ütleb, mis on puudu. Ekraanipilte ei ole vaja teha ega teksti kopeerida.</p><p>Claude küsib luba, enne kui ta midagi saadab, avaldab või kustutab. Paroole ta ei sisesta.</p><p><b>Näidiskäsk:</b> „Vaata kursus üle: kas kõigil hindelistel töödel on tähtaeg ja hindekategooria?“</p></div><div><h3>Kuidas paigaldada</h3><ol>
 <li>Ava Google Chrome. Teistes brauserites (näiteks Edge) ja telefonis laiendus ei tööta.</li>
 <li>Otsi Chrome'i veebipoest laiendus „Claude in Chrome“ ja lisa see Chrome'i.</li>
@@ -207,12 +207,12 @@ const M5=[
 <li>Kinnita laiendus tööriistaribale: klõpsa pusletüki ikoonil ja seejärel Claude'i kõrval oleval nööpnõelal.</li>
 <li>Klõpsa Claude'i ikoonil. Avaneb külgpaneel, kuhu saad käsu kirjutada.</li>
 </ol><p>Vaja on tasulist paketti.</p></div></div>`},
- {t:"Töölauarakendus",h:`<div class="split"><div><h3>Mida see lisab</h3><p>Töölauarakendus on arvutisse paigaldatud programm. Tasulise paketiga saab Claude sinu loal töötada arvuti kaustades olevate failidega ja kasutada Chrome'i otse vestlusest.</p><p>Tasuta kontoga saab rakenduses vestelda samamoodi nagu brauseris.</p></div><div><h3>Kuidas paigaldada</h3><ol>
+ {t:"Töölauarakendus",h:`<div class="split"><div><h3>Mida see lisab</h3><p>Töölauarakendus on arvutisse paigaldatud programm. Tasulise paketiga saab Claude sinu loal töötada arvuti kaustades olevate failidega ja kasutada Chrome'i otse vestlusest.</p><p>Rakendus üksi ei anna kõiki võimalusi. Chrome'i kasutamiseks peab olema paigaldatud ka Chrome'i laiendus ja Drive'i failide lugemiseks peab olema lisatud Drive'i ühendus.</p><p>Tasuta kontoga saab rakenduses vestelda samamoodi nagu brauseris.</p></div><div><h3>Kuidas paigaldada</h3><ol>
 <li>Ava leht claude.com/download.</li>
 <li>Vali oma operatsioonisüsteem (Windows 10 või uuem, macOS 11 või uuem) ja laadi fail alla.</li>
 <li>Ava allalaaditud fail. Paigaldus käivitub.</li>
 <li>Käivita Claude Start-menüüst ja logi sisse oma kontoga.</li>
-</ol></div></div><p class="warn"><strong>Kooli tööarvuti.</strong> Kas töölauarakendust ja Chrome'i laiendust tohib kooli tööarvutisse paigaldada, on veel kinnitamata. Ootame vastust kooli IT-juhilt. Seni saad Claude'i kasutada brauseris: Drive'i ühendus töötab ilma paigaldamiseta.</p>`}
+</ol></div></div><p class="warn"><strong>Kooli tööarvuti.</strong> Kas töölauarakendust ja Chrome'i laiendust tohib kooli tööarvutisse paigaldada, on veel kinnitamata. Ootame vastust kooli IT-juhilt. Seni saad Claude'i kasutada brauseris: Drive'i ühenduse lisamiseks ei ole vaja midagi paigaldada.</p>`}
 ];
 
 const steps=[
