@@ -16,7 +16,7 @@ button{font:inherit;color:inherit}
 .wrap{width:calc(100% - 24px);max-width:1400px;margin:10px auto}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:16px}
 .bar{display:flex;align-items:center;gap:12px;padding:10px 14px}
-.flow{flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.flow{flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .flow-btn{display:flex;align-items:center;gap:8px;border:0;background:transparent;text-align:left;cursor:pointer;padding:4px;border-radius:10px;min-width:0;min-height:40px}
 .num{width:30px;height:30px;border:2px solid var(--line);border-radius:50%;background:var(--paper);display:grid;place-items:center;font-size:.8rem;font-weight:800;color:var(--muted);flex:none}
 .flow-btn:hover .num,.flow-btn[aria-current="step"] .num{border-color:var(--blue);background:var(--blue);color:#fff}
@@ -82,6 +82,13 @@ td:first-child{font-weight:720;white-space:nowrap}
 tr:last-child td{border-bottom:0}
 .scroll{overflow-x:auto}
 .lead{color:var(--muted);margin:6px 0 8px}
+.groups{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0}
+.term{border:1px solid var(--line);border-radius:12px;padding:6px 12px 8px;background:var(--bg)}
+.term .tag{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--blue)}
+.term.g1 .tag{color:var(--teal)}
+.term.g2 .tag{color:var(--amber)}
+.term dt{font-weight:780;font-size:.98rem;line-height:1.25}
+.term dd{margin:2px 0 0;font-size:.86rem;line-height:1.38}
 .sb.more{border-color:var(--teal);color:var(--teal)}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 .detail{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg);font-size:.92rem}
@@ -97,7 +104,8 @@ tr:last-child td{border-bottom:0}
 .detail .links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .detail td:first-child{white-space:normal}
 .detail th,.detail td{padding:5px 9px}
-@media(max-width:900px){.detail .two{columns:1}.detail .split{grid-template-columns:1fr}.bar{flex-direction:column;align-items:stretch}.flow{grid-template-columns:repeat(3,minmax(0,1fr))}.cols,.body.has-gal .cols,.body.has-gal{grid-template-columns:1fr}.foot{flex-direction:column;align-items:stretch}.head{flex-wrap:wrap}td:first-child{white-space:normal}}
+@media(max-width:1100px){.groups{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){.groups{grid-template-columns:1fr}.flow{grid-template-columns:repeat(4,minmax(0,1fr))!important}.detail .two{columns:1}.detail .split{grid-template-columns:1fr}.bar{flex-direction:column;align-items:stretch}.flow{grid-template-columns:repeat(3,minmax(0,1fr))}.cols,.body.has-gal .cols,.body.has-gal{grid-template-columns:1fr}.foot{flex-direction:column;align-items:stretch}.head{flex-wrap:wrap}td:first-child{white-space:normal}}
 </style>
 </head>
 <body>
@@ -105,10 +113,6 @@ tr:last-child td{border-bottom:0}
 <main class="wrap">
   <div class="card bar">
     <div class="flow" id="flow" role="group" aria-label="Koolituse teemad"></div>
-    <div class="extra">
-      <button class="pill" id="btn-moisted" aria-pressed="false">Mõistete tabel</button>
-      <button class="pill" id="btn-valik" aria-pressed="false">Millal mida kasutada</button>
-    </div>
   </div>
   <div class="card panel" id="panel" aria-live="polite"></div>
 </main>
@@ -207,22 +211,26 @@ const M5=[
 ];
 
 const steps=[
- {title:"Enne kui alustame: mõisted",short:"Mõisted",summary:"Lühike ülevaade sõnadest, mida edasi kasutame: HTML-ülesanne, SCORM-pakett, H5P, Skill ja ühendus. Tehnikat ei pea oskama, piisab sellest, et tead, millest jutt käib.",see:"Üks ja sama ülesanne kolmel kujul: paberil, HTML-failina brauseris ja SCORM-paketina Moodle'is.",try_:"Ava paremal ülal nupud „Mõistete tabel“ ja „Millal mida kasutada“.",take:"Mõistete tabel ja võrdlustabel on siin teejuhis alati olemas.",note:"HTML-ülesanne üksi ei saada Moodle'isse midagi: õpilane näeb tulemust, aga hinnet ei teki."},
+ {title:"Enne kui alustame: mõisted",short:"Mõisted",summary:"Need sõnad tulevad koolitusel korduvalt ette. Tehnikat ei pea oskama, piisab sellest, et tead, millest jutt käib.",kind:"terms",tight:1,note:"HTML-ülesanne üksi ei saada Moodle'isse midagi: õpilane näeb tulemust, aga hinnet ei teki."},
  {title:"Claude'i keskkond",short:"Claude",summary:"Mis on Claude ja kuidas temaga töötada: vestlus, failide lisamine, projektid, Skillid, mälu ja ühendused.",see:"Esitlus Claude'i keskkonnast ja sellest, kuidas talle oma materjale anda.",seeLinks:[["Ava esitlus","https://claude.ai/artifact/X6A9mu6zmG9ZMETotS9FBA"]],try_:"Kaks lihtsat töötavat näidet: liuguritega „Ühe protsendi mäng“ (kumb tõstab kasumit rohkem, odavam sisseost või suurem müük?) ja varude viktoriin.",tryLinks:[["Ühe protsendi mäng","https://annileosk-pixel.github.io/koolituse-naidised/yhe-protsendi-mang/"],["Kaubavarud: kontrolli end","https://annileosk-pixel.github.io/koolituse-naidised/viktoriin/"]],shots:[{img:"mang",name:"Ühe protsendi mäng",cap:"Liugureid nihutades näeb õpilane kohe, kuidas kasum muutub.",href:"https://annileosk-pixel.github.io/koolituse-naidised/yhe-protsendi-mang/"},{img:"vikt",name:"Varude viktoriin",cap:"Viis küsimust; iga õige vastus paneb riiulile ühe kasti.",href:"https://annileosk-pixel.github.io/koolituse-naidised/viktoriin/"}],take:"Lühijuhis „Kuidas alustada“.",note:"Mida täpsemad materjalid Claude'ile annad, seda paremini vastab tulemus sinu kursusele."},
  {title:"Tunnikava loomine",short:"Tunnikava",summary:"Kontaktpäeva tunnikava ühtses kujunduses. Kava on seotud rakenduskava ja õpiväljunditega ning kõik materjalid on kavas linkidena.",see:"Päriselt kasutatud kontaktpäeva tunnikava.",try_:"Kopeeritav juhis, mille kleebid Claude'i vestlusesse koos oma rakenduskavaga.",take:"Tunnikava Skilli üldistatud versioon, mille saad oma aine järgi kohandada.",note:"Kava saab olla ainult nii täpne, kui täpne on rakenduskava ja materjalide info, mille ette annad."},
  {title:"SCORM-paketid ja HTML-ülesanded",short:"SCORM ja HTML",summary:"Kuidas olemasolevast töölehe ülesandest saab interaktiivne ülesanne ja millal on vaja SCORM-paketti, et hinne jõuaks Moodle'i hinnetelehele.",see:"Kaks kompleksülesannet: „Rada OÜ ladu on täis“ (iga õpilane saab oma andmed) ja „Karu Transpordi postkast“ (loeb koormaid transpordiportaalist).",seeLinks:[["Transpordiportaal","https://transpordiportaal.github.io/transpordiportaal/rahvusvahelised_maanteeveaosed.html"]],try_:"Mõlemad avanevad brauseris näidisversioonina: osade vahel saab vabalt edasi ja tagasi liikuda. Moodle'it ei ole vaja.",tryLinks:[["Rada OÜ ladu on täis","https://annileosk-pixel.github.io/koolituse-naidised/rada/"],["Karu Transpordi postkast","https://annileosk-pixel.github.io/koolituse-naidised/karu/"]],shots:[{img:"rada",name:"Rada OÜ ladu on täis",cap:"Õpilane arvutab laoprogrammi väljavõtte põhjal, kus ruum kinni on.",href:"https://annileosk-pixel.github.io/koolituse-naidised/rada/"},{img:"karu1",name:"Karu Transpordi postkast",cap:"Ülesanded tulevad kirjadena: õpilane on ekspediitor ja vastab kliendile.",href:"https://annileosk-pixel.github.io/koolituse-naidised/karu/"},{img:"karu2",name:"Karu postkast: tagasikoormad",cap:"Õpilane sisestab koormad ja pakett võrdleb neid transpordiportaali andmetega.",href:"https://annileosk-pixel.github.io/koolituse-naidised/karu/"}],take:"Tegemise sammud ja Moodle'i seadistuste kontrollnimekiri leiad nupu „Lähemalt“ alt.",more:M3,note:"„Avaneb“ ei ole veel test. Proovi ülesanne enne Moodle'isse panekut ise algusest lõpuni läbi."},
  {title:"3D-ülesanded",short:"3D",summary:"Brauseris avanev ruumiline ülesanne, kus õpilane tegutseb ise, näiteks paigutab kaupu kaubaalusele.",see:"Kaubaaluse 3D-harjutus: kaks vooru, harjutamine ja kontroll.",try_:"Harjutus avaneb lingiga. Näidisversioonis saab 2. vooru minna igal ajal.",tryLinks:[["Kaubaaluse komplekteerimine","https://annileosk-pixel.github.io/koolituse-naidised/kaubaalus/"]],shots:[{img:"alus1",name:"Kaubaalus: algus",cap:"Kaup on riiulil ja õpilane tõstab selle ükshaaval alusele.",href:"https://annileosk-pixel.github.io/koolituse-naidised/kaubaalus/"},{img:"alus2",name:"Kaubaalus: valmis koorem",cap:"Õigesti laotud koorem kiletatakse ja saab transpordietiketi.",href:"https://annileosk-pixel.github.io/koolituse-naidised/kaubaalus/"}],take:"Kirjelduse, kuidas ülesanne tehti ja mida Claude'ile ette anda, leiad nupu „Lähemalt“ alt.",more:M4,note:"Tasuta kontoga 3D-ülesannet teha ei saa. Vaja on vähemalt Claude'i väikseimat tasulist paketti (Pro). Valmis ülesande lahendamiseks ei ole õpilasel kontot vaja."},
- {title:"Töölauarakendus, Drive ja Chrome",short:"Ühendused",summary:"Mis vahe on Claude'i veebilehel ja töölauarakendusel ning mida annab Claude'i ühendamine Google Drive'i ja Chrome'iga.",see:"Tunnikava koostamine Drive'i faili põhjal ja Moodle'i kursuse kontroll Chrome'is.",try_:"Vaata üle, millised ühendused on sinu kontol saadaval.",take:"Ülevaate „Mida mis konto võimaldab“ ja paigaldusjuhised leiad nupu „Lähemalt“ alt.",more:M5,note:"Ühendused lubad ise ja saad need igal ajal eemaldada. Kas töölauarakendust ja Chrome'i laiendust tohib kooli tööarvutisse paigaldada, on veel kinnitamata."}
+ {title:"Töölauarakendus, Drive ja Chrome",short:"Ühendused",summary:"Mis vahe on Claude'i veebilehel ja töölauarakendusel ning mida annab Claude'i ühendamine Google Drive'i ja Chrome'iga.",see:"Tunnikava koostamine Drive'i faili põhjal ja Moodle'i kursuse kontroll Chrome'is.",try_:"Vaata üle, millised ühendused on sinu kontol saadaval.",take:"Ülevaate „Mida mis konto võimaldab“ ja paigaldusjuhised leiad nupu „Lähemalt“ alt.",more:M5,note:"Ühendused lubad ise ja saad need igal ajal eemaldada. Kas töölauarakendust ja Chrome'i laiendust tohib kooli tööarvutisse paigaldada, on veel kinnitamata."},
+ {title:"Kokkuvõte: millal mida kasutada",short:"Millal mida",summary:"Neli viisi ülesande tegemiseks kõrvuti. Kui Moodle'i test või H5P sobib, kasuta seda. SCORM-pakett tasub teha siis, kui ülesanne on keerulisem, kui valmis mallid lubavad.",kind:"cmp",note:"H5P on valmis vormid, SCORM-pakett on rätsepatöö."}
 ];
 const terms=[
- ["Brauser","Programm, millega avatakse veebilehti (Chrome, Edge, Firefox). Ka Moodle avaneb brauseris."],
- ["HTML-ülesanne","Veebileht, millel on lahtrid, nupud, valikud või lohistamine ja mis kontrollib vastuse kohe. Õpetaja ei pea HTML-i ise kirjutama."],
- ["ZIP-fail (pakett)","Mitu faili, mis on kokku pakitud üheks failiks, et neid oleks lihtne edasi anda ja Moodle'isse laadida."],
- ["SCORM-pakett","HTML-ülesanne, mis suhtleb Moodle'iga: Moodle saab teada, kas töö tehti läbi, mitu punkti õpilane sai ja mida ta vastas."],
- ["H5P","Moodle'i sisse ehitatud valmis ülesandetüübid (lünktekst, mälukaardid, lohistamine, interaktiivne video). Tehakse Moodle'is vormi täites."],
- ["Skill","Claude'ile antud püsiv juhis korduva töö jaoks, näiteks tunnikava vorm ja reeglid."],
- ["Ühendus","Luba, millega Claude pääseb ligi sinu teenusele (näiteks Google Drive), et faile ei peaks käsitsi üles laadima."],
- ["GitHub Pages","Tasuta koht internetis, kuhu saab veebilehe üles panna ja lingiga jagada."]
+ ["Ülesanne",[
+  ["HTML-ülesanne","Veebileht, millel on lahtrid, nupud, valikud või lohistamine ja mis kontrollib vastuse kohe. Õpetaja ei pea HTML-i ise kirjutama."],
+  ["SCORM-pakett","HTML-ülesanne, mis suhtleb Moodle'iga: Moodle saab teada, kas töö tehti läbi, mitu punkti õpilane sai ja mida ta vastas."],
+  ["H5P","Moodle'i sisse ehitatud valmis ülesandetüübid, näiteks lünktekst ja lohistamine. Tehakse Moodle'is vormi täites."]]],
+ ["Fail ja veeb",[
+  ["Brauser","Programm, millega avatakse veebilehti (Chrome, Edge, Firefox). Ka Moodle avaneb brauseris."],
+  ["ZIP-fail (pakett)","Mitu faili, mis on kokku pakitud üheks failiks, et neid oleks lihtne edasi anda ja Moodle'isse laadida."],
+  ["GitHub Pages","Tasuta koht internetis, kuhu saab veebilehe üles panna ja lingiga jagada."]]],
+ ["Claude",[
+  ["Skill","Claude'ile antud püsiv juhis korduva töö jaoks, näiteks tunnikava vorm ja reeglid."],
+  ["Ühendus","Luba, millega Claude pääseb ligi sinu teenusele (näiteks Google Drive), et faile ei peaks käsitsi üles laadima."]]]
 ];
 const cmp=[
  ["Kuidas tehakse","Moodle'i vormis","Moodle'i vormis, valmis mallid","Claude teeb veebilehe","Claude teeb veebilehe ja paketi"],
@@ -233,14 +241,11 @@ const cmp=[
 ];
 let active=0,view='teemad',sub=0,shot=0;const done=new Set();
 const flow=document.getElementById('flow'),panel=document.getElementById('panel');
-const bM=document.getElementById('btn-moisted'),bV=document.getElementById('btn-valik');
 function save(){try{localStorage.setItem('koolitusTeejuhtDone',JSON.stringify([...done]))}catch(e){}}
 try{JSON.parse(localStorage.getItem('koolitusTeejuhtDone')||'[]').forEach(x=>{if(Number.isInteger(x)&&x>=0&&x<steps.length)done.add(x)})}catch(e){}
 function renderFlow(){
  flow.innerHTML=steps.map((s,i)=>`<button class="flow-btn ${done.has(i)?'is-done':''}" data-step="${i}" aria-label="Teema ${i}: ${s.title}${done.has(i)?', läbitud':''}" ${(view==='teemad'||view==='more')&&i===active?'aria-current="step"':''}><span class="num">${done.has(i)?'✓':i}</span><span class="flow-name">${s.short}</span></button>`).join('');
  flow.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>{view='teemad';sub=0;active=Number(b.dataset.step);shot=0;render()}));
- bM.setAttribute('aria-pressed',view==='moisted'?'true':'false');
- bV.setAttribute('aria-pressed',view==='valik'?'true':'false');
 }
 const links=l=>l&&l.length?`<p class="links">${l.map(x=>`<a class="lk" href="${x[1]}" target="_blank" rel="noopener">${x[0]} ↗</a>`).join("")}</p>`:"";
 function gal(g){
@@ -253,9 +258,12 @@ function closeLb(){lb.hidden=true;const b=document.getElementById('shotBtn');if(
 document.getElementById('lbClose').addEventListener('click',closeLb);
 lb.addEventListener('click',e=>{if(e.target===lb||e.target.id==='lbImg')closeLb()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!lb.hidden)closeLb()});
+function mid(s){
+ if(s.kind==='terms')return `<dl class="groups">${terms.map((g,k)=>g[1].map(x=>`<div class="term g${k}"><span class="tag">${g[0]}</span><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')).join('')}</dl>`;
+ if(s.kind==='cmp')return `<div class="scroll"><table><thead><tr><th></th><th>Moodle'i test</th><th>H5P</th><th>HTML-ülesanne</th><th>SCORM-pakett</th></tr></thead><tbody>${cmp.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+ return `<div class="cols"><section class="box"><h3>Vaata</h3><p>${s.see}</p>${links(s.seeLinks)}</section><section class="box"><h3>Proovi ise</h3><p>${s.try_}</p>${links(s.tryLinks)}</section><section class="box take"><h3>Võta kaasa</h3><p>${s.take}</p>${links(s.takeLinks)}</section></div>`;
+}
 function renderPanel(){
- if(view==='moisted'){panel.innerHTML=`<h2>Mõisted lihtsas keeles</h2><p class="lead">Need sõnad tulevad koolitusel korduvalt ette.</p><div class="scroll"><table><tbody>${terms.map(t=>`<tr><td>${t[0]}</td><td>${t[1]}</td></tr>`).join('')}</tbody></table></div>`;return}
- if(view==='valik'){panel.innerHTML=`<h2>Millal mida kasutada</h2><p class="lead">Rusikareegel: H5P on valmis vormid, SCORM on rätsepatöö. Kui H5P või Moodle'i test sobib, kasuta seda.</p><div class="scroll"><table><thead><tr><th></th><th>Moodle'i test</th><th>H5P</th><th>HTML-ülesanne</th><th>SCORM-pakett</th></tr></thead><tbody>${cmp.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;return}
  const s=steps[active],last=active===steps.length-1,g=s.shots||[];if(shot>=g.length)shot=0;
  if(view==='more'&&s.more){
   const m=s.more,end=sub===m.length-1;
@@ -265,7 +273,7 @@ function renderPanel(){
   document.getElementById('mprev').addEventListener('click',()=>{sub=Math.max(0,sub-1);render()});
   document.getElementById('mnext').addEventListener('click',()=>{if(end){view='teemad'}else{sub++}render()});
   return}
- panel.innerHTML=`<div class="head"><span class="step-number">${active}</span><h2>${s.title}</h2><div class="btns">${s.more?'<button class="sb more" id="more">Lähemalt</button>':''}<button class="sb" id="prev" ${active===0?'disabled':''}>← Eelmine</button><button class="sb primary" id="next">${last?'Algusesse':'Järgmine'} →</button></div></div><div class="body ${g.length?'has-gal':''}"><div><p class="summary">${s.summary}</p><div class="cols"><section class="box"><h3>Vaata</h3><p>${s.see}</p>${links(s.seeLinks)}</section><section class="box"><h3>Proovi ise</h3><p>${s.try_}</p>${links(s.tryLinks)}</section><section class="box take"><h3>Võta kaasa</h3><p>${s.take}</p>${links(s.takeLinks)}</section></div><div class="foot"><div class="note"><strong>Hea teada.</strong> ${s.note}</div><label class="check"><input type="checkbox" id="doneToggle" ${done.has(active)?'checked':''}><span>Teema läbitud (${done.size} / ${steps.length})</span></label></div></div>${gal(g)}</div>`;
+ panel.innerHTML=`<div class="head"><span class="step-number">${active}</span><h2>${s.title}</h2><div class="btns">${s.more?'<button class="sb more" id="more">Lähemalt</button>':''}<button class="sb" id="prev" ${active===0?'disabled':''}>← Eelmine</button><button class="sb primary" id="next">${last?'Algusesse':'Järgmine'} →</button></div></div><div class="body ${g.length?'has-gal':''}"><div><p class="summary"${s.tight?' style="margin:6px 0 8px"':''}>${s.summary}</p>${mid(s)}<div class="foot"><div class="note"><strong>Hea teada.</strong> ${s.note}</div><label class="check"><input type="checkbox" id="doneToggle" ${done.has(active)?'checked':''}><span>Teema läbitud (${done.size} / ${steps.length})</span></label></div></div>${gal(g)}</div>`;
  if(g.length){document.getElementById('shotBtn').addEventListener('click',()=>openLb(g[shot]));
   panel.querySelectorAll('[data-shot]').forEach(b=>b.addEventListener('click',()=>{shot=Number(b.dataset.shot);renderPanel()}))}
  document.getElementById('doneToggle').addEventListener('change',e=>{e.target.checked?done.add(active):done.delete(active);save();render()});
@@ -274,8 +282,6 @@ function renderPanel(){
  document.getElementById('next').addEventListener('click',()=>{active=last?0:active+1;shot=0;render()});
 }
 function render(){renderFlow();renderPanel()}
-bM.addEventListener('click',()=>{view=view==='moisted'?'teemad':'moisted';render()});
-bV.addEventListener('click',()=>{view=view==='valik'?'teemad':'valik';render()});
 render();
 </script>
 </body>
