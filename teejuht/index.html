@@ -13,7 +13,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-app
 button{font:inherit;color:inherit}
 :focus-visible{outline:3px solid #e29a48;outline-offset:2px}
 .topline{height:5px;background:linear-gradient(90deg,#1769aa 0 24%,#13796d 24% 52%,#d1913b 52% 77%,#b5584c 77%)}
-.wrap{width:calc(100% - 24px);max-width:1400px;margin:10px auto}
+.wrap{width:calc(100% - 24px);margin:10px auto}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:16px}
 .bar{display:flex;align-items:center;gap:12px;padding:10px 14px}
 .flow{flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
@@ -388,6 +388,11 @@ function renderMore(){
  box.hidden=false;
  box.innerHTML=`<h2>${s.title}: lähemalt</h2><p class="lead2">${s.more?'Klõpsa pealkirjal, et osa avada või sulgeda.':'Selle teema selgitused on esitluses.'}</p>${d}${m}`;
 }
+function fit(){
+ const w=window.innerWidth,z=w>=1180?Math.min(w/1180,2.4):1;
+ document.querySelector('.wrap').style.zoom=z;
+}
+window.addEventListener('resize',fit);fit();
 function render(){renderFlow();renderPanel();renderMore()}
 render();
 </script>
