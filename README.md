@@ -8,6 +8,7 @@ Näidisversioonid koolituse „Tehisaru õpetaja töös ja Moodle'is“ jaoks. �
 - `yhe-protsendi-mang/` – ühe protsendi mäng (ostusäästu ja müügikasvu mõju kasumile)
 - `teejuht/` – koolituse teejuht, kust kõik näidised avanevad
 - `viktoriin/` – kaubavarude enesekontroll (HTML-ülesanne)
+- `nordplus/` – ingliskeelne teejuht Nord+ töötoa jaoks; alamkaustas `ostuprotsess/` on Notionis tehtud ostuprotsessi näide
 
 Kõigis näidistes saab vabalt edasi ja tagasi liikuda. Tulemust ei hinnata ega saadeta kuhugi, seis jääb ainult sama brauseri mällu.
 
