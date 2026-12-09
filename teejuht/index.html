@@ -405,7 +405,7 @@ lb.addEventListener('click',e=>{if(e.target===lb||e.target.id==='lbImg')closeLb(
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!lb.hidden)closeLb()});
 function mid(s){
  if(s.kind==='terms')return `<dl class="groups">${terms.map(x=>`<div class="term"><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')}</dl>`;
- if(s.kind==='cmp')return `<div class="scroll"><table><thead><tr><th></th><th>Moodle'i test</th><th>H5P</th><th>HTML-ülesanne</th><th>SCORM-pakett</th></tr></thead><tbody>${cmp.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+ if(s.kind==='cmp')return `<div class="scroll"><table><thead><tr><th></th><th>Moodle'i test</th><th>H5P</th><th>HTML-ülesanne</th><th>SCORM-pakett</th></tr></thead><tbody>${cmp.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="src" style="margin-top:14px"><b>Anna koolitusele tagasisidet.</b> Küsitlus on anonüümne ja vastamiseks kulub 2–3 minutit.</p><p class="links">${L("Tagasisideküsitlus","https://docs.google.com/forms/d/e/1FAIpQLSfVGZ7Bq5VqiTvWlUpOYRW3BzDDsMbef3MpqvN6TtlYnVzKyQ/viewform")}</p>`;
  return `<div class="cols"><section class="box"><h3>Vaata</h3><p>${s.see}</p>${links(s.seeLinks)}</section><section class="box"><h3>Proovi ise</h3><p>${s.try_}</p>${links(s.tryLinks)}</section><section class="box take"><h3>Võta kaasa</h3><p>${s.take}</p>${links(s.takeLinks)}</section></div>`;
 }
 function renderPanel(){
