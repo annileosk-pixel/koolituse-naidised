@@ -255,11 +255,11 @@ button.part:disabled{cursor:not-allowed;opacity:.5}
 <div class="preview" id="previewBar" hidden>
   <span><a href="../" style="color:inherit;font-weight:700;white-space:nowrap">← Kõik näidisülesanded</a> · <b>Näidisversioon koolituseks.</b> Osade ja kirjade vahel saab vabalt edasi ja tagasi liikuda. Kui hüppad ettepoole, täidetakse vahele jäänud ülesanded näidisvastustega, sest hilisemad arvutused kasutavad varasemaid tulemusi. Tulemust ei hinnata ega saadeta Moodle'isse. Portaali andmed: <span id="portalInfo">…</span>.</span>
   <a class="linkbtn" id="portalLink" href="https://transpordiportaal.github.io/transpordiportaal/rahvusvahelised_maanteeveaosed.html" target="_blank" rel="noopener">Ava transpordiportaal ↗</a>
-  <button type="button" id="portalJump">Ava portaali ülesanne</button>
+  <button type="button" id="portalJump" style="border-color:var(--accent);color:var(--accent);font-weight:700">Mine otse portaali ülesande juurde</button>
   <button type="button" id="portalTest">Kontrolli ühendust portaaliga</button>
   <button type="button" id="resetBtn">Alusta otsast</button>
   <span id="portalTestOut" role="status" style="flex-basis:100%"></span>
-  <span style="flex-basis:100%">Võrdlemiseks: ava transpordiportaal uues aknas, vali sealt koorem ja sisesta see koormate tabelisse täpselt samade andmetega. Kontroll näitab iga rea kohta, kas selline koorem on portaalis olemas.</span>
+  <span style="flex-basis:100%"><b>Portaali kontrolli proovimiseks:</b> vajuta „Mine otse portaali ülesande juurde“. Varasemad ülesanded täidetakse näidisvastustega ja avaneb koormate tabel. Tabeli all on nupp „Täida tabel näidiskoormatega“. Võid ka ise avada transpordiportaali, valida sealt koorma ja sisestada selle tabelisse täpselt samade andmetega. Kontroll näitab iga rea kohta, kas selline koorem on portaalis olemas. Kui tabel on juba kontrollitud ja lukus, teeb sama nupp tabeli tühjaks. Siis kustuvad ka hilisemate kirjade vastused.</span>
 </div>
 <div class="main">
   <aside class="panel inbox" aria-label="Postkast">
@@ -954,7 +954,7 @@ function loadsHTML(id){var st=T(id),dn=st.d,res=loadRules(st.r);
      return '<tr><td class="idx">'+(i+1)+'</td><td>'+inp("a","","Lähtekoht")+'</td><td>'+sel("ac")+'</td><td>'+inp("b","","Sihtkoht")+'</td><td>'+sel("bc")+'</td><td><select data-load="'+i+'|tt" aria-label="Haagise tüüp '+(i+1)+'" '+(dn?"disabled":"")+'><option value="">—</option>'+TRAILERS.map(function(tp){return '<option '+(x.tt===tp?"selected":"")+'>'+tp+'</option>';}).join("")+'</select></td><td>'+inp("l","n","ldm")+'</td><td>'+inp("w","n","Kaal")+'</td><td class="pm">'+pmCell(id,i,dn)+'</td></tr>';}).join("")+
    '</tbody><tfoot><tr><td></td><td colspan="5">Kokku</td><td class="num" id="sumL">'+fmt(res.sumL,1)+'</td><td class="num" id="sumW">'+fmt(res.sumW,1)+'</td><td></td></tr></tfoot></table></div>';
   var M=MSG[id]||{};
-  if(!dn)h+='<div class="row-actions">'+(st.r.length<6?'<button type="button" class="btn ghost small" data-addload="1">+ Lisa rida</button>':'')+'<button type="button" class="btn" data-submit="'+id+'" '+(M.busy?"disabled":"")+'>'+(M.busy?"Kontrollin portaalist…":"Kontrolli valikut")+'</button>'+(st.n?'<span class="tries">Ebaõnnestunud kontrolle: '+st.n+'</span>':'')+'</div>';
+  if(!dn)h+='<div class="row-actions">'+(st.r.length<6?'<button type="button" class="btn ghost small" data-addload="1">+ Lisa rida</button>':'')+'<button type="button" class="btn" data-submit="'+id+'" '+(M.busy?"disabled":"")+'>'+(M.busy?"Kontrollin portaalist…":"Kontrolli valikut")+'</button>'+(st.n?'<span class="tries">Ebaõnnestunud kontrolle: '+st.n+'</span>':'')+'</div>'+'<div class="demonav" style="margin:14px 0 0"><div class="demonav-row"><button type="button" class="btn ghost small" data-sampleloads="1">Täida tabel näidiskoormatega</button><span></span></div><p class="tries">Näidise nupp. Täidab tabeli koormatega, mis on portaalis olemas. Muuda ühes reas kaalu ja vajuta „Kontrolli valikut“: see rida saab märgi ✗, teised ✓. Vajuta siis uuesti „Täida tabel näidiskoormatega“ ja „Kontrolli valikut“: kõik read saavad ✓ ja tabel lukustub.</p></div>';
   if((M.pm&&!M.busy)||dn){var pmOk=dn?true:M.pm.ok;
     h+='<ul class="rules-check">'+res.R.map(function(r){return '<li class="'+(r.ok?"":"no")+'">'+r.t+'</li>';}).join("")+'<li class="'+(pmOk?"":"no")+'">Koormad on transpordiportaalis olemas ja väljuvad {R} või {L}</li></ul>';
     if(!dn&&M.pm){h+='<ul class="rules-check pmlist">'+Object.keys(M.pm.rows).map(function(k){var r=M.pm.rows[k];return '<li class="'+(r.ok?"":"no")+'"><b>Rida '+(+k+1)+'</b> ('+esc(st.r[k].a||"?")+' → '+esc(st.r[k].b||"?")+'): '+esc(r.t)+'</li>';}).join("")+'</ul>';}
@@ -1039,7 +1039,8 @@ function jumpTo(p){for(var i=0;i<MAILS.length;i++){var m=MAILS[i];if(m.part>=p)b
 
 /* ================= sündmused ================= */
 document.addEventListener("click",function(e){
-  var t=e.target.closest("[data-fillmail],[data-clearmail],[data-open],[data-check],[data-chip],[data-submit],[data-ack],[data-part],[data-addload]");if(!t||t.disabled)return;
+  var t=e.target.closest("[data-fillmail],[data-clearmail],[data-open],[data-check],[data-chip],[data-submit],[data-ack],[data-part],[data-addload],[data-sampleloads]");if(!t||t.disabled)return;
+  if(t.dataset.sampleloads){var s3=T("p3loads"),sl=sampleLoads();if(!sl.length)sl=SAMPLE_LOADS.map(function(x){return {a:x.a,ac:x.ac,b:x.b,bc:x.bc,l:x.l,w:x.w,tt:x.tt};});s3.r=sl;try{delete MSG.p3loads;}catch(err){}save();render();var tb=document.querySelector("[data-sampleloads]");if(tb)tb.scrollIntoView({block:"center"});return;}
   if(t.dataset.open){solveBefore(t.dataset.open);S.open=t.dataset.open;save();render();var mn=document.querySelector(".main");window.scrollTo({top:Math.max(0,mn.offsetTop-10),behavior:"smooth"});return;}
   if(t.dataset.fillmail){mailById(t.dataset.fillmail).tasks.forEach(solve);save();render();return;}
   if(t.dataset.clearmail){clearFrom(t.dataset.clearmail);save();render();return;}
@@ -1082,7 +1083,7 @@ if(scorm){
   $("previewBar").hidden=false;
   try{var ls=localStorage.getItem(NAIDIS_KEY);if(ls){var rl=JSON.parse(ls);if(rl&&rl.v===3&&rl.t&&mailById(rl.open)){S=rl;S.read=S.read||{};}}}catch(e){}
   $("resetBtn").addEventListener("click",function(){var F=S.F,src=S.Fsrc;S=fresh();S.F=F;S.Fsrc=src;MSG={};save();render();window.scrollTo(0,0);});
-  $("portalJump").addEventListener("click",function(){var pm=MAILS.find(function(m){return m.tasks.indexOf("p3loads")>=0;});solveBefore(pm.id);pm.tasks.slice(0,pm.tasks.indexOf("p3loads")).forEach(solve);S.open=pm.id;save();render();
+  $("portalJump").addEventListener("click",function(){var pm=MAILS.find(function(m){return m.tasks.indexOf("p3loads")>=0;});if(done("p3loads")){clearFrom(pm.id);try{delete MSG.p3loads;}catch(err){}}solveBefore(pm.id);pm.tasks.slice(0,pm.tasks.indexOf("p3loads")).forEach(solve);S.open=pm.id;save();render();
     var el=document.querySelector("[data-addload],[data-load]");if(el)el.scrollIntoView({block:"center",behavior:"smooth"});});
   $("portalTest").addEventListener("click",function(){var out=$("portalTestOut"),t0=Date.now();out.textContent="Loen portaali andmeid…";
     fetchPortal(5000).then(function(rows){var d=new Date(),hm=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
