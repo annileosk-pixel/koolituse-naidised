@@ -88,6 +88,9 @@ button:focus-visible { outline: 3px solid #f2a900; outline-offset: 2px; }
 #nuppLahendus:not([hidden]) + .nupurida.all { margin-top: 0; }
 #nuppUuesti { width: 100%; margin-bottom: 8px; }
 #nuppTagasi1 { width: 100%; margin-bottom: 8px; }
+/* Voorude vahel liikumise nupud jäävad paneeli alla nähtavale ka madalal ekraanil. */
+#nuppEdasi, #nuppTagasi1 { position: sticky; bottom: 0; z-index: 2; box-shadow: 0 -8px 10px -2px var(--paneel); }
+#nuppTagasi1:has(~ #nuppEdasi:not([hidden])) { bottom: 56px; }
 
 /* ---------- Puuteekraan ja väikesed ekraanid ---------- */
 #puuteInfo { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); max-width: min(62%, 520px); background: rgba(255,255,255,.93); border: 1px solid var(--joon); border-radius: 8px; padding: 5px 10px; font-size: 13px; font-weight: 600; text-align: center; pointer-events: none; display: none; }
