@@ -84,6 +84,7 @@
   button.ds[disabled]{cursor:default;opacity:.6}
   button.ds.sel[disabled]{opacity:1}
   button.ds.need{background:var(--ok-soft);border-color:#bcd5c6}
+  button.ds .d{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;font-weight:400}
   button.ds.miss{background:var(--warn-soft);border-color:#e0bcb1;opacity:1}
 
   /* järjestamine */
@@ -239,6 +240,15 @@ const HINNE = s => s >= 85 ? 5 : s >= 65 ? 4 : s >= LÄVEND ? 3 : 2;
 const KUUD = ['aprill', 'mai', 'juuni', 'juuli', 'august', 'september'];
 const OSAD = ['Laojuhi kiri', 'Kus ruum kinni on', 'Põhjus ja tarnija kiri', 'Lahendus', 'Seisev kaup ja juhatuse kiri'];
 const EELARVE = 6;
+// Üherealised selgitused andmestike juurde (samas järjekorras mis ANDMESTIKUD generaatoris)
+const ANDMESTIKU_SELGITUS = [
+  'mitu tükki igat artiklit praegu laos on', 'kes ja mis vahetuses laos töötab', 'mitu tükki igat artiklit keskmiselt päevas müüakse',
+  'laoruumide andurite näidud', 'mitu päeva kulub tellimusest kauba saabumiseni ja kui suurt varu igaks juhuks hoitakse', 'millega ja mis teid pidi kaup klientideni viiakse',
+  'kui suure partii kaupa ja kui tihti tarnijalt tellitakse', 'mitu klienti on Eestis, Lätis ja Leedus', 'mis maksab ühe tellimuse esitamine ja ühe toote hoidmine laos aasta jooksul',
+  'mitme päeva jooksul tuleb tarnija arve tasuda', 'mitu toodet mahub alusele ja mitu alusekohta laos on', 'uste avamised ja häired',
+];
+// Laojuhi kirjas nimetatav artikkel = selle õpilase andmestikus lühima varu kestusega artikkel (ei ole kunagi X ega Z)
+const otsakorral = () => A.artiklid.filter(x => x.nimi !== A.X && x.nimi !== A.Z).reduce((m, x) => (x.kest < m.kest ? x : m)).nimi;
 
 const fmt = (x, d = 0) => {
   if (x === null || x === undefined || isNaN(x)) return '';
@@ -529,11 +539,22 @@ function hindaMc(osa) {
 }
 
 // —— andmete valik (osa 1): valid EELARVE andmestikku, üks katse ——
+// Andmestike kuvamisjärjekord segatakse õpilase ID järgi (muidu jääksid kahes veerus vajalikud vasakule ja mittevajalikud paremale).
+// data-i jääb algseks indeksiks, nii et hindamine ja salvestatud seis ei muutu.
+function dsJärjekord() {
+  const idx = ANDMESTIKUD.map((x, i) => i);
+  for (let k = 0; k < 20; k++) {
+    const o = segatud(idx, GEN.hash(String(S.v)) % 9973 + 13 + k * 101);
+    const vasak = o.filter((v, n) => n % 2 === 0).filter(i => ANDMESTIKUD[i][1]).length;
+    if (vasak >= 2 && vasak <= 4) return o;   // kummaski veerus on nii vajalikke kui mittevajalikke
+  }
+  return idx;
+}
 function dsHTML() {
   const sel = S.ds ? S.ds.sel : [];
   return `<div class="blokk" id="ds"><p class="step">Andmete päring · 5 p</p><h3>Millised andmed sa laojuhilt küsid?</h3>
-    <p class="lead">Laojuhil on aega saata <b>kuus</b> andmestikku kaheteistkümnest. Vali need, mida on ruumipuuduse põhjuse leidmiseks ja lahenduse arvutamiseks päriselt vaja. (Üks katse.)</p>
-    <div class="dsel">${ANDMESTIKUD.map((x, i) => `<button class="ds ${sel.includes(i) ? 'sel' : ''}" data-i="${i}" ${S.ds && S.ds.lukus ? 'disabled' : ''}>${esc(x[0])}</button>`).join('')}</div>
+    <p class="lead">Laojuhil on aega saata <b>kuus</b> andmestikku kaheteistkümnest. Vali need kuus, mille põhjal saad arvutada, kui kaua kaup laos seisab, kui palju ruumi see võtab ning kui palju ja millal oleks mõistlik tellida. (Üks katse.)</p>
+    <div class="dsel">${dsJärjekord().map(i => { const x = ANDMESTIKUD[i]; return `<button class="ds ${sel.includes(i) ? 'sel' : ''}" data-i="${i}" ${S.ds && S.ds.lukus ? 'disabled' : ''}>${esc(x[0])}<span class="d">${esc(ANDMESTIKU_SELGITUS[i])}</span></button>`; }).join('')}</div>
     <div class="act"><span class="note" id="dsnote">${S.ds && S.ds.lukus ? S.ds.msg : 'valitud ' + sel.length + ' / ' + EELARVE}</span></div></div>`;
 }
 function dsSeo() {
@@ -693,13 +714,13 @@ function ekraan0() {
     <h2>Rada OÜ — matkatarvete hulgimüüja Tartus</h2>
     <p class="lead">Rada OÜ varustab matkatarvetega poode Eestis, Lätis ja Leedus. Sa oled ostuspetsialist. Töö on individuaalne — arvutad, põhjendad ja vastad kirjadele ise.</p>
     <p>Ladu on olnud nädalaid täis, aga tähtsat kaupa tuleb ikka puudu. Viie osa jooksul tulevad sulle kirjad laojuhilt, tarnijalt, müügijuhilt ja juhatuselt. Igaüks ootab vastust — ja vastus peab tuginema arvutusele, mitte tundele.</p>
-    <p class="small">See on <b>hindeline töö</b>: kokku 100 punkti, lävend ${LÄVEND}; hinne 85–100 → 5 · 65–84 → 4 · ${LÄVEND}–64 → 3. Igal vastusel on <b>kaks katset</b>: osa esitamisel kontrollitakse vastused — õiged lukustuvad (täispunktid), valed märgitakse punaseks ja neid saab veel korra parandada (pooled punktid). Vihjeid ega õigeid vastuseid töö ajal ei näidata; need tulevad tulemuslehel pärast viimase osa esitamist. Päris töös pärast osa lõplikku esitamist selle juurde tagasi ei saa; <b>selles näidisversioonis saab osade vahel vabalt liikuda</b> ülemise riba nuppudega. Kõik õppematerjalid, kalkulaator ja Excel on lubatud. Seis salvestub — võid akna sulgeda ja hiljem jätkata.</p>
+    <p class="small">See on <b>hindeline töö</b>: kokku 100 punkti, lävend ${LÄVEND}; hinne 85–100 → 5 · 65–84 → 4 · ${LÄVEND}–64 → 3. Igal vastusel on <b>kaks katset</b>: osa esitamisel kontrollitakse vastused — õiged lukustuvad (täispunktid), valed märgitakse punaseks ja neid saab veel korra parandada (pooled punktid). Vihjeid ega õigeid vastuseid töö ajal ei näidata; need tulevad tulemuslehel pärast viimase osa esitamist. Päris töös pärast osa lõplikku esitamist selle juurde tagasi ei saa; <b>selles näidisversioonis saab osade vahel vabalt liikuda</b> ülemise riba nuppudega. Kõik õppematerjalid, kalkulaator ja Excel on lubatud. Päris töös on lubatud üks katse ja akna sulgemine lõpetab selle; näidises võid akna sulgeda ja hiljem jätkata.</p>
     <div class="pn">
       <div><label>Sinu nimi</label><input type="text" id="oma" value="${esc(nimi || '')}" ${nimi ? 'disabled' : ''} placeholder="Ees- ja perekonnanimi"></div>
       ${moodleId ? `<div><label>Sinu andmestik</label><input type="text" id="seed" value="ID ${esc(moodleId)}" disabled></div>`
                  : `<div><label>Proovi-ID (näidises vabalt valitav — Moodle'is tuleb see õpilase kontolt)</label><input type="text" id="seed" value="${esc(S.v || String(Math.floor(Math.random() * 900) + 100))}"></div>`}
     </div>
-    <p class="small">Proovi: kirjuta teine proovi-ID ja vajuta „Alustan“ — arvud muutuvad ja senised vastused tühjenevad. Iga õpilane saab oma arvud: andmestik arvutatakse sinu Moodle'i konto ID põhjal ja on ainult sinu oma. Lahenduskäik on kõigil sama, arvud mitte.</p>
+    <p class="small">Kirjuta teine proovi-ID ja vajuta „Alustan“: olukord (tooted) ja arvud muutuvad ning senised vastused tühjenevad. Iga õpilane saab oma olukorra ja oma arvud: andmestik arvutatakse sinu Moodle'i konto ID põhjal ja on ainult sinu oma. Lahenduskäik on kõigil sama.</p>
     <div class="act"><button class="go" id="alga">Alustan →</button><span class="note" id="alganote"></span></div>
   </div>`);
   document.getElementById('alga').onclick = () => {
@@ -717,7 +738,11 @@ function ekraan1() {
   const mc = mcKüsimused(1)[0]; const j = järjestused(1)[0];
   näita(`<div><div class="card">
     ${osaPäis(1, 'Laojuhi kiri', 'Esmaspäeva hommik. Esimene kiri on postkastis.')}
-    ${kiriHTML('Laojuht Margus', 'esmaspäev 7.52', ['„Kolmas nädal järjest ei mahu saabuv kaup ära. Täna seisis Leedu auto kaks tundi õues, kuni me vahekäiku kohta tegime. Samas helistas Pärnu pood, et veefiltrit pole kolmandat nädalat. Teeme midagi?"'])}
+    <div class="note-box"><b>Taust.</b> Rada OÜ ladu asub Tartus. Sortimendis on kaheksa matkatarvet ja iga artikkel seisab oma alustel.<br>
+    Sinu töö ostuspetsialistina on otsustada, mida, kui palju ja millal tarnijatelt tellida. Kaupa tellitakse kindla suurusega partiidena. Tellimiskogused ja reservvarud pandi paika mitu aastat tagasi ja neid ei ole sellest ajast üle vaadatud.<br>
+    Laojuht Margus vastutab kauba vastuvõtmise ja paigutamise eest. Lao laiendamise või lisapinna rentimise otsustab juhatus ja ootab selleks arvudega põhjendust.<br>
+    Praegu on korraga kaks muret: saabuv kaup ei mahu lattu ära ja samal ajal on osa kaupa otsakorral.</div>
+    ${kiriHTML('Laojuht Margus', 'esmaspäev 7.52', [`„Kolmas nädal järjest ei mahu saabuv kaup ära. Täna seisis Leedu auto kaks tundi õues, kuni me vahekäiku kohta tegime. Samas on artikkel „${esc(otsakorral())}“ laos otsakorral ja selle uut partiid ei ole kuhugi panna. Teeme midagi?"`])}
     ${mcHTML(mc)}
     ${jHTML(j)}
     ${dsHTML()}
